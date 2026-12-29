@@ -1,0 +1,714 @@
+.photoScan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-height: 88vh;
+  color: var(--ink, #172739);
+  font-size: 14px;
+  overflow: hidden;
+}
+.photoScanHead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+}
+.photoScanHead > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.photoScanHead h2 {
+  font-size: 21px;
+  letter-spacing: -0.45px;
+}
+.photoScanHead p {
+  margin-top: 2px;
+  color: var(--muted, #607386);
+  font-size: 13px;
+  font-weight: 650;
+}
+.photoScanMark {
+  flex: 0 0 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #def6ef;
+  color: #007d71;
+}
+.photoScanIcon {
+  width: 36px;
+  height: 36px;
+  color: #52687b;
+  background: #f0f4f7;
+  border: 1px solid #e0e8ed;
+}
+.photoScanIcon:hover {
+  background: #e5eff2;
+}
+.photoScanTips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  border: 1px solid #cde8df;
+  border-radius: 13px;
+  padding: 10px 12px;
+  background: #effaf6;
+}
+.photoScanTips > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.photoScanTips b {
+  color: #17564c;
+  font-size: 13px;
+  font-weight: 900;
+}
+.photoScanTips span,
+.photoScanTips p {
+  color: #466e67;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.photoScanTips p {
+  grid-column: 1 / -1;
+  padding-top: 5px;
+  border-top: 1px solid #d8eee6;
+}
+.photoScanBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(245px, 0.85fr);
+  gap: 16px;
+  height: min(370px, 49vh);
+  min-height: 270px;
+  flex: 0 1 auto;
+}
+.photoScanGallery {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dce5eb;
+  border-radius: 14px;
+  background: #fbfcfd;
+  padding: 11px;
+}
+.photoScanSectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.photoScanSectionHead h3 {
+  font-size: 15px;
+  font-weight: 900;
+}
+.photoScanSectionHead span {
+  display: block;
+  margin-top: 2px;
+  color: #65798a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.photoScanButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.photoScanButton.primary {
+  color: white;
+  background: #007d71;
+  box-shadow: 0 2px 4px #0c64541c;
+}
+.photoScanButton.primary:hover:not(:disabled) {
+  background: #006b62;
+}
+.photoScanButton.soft {
+  color: #2d5360;
+  background: white;
+  border-color: #d6e1e7;
+}
+.photoScanButton.soft:hover:not(:disabled) {
+  background: #f2f7f8;
+}
+.photoScanButton.addPhotos {
+  position: relative;
+  min-height: 34px;
+  padding: 6px 10px;
+  color: #006f65;
+  background: #e4f7f1;
+  cursor: pointer;
+}
+.photoScanButton.addPhotos:hover {
+  background: #d7f1e8;
+}
+.photoScanButton.addPhotos input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photoScanButton.addPhotos.disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.photoScanGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+  padding: 1px 2px 6px 1px;
+}
+.photoScanThumb {
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #e0e8ed;
+  border-radius: 11px;
+  background: white;
+}
+.photoScanThumbImage {
+  position: relative;
+  height: 82px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f1f6f8, #e8f0f3);
+}
+.photoScanThumbImage > img:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.photoScanThumbImage .photoScanOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.66;
+  pointer-events: none;
+}
+.photoScanNumber,
+.photoScanDegree {
+  position: absolute;
+  top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 7px;
+  color: #172739;
+  background: #ffffffed;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 1px 3px #102b3b20;
+}
+.photoScanNumber {
+  left: 4px;
+}
+.photoScanDegree {
+  right: 4px;
+}
+.photoScanChecking {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  color: #234c54;
+  background: #fffefaeb;
+  font-size: 10px;
+  font-weight: 800;
+}
+.photoScanThumbMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+  padding: 5px 1px 3px;
+}
+.photoScanThumbMeta b {
+  overflow: hidden;
+  color: #273e50;
+  font-size: 11px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photoScanThumbMeta span {
+  overflow: hidden;
+  color: #627789;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photoScanWarning {
+  display: block;
+  margin: 2px 0 4px;
+  color: #99601c;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.photoScanThumbActions {
+  display: flex;
+  gap: 3px;
+  border-top: 1px solid #edf1f4;
+  padding-top: 4px;
+}
+.photoScanThumbActions button {
+  flex: 1;
+  height: 25px;
+  color: #536a7b;
+  background: #f4f7f9;
+  border: 1px solid #e6edf1;
+}
+.photoScanReplace {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 25px;
+  color: #536a7b;
+  background: #f4f7f9;
+  border: 1px solid #e6edf1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.photoScanReplace:hover {
+  color: #006f65;
+  background: #e9f7f3;
+}
+.photoScanReplace input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.photoScanReplace:focus-within {
+  outline: 3px solid #37bca7;
+  outline-offset: 2px;
+}
+.photoScanThumbActions button:hover:not(:disabled) {
+  color: #006f65;
+  background: #e9f7f3;
+}
+.photoScanThumbActions button svg {
+  width: 14px;
+  height: 14px;
+}
+.photoScanSettings {
+  min-width: 0;
+  align-self: start;
+  padding: 12px;
+  border: 1px solid #dce5eb;
+  border-radius: 14px;
+  background: white;
+}
+.photoScanField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+.photoScanField > label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #2c4355;
+  font-size: 12px;
+  font-weight: 850;
+}
+.photoScanField > label strong {
+  color: #007d71;
+  white-space: nowrap;
+}
+.photoScanField input[type='range'] {
+  width: 100%;
+  margin: 3px 0 0;
+  accent-color: #007d71;
+}
+.photoScanField small,
+.photoScanPitch span {
+  color: #6d8090;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.photoScanShortcuts {
+  display: flex;
+  gap: 5px;
+}
+.photoScanShortcuts button {
+  flex: 1;
+  min-height: 28px;
+  color: #406477;
+  background: #f0f6f7;
+  font-size: 10px;
+  font-weight: 850;
+}
+.photoScanDirection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0;
+  margin: 2px 0 9px;
+  border-top: 1px solid #edf1f4;
+  border-bottom: 1px solid #edf1f4;
+}
+.photoScanDirection > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.photoScanDirection b {
+  color: #2c4355;
+  font-size: 12px;
+  font-weight: 900;
+}
+.photoScanDirection span {
+  color: #6d8090;
+  font-size: 10px;
+  font-weight: 700;
+}
+.photoScanDirection button {
+  min-height: 31px;
+  padding: 5px 8px;
+  color: #476679;
+  background: #f1f5f7;
+  font-size: 11px;
+}
+.photoScanDirection button.picked {
+  color: #006d63;
+  background: #def6ef;
+}
+.photoScanAdvanced {
+  margin-top: 8px;
+  border-top: 1px solid #edf1f4;
+  padding-top: 8px;
+}
+.photoScanAdvanced summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #395d6a;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  list-style: none;
+}
+.photoScanAdvanced summary::-webkit-details-marker {
+  display: none;
+}
+.photoScanAdvanced[open] summary svg {
+  transform: rotate(180deg);
+}
+.photoScanCheck {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0;
+  color: #465d6c;
+  font-size: 11px;
+  font-weight: 800;
+}
+.photoScanCheck input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.photoScanFraming {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 12px;
+  border: 0;
+  padding: 0;
+}
+.photoScanFraming legend {
+  margin-bottom: 6px;
+  color: #344f61;
+  font-size: 11px;
+  font-weight: 900;
+}
+.photoScanFraming label {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  column-gap: 6px;
+  color: #344f61;
+  font-size: 11px;
+  font-weight: 850;
+}
+.photoScanFraming input {
+  width: 14px;
+  height: 14px;
+  margin: 1px 0 0;
+}
+.photoScanFraming small {
+  grid-column: 2;
+  color: #738595;
+  font-size: 10px;
+  font-weight: 650;
+}
+.photoScanNotice,
+.photoScanError {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.photoScanNotice {
+  color: #3d665e;
+  background: #edf9f5;
+}
+.photoScanError {
+  color: #913d21;
+  background: #fff1ea;
+}
+.photoScanFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e8eef1;
+}
+.photoScanFooter .primary {
+  min-width: 190px;
+}
+.photoScanFootnote {
+  color: #6b8090;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.photoScanWorking {
+  align-items: center;
+  justify-content: center;
+  min-height: 330px;
+  padding: 26px;
+  text-align: center;
+}
+.photoScanWaitIcon {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 23px;
+  color: #007d71;
+  background: #def6ef;
+}
+.photoScanWorking h2 {
+  justify-content: center;
+  font-size: 20px;
+}
+.photoScanWorking p {
+  max-width: 430px;
+  color: #5f7586;
+  line-height: 1.45;
+}
+.photoScanWorking small {
+  color: #728696;
+  font-size: 11px;
+}
+.photoScanResult {
+  overflow: auto;
+  padding-right: 2px;
+}
+.photoScanCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(210px, 0.8fr);
+  gap: 14px;
+  height: min(340px, 44vh);
+  min-height: 285px;
+  align-items: stretch;
+}
+.photoScanViewer {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #edf5f7;
+}
+.photoScanViewer .viewCanvas {
+  position: absolute;
+  inset: 0;
+}
+.photoScanViewer .viewBar,
+.photoScanViewer .angleBar {
+  z-index: 2;
+}
+.photoScanScores {
+  min-height: 0;
+  overflow: auto;
+  padding: 13px;
+  border: 1px solid #dce5eb;
+  border-radius: 14px;
+  background: #fbfcfd;
+}
+.photoScanScores h3 {
+  color: #2f4a5c;
+  font-size: 13px;
+  font-weight: 900;
+}
+.photoScanScore {
+  display: block;
+  margin-top: 4px;
+  color: #007d71;
+  font-size: 34px;
+  font-weight: 950;
+  letter-spacing: -1px;
+}
+.photoScanScores > p {
+  color: #657a8a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.photoScanScores ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 120px;
+  overflow: auto;
+  padding: 8px 0;
+  margin: 4px 0;
+  list-style: none;
+  border-top: 1px solid #e6edf1;
+  border-bottom: 1px solid #e6edf1;
+}
+.photoScanScores li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #526b7c;
+  font-size: 11px;
+}
+.photoScanScores li b {
+  color: #006f65;
+}
+.photoScanScores .photoScanCaveat {
+  margin-top: 8px;
+  color: #795719;
+}
+.photoScanResultPhotos {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 3px 1px 6px;
+}
+.photoScanResultPhotos > div {
+  position: relative;
+  flex: 0 0 74px;
+  height: 54px;
+  overflow: hidden;
+  border: 1px solid #dbe5eb;
+  border-radius: 8px;
+  background: #f0f5f7;
+}
+.photoScanResultPhotos img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.photoScanResultPhotos span {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: #ffffffed;
+  color: #183c4d;
+  font-size: 9px;
+  font-weight: 950;
+}
+@media (max-width: 760px) {
+  .photoScan {
+    max-height: 88vh;
+  }
+  .photoScanBody,
+  .photoScanCompare {
+    grid-template-columns: 1fr;
+  }
+  .photoScanCompare {
+    height: 520px;
+    min-height: 0;
+    grid-template-rows: minmax(260px, 1fr) auto;
+  }
+  .photoScanViewer {
+    height: 100%;
+  }
+  .photoScanScores {
+    max-height: 210px;
+  }
+  .photoScanBody {
+    height: auto;
+    min-height: 0;
+  }
+  .photoScanGallery {
+    max-height: 330px;
+  }
+  .photoScanGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .photoScanSettings {
+    max-height: 270px;
+    overflow: auto;
+  }
+  .photoScanTips {
+    grid-template-columns: 1fr;
+  }
+  .photoScanTips p {
+    grid-column: auto;
+  }
+}
+.scanCoach {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #f0f6ff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  color: #194064;
+}
+.scanCoach p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.photoScanResultPhotos .scanLowest {
+  outline: 3px solid #df8129;
+  outline-offset: -3px;
+}

@@ -1,0 +1,142 @@
+{
+  "release": "master-1352-400a530",
+  "archive": "3e33a8c40f7527dcf2a9e0942f44df200529badc1ba7e747c3bc023dcd7e4be0",
+  "windows": [
+    {
+      "name": "boringssl.txt",
+      "size": 13353,
+      "sha256": "86f839d5fd287d9b155ef222ba39ccda32e5515b4573a9a1f35b5db03ff7e0a3",
+      "executable": false
+    },
+    {
+      "name": "ggml-base.dll",
+      "size": 777216,
+      "sha256": "d668ad3a5053569d6c80b8d20803089b2ce79ad4c06d89e942e5224d09427d07",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-alderlake.dll",
+      "size": 1035264,
+      "sha256": "67854d27bccb895cf4411fc3e54e4a122eea00b8c31e71a7c1648279ff112dfa",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-cannonlake.dll",
+      "size": 1085440,
+      "sha256": "b4f32990fd0f7aa0733a175a2776a0400d6f9b1a8e9e5c14dbf4df1b8a8fa656",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-cascadelake.dll",
+      "size": 1086464,
+      "sha256": "f9c3aeed4f1e83036d0d0fa9fd36b22f2ddb83ecef1e9846e5f7ad7afa079261",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-haswell.dll",
+      "size": 1040896,
+      "sha256": "3e596e50dc58665801f31fc0f9088fabfaf1bfb24669f2ea005d53dfa88fa31d",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-icelake.dll",
+      "size": 1086464,
+      "sha256": "8a5755bc5a0c87245da634a3f0e5b75061542107acec5489c751dab0422a78bf",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-sandybridge.dll",
+      "size": 1060352,
+      "sha256": "7ab3a55f01d904f5b567bc15deea82a41b1a1cc0be616953ef1c8e4d091bc259",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-skylakex.dll",
+      "size": 1085440,
+      "sha256": "8436af3099d5bd0dbf633d2b8a23ed260d9cfab718593680f5efe4b10045ca41",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-sse42.dll",
+      "size": 897024,
+      "sha256": "12f81dc1dce87c96cf1ed8600df0246057799f729a63a433ab4f9e91c2ffebff",
+      "executable": false
+    },
+    {
+      "name": "ggml-cpu-x64.dll",
+      "size": 897536,
+      "sha256": "839508d5310e42a8b26f3b349acda6a7bcb96e8e94ed419f92af9fcab34da1bd",
+      "executable": false
+    },
+    {
+      "name": "ggml.dll",
+      "size": 58368,
+      "sha256": "2af6ca034d9eeb4e69df1523dc309aa5b67abaa7a236ccb9d2701540a540e817",
+      "executable": false
+    },
+    {
+      "name": "ggml.txt",
+      "size": 1099,
+      "sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285",
+      "executable": false
+    },
+    {
+      "name": "libwebm.txt",
+      "size": 1526,
+      "sha256": "17c029a902ad45a199dfe8e3a1c39305ab28d302b0703360c4a27351a4673dcb",
+      "executable": false
+    },
+    {
+      "name": "libwebp.txt",
+      "size": 1526,
+      "sha256": "17c029a902ad45a199dfe8e3a1c39305ab28d302b0703360c4a27351a4673dcb",
+      "executable": false
+    },
+    {
+      "name": "opus.txt",
+      "size": 1989,
+      "sha256": "cbd8bd07329a234413710c02b19d22c0cf78fc451882593e817130779b5455e3",
+      "executable": false
+    },
+    {
+      "name": "sd-cli.exe",
+      "size": 1988096,
+      "sha256": "dd2f1c444ad70de3c3433ce1c0244b9c53e9b582c1dc1704c7671adb1433ddf6",
+      "executable": false
+    },
+    {
+      "name": "stable-diffusion.cpp.txt",
+      "size": 1082,
+      "sha256": "4e76049398df734a97db46f3bd4b5cbc460cb5f6bfaf737cdc3d6fbb8ab3de27",
+      "executable": false
+    },
+    {
+      "name": "stable-diffusion.dll",
+      "size": 39897088,
+      "sha256": "3ad5f10cde0209e30500eae7a880b26dcd960bb273c858cb93f3f65fb6b0be02",
+      "executable": false
+    }
+  ],
+  "mac": [
+    {
+      "name": "sd-cli",
+      "size": 8434280,
+      "sha256": "5dd91de22e5f79c644f9627bab14efbefcd14d73a14ee9181e87b0bd04025235"
+    },
+    {
+      "name": "libstable-diffusion.dylib",
+      "size": 130831688,
+      "sha256": "15793b4214d3a717b4f0f2073972a4e7c0875955a1198a9490b8f410bbfeda11"
+    }
+  ],
+  "model": {
+    "source": "https://huggingface.co/stabilityai/sd-turbo/resolve/b261bac6fd2cf515557d5d0707481eafa0485ec2/sd_turbo.safetensors",
+    "sourceSHA256": "3f067a1b943cf162f2b8f8588f6cf5824bd5b4c7d1d88d87164b9ca123616549",
+    "conversion": "Float32 to Float16, then sd-cli Q4_0",
+    "converter": "5dd91de22e5f79c644f9627bab14efbefcd14d73a14ee9181e87b0bd04025235",
+    "model": "photo.gguf",
+    "bytes": 1741665440,
+    "sha256": "86b37fa2a37c350c46d4d603ce15a0cc465fc34f487dd8b0248e194b032b3959",
+    "license": "d6f6b1a4dce5c852bd6d7d9482d002baf0ccdb71e662250b73be9eec8764ee8d"
+  }
+}

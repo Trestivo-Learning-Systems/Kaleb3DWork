@@ -1,0 +1,11 @@
+{
+  "background": "photo",
+  "layers": [
+    [
+      "replace",
+      "#1F70A8",
+      "#3CC83C",
+      50
+    ]
+  ]
+}

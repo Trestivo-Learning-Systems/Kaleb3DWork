@@ -1,0 +1,10 @@
+Powered by Stability AI
+
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved
+
+The included SD-Turbo checkpoint was converted from float32 to float16 and then quantized to mixed Q4_0 GGUF with stable-diffusion.cpp. See LICENSE.md and model.json for terms and provenance. The model was not fine-tuned.
+https://huggingface.co/stabilityai/sd-turbo
+https://stability.ai/use-policy
+
+The picture engine uses the CPU command-line build of stable-diffusion.cpp, commit 400a530. The accompanying text files contain its license and bundled dependency notices.
+https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1352-400a530

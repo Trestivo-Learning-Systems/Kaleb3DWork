@@ -1,0 +1,319 @@
+{
+  "kind": "custom",
+  "name": "Exploration Submarine",
+  "size": 120,
+  "color": "#7c4ed1",
+  "accent": "#552498",
+  "detail": 60,
+  "sculpt": {
+    "forms": [
+      {
+        "label": "hull",
+        "color": 0,
+        "shape": "ball",
+        "center": [
+          10,
+          0,
+          40
+        ],
+        "size": [
+          88,
+          38,
+          46
+        ]
+      },
+      {
+        "label": "hull_belly",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          6,
+          0,
+          28
+        ],
+        "size": [
+          84,
+          36,
+          22
+        ]
+      },
+      {
+        "label": "nose_dome",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          -42,
+          0,
+          42
+        ],
+        "size": [
+          36,
+          34,
+          40
+        ]
+      },
+      {
+        "label": "port_1_rim",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          -13,
+          -15,
+          41
+        ],
+        "size": [
+          14,
+          8,
+          14
+        ]
+      },
+      {
+        "label": "port_1_glass",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          -13,
+          -17,
+          41
+        ],
+        "size": [
+          10,
+          8,
+          10
+        ]
+      },
+      {
+        "label": "port_2_rim",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          7,
+          -15,
+          41
+        ],
+        "size": [
+          14,
+          8,
+          14
+        ]
+      },
+      {
+        "label": "port_2_glass",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          7,
+          -17,
+          41
+        ],
+        "size": [
+          10,
+          8,
+          10
+        ]
+      },
+      {
+        "label": "port_3_rim",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          27,
+          -15,
+          41
+        ],
+        "size": [
+          14,
+          8,
+          14
+        ]
+      },
+      {
+        "label": "port_3_glass",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          27,
+          -17,
+          41
+        ],
+        "size": [
+          10,
+          8,
+          10
+        ]
+      },
+      {
+        "label": "periscope_shaft",
+        "color": 1,
+        "shape": "cylinder",
+        "center": [
+          -15,
+          0,
+          70
+        ],
+        "size": [
+          9,
+          9,
+          34
+        ]
+      },
+      {
+        "label": "periscope_head",
+        "color": 1,
+        "shape": "box",
+        "center": [
+          -18,
+          0,
+          84
+        ],
+        "size": [
+          20,
+          10,
+          10
+        ]
+      },
+      {
+        "label": "periscope_tip",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          -27,
+          0,
+          84
+        ],
+        "size": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "label": "dorsal_fin",
+        "color": 1,
+        "shape": "box",
+        "center": [
+          38,
+          0,
+          62
+        ],
+        "size": [
+          14,
+          12,
+          26
+        ],
+        "rotation": [
+          0,
+          30,
+          0
+        ]
+      },
+      {
+        "label": "ventral_fin",
+        "color": 1,
+        "shape": "box",
+        "center": [
+          37,
+          0,
+          8
+        ],
+        "size": [
+          26,
+          16,
+          34
+        ]
+      },
+      {
+        "label": "landing_pad",
+        "color": 1,
+        "shape": "box",
+        "center": [
+          32,
+          0,
+          -4
+        ],
+        "size": [
+          44,
+          28,
+          10
+        ]
+      },
+      {
+        "label": "bolt_upper",
+        "color": 3,
+        "shape": "box",
+        "center": [
+          40,
+          -10,
+          33
+        ],
+        "size": [
+          11,
+          6,
+          6
+        ],
+        "rotation": [
+          0,
+          35,
+          0
+        ]
+      },
+      {
+        "label": "bolt_lower",
+        "color": 3,
+        "shape": "box",
+        "center": [
+          38,
+          -7,
+          26
+        ],
+        "size": [
+          11,
+          6,
+          6
+        ],
+        "rotation": [
+          0,
+          35,
+          0
+        ]
+      },
+      {
+        "label": "tail_thruster",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          54,
+          0,
+          39
+        ],
+        "size": [
+          10,
+          20,
+          20
+        ]
+      },
+      {
+        "label": "Display base",
+        "color": 3,
+        "shape": "box",
+        "center": [
+          -0.5,
+          -1,
+          1.547
+        ],
+        "size": [
+          115.42999999999999,
+          42.839999999999996,
+          3.094
+        ],
+        "round": 0.68068
+      }
+    ],
+    "palette": [
+      "#7c4ed1",
+      "#552498",
+      "#2c91ca",
+      "#f7d417"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+.artSheet {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: white;
+  min-height: 210px;
+  aspect-ratio: 1;
+  max-height: min(380px, 45vh);
+  margin: auto;
+  overflow: hidden;
+}
+.artSheet img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.blankPaper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  font-weight: 750;
+  padding: 12%;
+  background: radial-gradient(#d9e8ee 1px, transparent 1.4px) 0 0/16px 16px;
+  color: #496375;
+}
+.blankPaper svg {
+  color: var(--teal);
+  width: 56px;
+  height: 56px;
+}
+.blankPaper b {
+  font-size: 21px;
+  color: #193344;
+}
+.artLab .full {
+  margin-top: 12px;
+}
+.artLab .field {
+  min-height: 120px;
+}
+.paintTins {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.paintTins label {
+  border-radius: 50%;
+  height: 29px;
+  width: 29px;
+  border: 1px solid #1d415744;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.paintTins label:focus-within {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.paintTins input {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.blankFrame .blankPaper {
+  height: 100%;
+}
+.choosePhotoActions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.choosePhotoActions button {
+  flex: 1;
+  justify-content: center;
+  font-size: 14px;
+  padding: 12px 8px;
+}

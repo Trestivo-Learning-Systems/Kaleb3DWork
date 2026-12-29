@@ -1,0 +1,298 @@
+{
+  "kind": "custom",
+  "name": "Toy Biplane",
+  "size": 130,
+  "color": "#f08a18",
+  "accent": "#e8b21a",
+  "detail": 60,
+  "sculpt": {
+    "forms": [
+      {
+        "label": "fuselage",
+        "color": 0,
+        "shape": "ball",
+        "center": [
+          3,
+          0,
+          30
+        ],
+        "size": [
+          106,
+          32,
+          34
+        ]
+      },
+      {
+        "label": "nose cowling",
+        "color": 3,
+        "shape": "ball",
+        "center": [
+          55,
+          0,
+          30
+        ],
+        "size": [
+          18,
+          24,
+          24
+        ]
+      },
+      {
+        "label": "propeller hub",
+        "color": 3,
+        "shape": "ball",
+        "center": [
+          65,
+          0,
+          30
+        ],
+        "size": [
+          8,
+          11,
+          11
+        ]
+      },
+      {
+        "label": "propeller blade vertical",
+        "color": 3,
+        "shape": "ball",
+        "center": [
+          66,
+          0,
+          30
+        ],
+        "size": [
+          5,
+          8,
+          42
+        ]
+      },
+      {
+        "label": "propeller blade horizontal",
+        "color": 3,
+        "shape": "ball",
+        "center": [
+          66,
+          0,
+          30
+        ],
+        "size": [
+          5,
+          44,
+          8
+        ]
+      },
+      {
+        "label": "upper wing",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          3,
+          0,
+          45
+        ],
+        "size": [
+          46,
+          115,
+          9
+        ]
+      },
+      {
+        "label": "lower wing",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          3,
+          0,
+          20
+        ],
+        "size": [
+          44,
+          110,
+          8
+        ]
+      },
+      {
+        "label": "wing strut right",
+        "color": 3,
+        "shape": "cylinder",
+        "center": [
+          0,
+          43,
+          32.5
+        ],
+        "size": [
+          6,
+          6,
+          32
+        ]
+      },
+      {
+        "label": "wing strut left",
+        "color": 3,
+        "shape": "cylinder",
+        "center": [
+          0,
+          -43,
+          32.5
+        ],
+        "size": [
+          6,
+          6,
+          32
+        ]
+      },
+      {
+        "label": "tail fin",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          -50,
+          0,
+          41
+        ],
+        "size": [
+          10,
+          24,
+          26
+        ]
+      },
+      {
+        "label": "tailplane",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          -50,
+          0,
+          32
+        ],
+        "size": [
+          20,
+          52,
+          6
+        ]
+      },
+      {
+        "label": "canopy",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          3,
+          0,
+          49
+        ],
+        "size": [
+          22,
+          18,
+          8
+        ]
+      },
+      {
+        "label": "landing gear strut right",
+        "color": 3,
+        "shape": "cylinder",
+        "center": [
+          16,
+          14,
+          14
+        ],
+        "size": [
+          8,
+          8,
+          18
+        ],
+        "rotation": [
+          30,
+          -30,
+          0
+        ]
+      },
+      {
+        "label": "landing gear strut left",
+        "color": 3,
+        "shape": "cylinder",
+        "center": [
+          16,
+          -14,
+          14
+        ],
+        "size": [
+          8,
+          8,
+          18
+        ],
+        "rotation": [
+          -30,
+          -30,
+          0
+        ]
+      },
+      {
+        "label": "wheel right",
+        "color": 3,
+        "shape": "ball",
+        "center": [
+          20,
+          18,
+          8
+        ],
+        "size": [
+          18,
+          10,
+          18
+        ]
+      },
+      {
+        "label": "wheel left",
+        "color": 3,
+        "shape": "ball",
+        "center": [
+          20,
+          -18,
+          8
+        ],
+        "size": [
+          18,
+          10,
+          18
+        ]
+      },
+      {
+        "label": "wheel hub right",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          20,
+          22,
+          8
+        ],
+        "size": [
+          7,
+          4,
+          7
+        ]
+      },
+      {
+        "label": "wheel hub left",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          20,
+          -22,
+          8
+        ],
+        "size": [
+          7,
+          4,
+          7
+        ]
+      }
+    ],
+    "palette": [
+      "#f08a18",
+      "#e8b21a",
+      "#1b9aaa",
+      "#172b36"
+    ]
+  }
+}

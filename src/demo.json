@@ -1,0 +1,166 @@
+{
+  "castle": {
+    "kind": "custom",
+    "name": "Twin-Tower Blue Castle",
+    "size": 64,
+    "color": "#1f6feb",
+    "accent": "#9ad0ff",
+    "detail": 58,
+    "parts": [
+      {
+        "shape": "box",
+        "size": [
+          64,
+          48,
+          6
+        ],
+        "center": [
+          0,
+          0,
+          3
+        ],
+        "color": 3
+      },
+      {
+        "shape": "box",
+        "size": [
+          30,
+          22,
+          20
+        ],
+        "center": [
+          0,
+          0,
+          13
+        ],
+        "color": 0
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          16,
+          16,
+          28
+        ],
+        "center": [
+          -19,
+          0,
+          18
+        ],
+        "color": 0
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          16,
+          16,
+          28
+        ],
+        "center": [
+          19,
+          0,
+          18
+        ],
+        "color": 0
+      },
+      {
+        "shape": "box",
+        "size": [
+          20,
+          20,
+          6
+        ],
+        "center": [
+          -19,
+          0,
+          33
+        ],
+        "color": 1
+      },
+      {
+        "shape": "box",
+        "size": [
+          20,
+          20,
+          6
+        ],
+        "center": [
+          19,
+          0,
+          33
+        ],
+        "color": 1
+      },
+      {
+        "shape": "box",
+        "size": [
+          6,
+          8,
+          6
+        ],
+        "center": [
+          -24,
+          0,
+          37
+        ],
+        "color": 1
+      },
+      {
+        "shape": "box",
+        "size": [
+          6,
+          8,
+          6
+        ],
+        "center": [
+          -14,
+          0,
+          37
+        ],
+        "color": 1
+      },
+      {
+        "shape": "box",
+        "size": [
+          6,
+          8,
+          6
+        ],
+        "center": [
+          14,
+          0,
+          37
+        ],
+        "color": 1
+      },
+      {
+        "shape": "box",
+        "size": [
+          6,
+          8,
+          6
+        ],
+        "center": [
+          24,
+          0,
+          37
+        ],
+        "color": 1
+      },
+      {
+        "shape": "box",
+        "size": [
+          10,
+          6,
+          12
+        ],
+        "center": [
+          0,
+          -10,
+          13
+        ],
+        "color": 2
+      }
+    ]
+  }
+}

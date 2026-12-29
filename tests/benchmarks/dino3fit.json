@@ -1,0 +1,329 @@
+{
+  "kind": "custom",
+  "name": "Spiky Dino",
+  "size": 114,
+  "color": "#2f7fbd",
+  "accent": "#56a8d2",
+  "detail": 60,
+  "sculpt": {
+    "forms": [
+      {
+        "label": "head",
+        "color": 0,
+        "shape": "ball",
+        "center": [
+          0,
+          0,
+          86
+        ],
+        "size": [
+          44,
+          38,
+          43.2
+        ]
+      },
+      {
+        "label": "snout",
+        "color": 1,
+        "shape": "ball",
+        "center": [
+          0,
+          -16,
+          77
+        ],
+        "size": [
+          34,
+          24,
+          19
+        ]
+      },
+      {
+        "label": "eye",
+        "color": 3,
+        "mirrorX": true,
+        "shape": "ball",
+        "center": [
+          14.5,
+          -15,
+          91
+        ],
+        "size": [
+          9,
+          9,
+          12
+        ]
+      },
+      {
+        "label": "nostril",
+        "color": 3,
+        "mirrorX": true,
+        "shape": "ball",
+        "center": [
+          4,
+          -27.5,
+          78
+        ],
+        "size": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "label": "spike_left",
+        "color": 2,
+        "shape": "loft",
+        "sections": [
+          [
+            95,
+            -19,
+            2,
+            4.2,
+            4.2
+          ],
+          [
+            105,
+            -20.5,
+            2,
+            0.6,
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "spike_left_top",
+        "color": 2,
+        "shape": "loft",
+        "sections": [
+          [
+            100,
+            -10,
+            3,
+            4.8,
+            4.8
+          ],
+          [
+            111.5,
+            -10.5,
+            3,
+            0.6,
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "spike_center",
+        "color": 2,
+        "shape": "loft",
+        "sections": [
+          [
+            102,
+            0,
+            4,
+            5,
+            5
+          ],
+          [
+            114,
+            0,
+            4,
+            0.6,
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "spike_right_top",
+        "color": 2,
+        "shape": "loft",
+        "sections": [
+          [
+            100,
+            10,
+            4,
+            4.8,
+            4.8
+          ],
+          [
+            111,
+            10.5,
+            4,
+            0.6,
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "spike_right",
+        "color": 2,
+        "shape": "loft",
+        "sections": [
+          [
+            94,
+            19,
+            3,
+            4.2,
+            4.2
+          ],
+          [
+            104,
+            20.5,
+            3,
+            0.6,
+            0.6
+          ]
+        ]
+      },
+      {
+        "label": "body",
+        "color": 0,
+        "shape": "ball",
+        "center": [
+          0,
+          0,
+          44
+        ],
+        "size": [
+          52.08,
+          36,
+          58
+        ]
+      },
+      {
+        "label": "belly",
+        "color": 2,
+        "shape": "ball",
+        "center": [
+          0,
+          -15,
+          40.5
+        ],
+        "size": [
+          29,
+          18,
+          54.56
+        ]
+      },
+      {
+        "label": "arm",
+        "color": 0,
+        "mirrorX": true,
+        "shape": "ball",
+        "center": [
+          22,
+          -2,
+          48
+        ],
+        "size": [
+          15,
+          17,
+          27
+        ]
+      },
+      {
+        "label": "hand",
+        "color": 1,
+        "mirrorX": true,
+        "shape": "ball",
+        "center": [
+          24,
+          -7,
+          36
+        ],
+        "size": [
+          14,
+          15,
+          11
+        ]
+      },
+      {
+        "label": "leg",
+        "color": 0,
+        "mirrorX": true,
+        "shape": "ball",
+        "center": [
+          14,
+          0,
+          15
+        ],
+        "size": [
+          21,
+          25,
+          24
+        ]
+      },
+      {
+        "label": "foot",
+        "color": 1,
+        "mirrorX": true,
+        "shape": "ball",
+        "center": [
+          14,
+          -8,
+          5
+        ],
+        "size": [
+          22,
+          30,
+          15
+        ]
+      },
+      {
+        "label": "tail",
+        "color": 0,
+        "shape": "tube",
+        "path": [
+          [
+            15,
+            3,
+            28,
+            10.5
+          ],
+          [
+            27,
+            4,
+            26,
+            10.5
+          ],
+          [
+            39,
+            5,
+            29,
+            9.5
+          ],
+          [
+            49,
+            5,
+            38,
+            8
+          ],
+          [
+            56,
+            4,
+            49,
+            6
+          ],
+          [
+            60,
+            3,
+            60,
+            3.5
+          ],
+          [
+            62,
+            2,
+            66,
+            1.2
+          ]
+        ]
+      }
+    ],
+    "palette": [
+      "#2f7fbd",
+      "#56a8d2",
+      "#e9b066",
+      "#141f2e"
+    ]
+  },
+  "heading": 0
+}

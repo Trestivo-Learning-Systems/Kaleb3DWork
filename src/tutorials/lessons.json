@@ -1,0 +1,320 @@
+[
+  {
+    "id": "tag",
+    "title": "Make a name tag",
+    "file": "tag.webm",
+    "seconds": 43.35,
+    "steps": [
+      {
+        "at": 0.0,
+        "text": "In Studio, pick Name tag. Let’s make one for a backpack."
+      },
+      {
+        "at": 5.75,
+        "text": "Click the letters, type MAX, then press Enter. Try your own name, too."
+      },
+      {
+        "at": 12.0,
+        "text": "Pick a new color. Can you still read every letter?"
+      },
+      {
+        "at": 17.0,
+        "text": "Choose Build in 3D. Watch the flat picture turn into a solid tag."
+      },
+      {
+        "at": 23.45,
+        "text": "Hold the mouse button down and drag to turn your tag."
+      },
+      {
+        "at": 28.7,
+        "text": "Choose Top. Can you see a clear hole for the ring?"
+      },
+      {
+        "at": 33.45,
+        "text": "Click Save to keep this version."
+      },
+      {
+        "at": 37.65,
+        "text": "Open My builds. There’s your tag! Now try a different color."
+      }
+    ]
+  },
+  {
+    "id": "buddy",
+    "title": "Draw with a prompt",
+    "file": "buddy.webm",
+    "seconds": 49.25,
+    "steps": [
+      {
+        "at": 0.0,
+        "text": "A prompt tells your buddy what you imagine. Open Prompt tips for ideas."
+      },
+      {
+        "at": 6.25,
+        "text": "Choose Try this prompt. Look for the object, its size, and its colors."
+      },
+      {
+        "at": 12.6,
+        "text": "Let’s change the idea. Type a blue robot, eighty millimeters tall."
+      },
+      {
+        "at": 18.8,
+        "text": "Click Make picture. This example uses the local helper on your computer."
+      },
+      {
+        "at": 25.6,
+        "text": "Check the picture. Is the robot blue? Does the size say eighty?"
+      },
+      {
+        "at": 31.45,
+        "text": "Choose Ask when you want to learn something without changing your picture."
+      },
+      {
+        "at": 37.25,
+        "text": "Type “What is AI?” and click Ask buddy."
+      },
+      {
+        "at": 41.95,
+        "text": "A buddy can make mistakes. Try changing one detail in Design and check what happens."
+      }
+    ]
+  },
+  {
+    "id": "spin",
+    "title": "Spin a dinosaur",
+    "file": "spin.webm",
+    "seconds": 51.0,
+    "steps": [
+      {
+        "at": 0.0,
+        "text": "Click Photo. Let’s turn a circle of pictures into one dinosaur."
+      },
+      {
+        "at": 6.15,
+        "text": "Choose Dino spin. Your twelve practice pictures are already here."
+      },
+      {
+        "at": 12.2,
+        "text": "Follow the nose from picture to picture. Each turn is thirty degrees."
+      },
+      {
+        "at": 18.5,
+        "text": "For your own toy, keep the camera still. Turn the toy in equal steps."
+      },
+      {
+        "at": 24.75,
+        "text": "Keep the practice settings and click Build photo spin. This can take a little while."
+      },
+      {
+        "at": 31.6,
+        "text": "The score compares outlines. It can miss details like a dent or a little tooth."
+      },
+      {
+        "at": 38.45,
+        "text": "Drag to look under the chin. Can you spot any feet stuck together?"
+      },
+      {
+        "at": 44.25,
+        "text": "Choose Use this scan to bring the dinosaur into Studio. Save your favorite version."
+      }
+    ]
+  },
+  {
+    "id": "print",
+    "title": "Check before printing",
+    "file": "print.webm",
+    "seconds": 55.05,
+    "steps": [
+      {
+        "at": 0.0,
+        "text": "With a grown-up, open Check my model. Look at your robot from all six sides."
+      },
+      {
+        "at": 6.7,
+        "text": "Open “Could it tip over?” Look at the feet. What would make it steadier?"
+      },
+      {
+        "at": 12.65,
+        "text": "Choose Flash Studio guide. Read the size together. Will it fit where you want it?"
+      },
+      {
+        "at": 19.4,
+        "text": "Choose Spools. Find the channel number that matches the real spool."
+      },
+      {
+        "at": 25.5,
+        "text": "Copy the color, brand, material and thickness from the label. Here’s a pretend blue spool."
+      },
+      {
+        "at": 33.2,
+        "text": "Check both temperatures with a grown-up. Use the maker’s advice. Never guess."
+      },
+      {
+        "at": 40.0,
+        "text": "In the Flash Studio guide, match each color to its slot. These are practice notes."
+      },
+      {
+        "at": 47.1,
+        "text": "Wrong color? Open Help and pick the problem. Check the actual preview together before printing."
+      }
+    ]
+  },
+  {
+    "id": "subq",
+    "title": "SubQ to Flash Studio",
+    "file": "subq.webm",
+    "seconds": 241.2,
+    "steps": [
+      {
+        "at": 0.0,
+        "text": "Let’s build a submarine! This replay uses saved Subquadratic answers. Ask a grown-up to connect first."
+      },
+      {
+        "at": 8.95,
+        "text": "Choose Photo, then Draw with SubQ. A prompt is a set of instructions for your picture."
+      },
+      {
+        "at": 16.55,
+        "text": "Describe an orange submarine with a blue window and fins. Ask for a side view on white."
+      },
+      {
+        "at": 24.15,
+        "text": "Have a grown-up check the prompt. Send to SubQ and draw uses credits. Your picture can look different."
+      },
+      {
+        "at": 32.6,
+        "text": "Like the shape? Choose Keep picture, then Edit picture. Let’s give our submarine a new look."
+      },
+      {
+        "at": 39.9,
+        "text": "Ask for a purple hull and a yellow lightning bolt. Keep the windows. Choose Share and edit with SubQ."
+      },
+      {
+        "at": 48.05,
+        "text": "Switch between Before and After. What changed? Did the windows stay where you wanted?"
+      },
+      {
+        "at": 55.15,
+        "text": "Choose Keep picture, then Draft from photo. Now we can turn the drawing into a solid."
+      },
+      {
+        "at": 62.35,
+        "text": "Our picture faces the camera squarely. Pick Straight on. Set the longest side to 120 millimeters."
+      },
+      {
+        "at": 71.35,
+        "text": "Name the parts to keep. Ask for three windows and a periscope. Choose Share with SubQ and draft."
+      },
+      {
+        "at": 79.55,
+        "text": "Choose Build in 3D. This time, some pieces are floating. Let’s fix that together."
+      },
+      {
+        "at": 86.85,
+        "text": "If you see this warning, name the loose parts. Ask to join the fin and the bolt to the body."
+      },
+      {
+        "at": 94.2,
+        "text": "Choose Share with SubQ and revise. Then build again. If yours already fits together, skip this step."
+      },
+      {
+        "at": 102.7,
+        "text": "Open Compare photo. Look at the outline and the windows. Which details did the model miss?"
+      },
+      {
+        "at": 110.4,
+        "text": "Close the comparison. Drag the model to see the hidden side. A single picture leaves some guesses."
+      },
+      {
+        "at": 118.5,
+        "text": "Check Front, Right, and Back. Look for a fin that sticks out too far or a missing window."
+      },
+      {
+        "at": 125.85,
+        "text": "Choose Top, then Angle. Can a round belly sit on a table without rolling?"
+      },
+      {
+        "at": 132.45,
+        "text": "Open Check my model. Look at all six views together. Find where the belly touches the ground."
+      },
+      {
+        "at": 140.25,
+        "text": "Want another opinion? Share views with SubQ sends these six views for advice. Ask first. It costs credits."
+      },
+      {
+        "at": 149.55,
+        "text": "Let’s try a display base. Compare the new views. Look for a wider, flatter bottom."
+      },
+      {
+        "at": 156.75,
+        "text": "Choose Keep base. Check the model again. Can you see the stand from the front and the side?"
+      },
+      {
+        "at": 163.95,
+        "text": "Close the check and click Save. Now you can come back to this version in My builds."
+      },
+      {
+        "at": 170.6,
+        "text": "Open Check my model again. Pick Flash Studio guide. Compare the size with a ruler."
+      },
+      {
+        "at": 178.05,
+        "text": "Plan which spool goes with each color. These are practice notes. Check the real slots in Flash Studio."
+      },
+      {
+        "at": 186.45,
+        "text": "Choose Open model in Flash Studio. If it’s gray, ask a grown-up to find the installed app with Browse."
+      },
+      {
+        "at": 195.1,
+        "text": "Here’s the project in Flash Studio on a Mac. Windows may look different. Is the stand on the plate?"
+      },
+      {
+        "at": 203.15,
+        "text": "Check the printer and the nozzle. Here we have an AD5X with a zero point four millimeter nozzle."
+      },
+      {
+        "at": 211.6,
+        "text": "Open Support. This submarine needs help under its nose. Check that Enable support is on."
+      },
+      {
+        "at": 219.65,
+        "text": "Click Slice plate. This plans the layers. It does not start the printer."
+      },
+      {
+        "at": 225.85,
+        "text": "Look under the windows in Preview. Those little branches hold up the submarine while it prints."
+      },
+      {
+        "at": 233.25,
+        "text": "This one could take nineteen hours! Check the time, colors and supports with a grown-up. Stop here."
+      }
+    ],
+    "chapters": [
+      {
+        "at": 0.0,
+        "title": "Draw"
+      },
+      {
+        "at": 32.6,
+        "title": "Edit"
+      },
+      {
+        "at": 55.15,
+        "title": "Build"
+      },
+      {
+        "at": 102.7,
+        "title": "Inspect"
+      },
+      {
+        "at": 149.55,
+        "title": "Refine"
+      },
+      {
+        "at": 170.6,
+        "title": "Flash Studio"
+      }
+    ]
+  }
+]

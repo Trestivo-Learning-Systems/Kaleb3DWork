@@ -1,0 +1,462 @@
+.refColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 18px;
+}
+.refColumns section {
+  min-width: 0;
+}
+.refColumns section + section {
+  border-left: 1px solid #dbe5ed;
+  padding-left: 24px;
+}
+.refPhotos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.refPhotos > div,
+.sideDrop {
+  position: relative;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 165px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.refPhotos > div b,
+.refPhotos .round {
+  position: absolute;
+  top: 6px;
+  background: #ffffffef;
+}
+.refPhotos > div b {
+  font-size: 12px;
+  left: 6px;
+  padding: 4px 8px;
+  border-radius: 9px;
+}
+.refPhotos .round {
+  right: 7px;
+  height: 26px;
+  width: 26px;
+  box-shadow: 0 1px 4px #1232;
+}
+.refPhotos img {
+  display: block;
+  width: 100%;
+  height: 175px;
+  object-fit: contain;
+}
+.sideDrop {
+  flex-direction: column;
+  gap: 6px;
+  background: #ecf9f6;
+  color: #006d63;
+  border: 1px dashed #79bcaf;
+  cursor: pointer;
+  font-size: 14px;
+}
+.sideDrop:focus-within,
+.sideDrop:hover {
+  background: #ddf3ed;
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+.sideDrop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.sideDrop span {
+  font-size: 12px;
+  font-weight: 650;
+}
+.tileChoice {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 14px 0;
+}
+.sculptPanel .hintText {
+  margin: 8px 0;
+}
+.choices {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: #edf2f6;
+  border-radius: 12px;
+  margin: 9px 0 16px;
+}
+.choices button,
+.nudge button {
+  flex: 1;
+  color: #476076;
+  font-size: 14px;
+  justify-content: center;
+  padding: 9px 4px;
+}
+.choices .sel {
+  color: var(--teal);
+  background: white;
+  box-shadow: 0 2px 5px #1024241a;
+}
+.sculptPanel .field {
+  display: block;
+  margin-top: 6px;
+  min-height: 88px;
+}
+.sculptPanel input[type='range'] {
+  width: 100%;
+  accent-color: var(--teal);
+}
+.sculptSize {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 4px;
+  align-items: center;
+}
+.sculptSize strong {
+  color: var(--teal);
+}
+.sculptPanel summary {
+  font-size: 14px;
+  color: var(--teal);
+  cursor: pointer;
+  font-weight: 850;
+}
+.sixMini {
+  object-fit: contain;
+  width: 100%;
+  max-height: 226px;
+  border-radius: 14px;
+  margin-top: 7px;
+}
+.partPreview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.17;
+  background: radial-gradient(white, #e8f2f7);
+  border-radius: 15px;
+}
+.partPreview img {
+  width: 95%;
+  height: 100%;
+  object-fit: contain;
+  max-height: min(42vh, 326px);
+}
+.partColors {
+  display: flex;
+  gap: 12px;
+  margin: 16px 6px;
+}
+.partColors button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #1a395533;
+}
+.partColors .on {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+.nudge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.nudge button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff4f7;
+}
+.nudge button:hover {
+  background: #dcf7ef;
+  color: var(--teal);
+}
+.nudge svg {
+  width: 16px;
+  height: 16px;
+}
+.photoPick {
+  max-width: 350px;
+}
+.buildIssue {
+  padding: 10px 12px;
+  margin-top: 7px;
+  background: #fff3de;
+  font-size: 14px;
+  color: #82421c;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.editing .detailGroup.sculptTools {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+}
+.editing .sculptTools button.secondary {
+  display: flex;
+  background: #ecf8f5;
+  color: #087669;
+  font-size: 13px;
+  border: 0;
+  height: 33px;
+  gap: 6px;
+  padding: 3px 7px;
+}
+.editing .sculptTools svg {
+  width: 16px;
+  height: 16px;
+}
+.comparison .angleBar button {
+  font-size: 12px;
+  padding: 7px 6px;
+}
+@media (max-width: 1100px) {
+  .angleBar button {
+    font-size: 12px;
+    padding: 7px 6px;
+  }
+  .stage.model .stageTitle {
+    max-width: 35%;
+  }
+}
+.fitView {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.fitView .comparison {
+  grid-template-columns: 1fr;
+  width: 100%;
+  margin: 0;
+}
+.fitChecks {
+  display: flex;
+  gap: 10px;
+}
+.fitChecks div {
+  flex: 1;
+  text-align: center;
+  background: #f5fafc;
+  font-size: 14px;
+  padding: 8px;
+  border-radius: 15px;
+  color: #314d66;
+}
+.fitChecks img {
+  width: 100%;
+  height: clamp(95px, 19vh, 174px);
+  display: block;
+  object-fit: contain;
+}
+.fitChecks strong {
+  font-size: 17px;
+}
+.maskKey {
+  display: flex;
+  gap: 8px;
+  justify-content: space-around;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.maskKey b {
+  color: #076f67;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.maskKey b::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: #139186;
+}
+.maskKey b:nth-child(2) {
+  color: #b23360;
+}
+.maskKey b:nth-child(2)::before {
+  background: #db4879;
+}
+.maskKey b:last-child {
+  color: #3058b3;
+}
+.maskKey b:last-child::before {
+  background: #4874df;
+}
+.fitNotes {
+  background: #e8f7f4;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #096d63;
+}
+.sculptPanel .actions button {
+  white-space: nowrap;
+}
+.sculptPanel .actions {
+  flex-wrap: wrap;
+}
+.practice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.practice button {
+  padding: 7px 10px 7px 5px;
+  background: white;
+  border: 1px solid #cbdfeb;
+  border-radius: 14px;
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 6px;
+  color: #213e54;
+  font-weight: 850;
+}
+.practice button:hover {
+  border-color: #1e928c;
+  background: #f5fffd;
+}
+.practice img {
+  width: 66px;
+  height: 66px;
+  border-radius: 10px;
+}
+.practice svg {
+  width: 17px;
+  margin-left: auto;
+}
+.practice small {
+  display: block;
+  color: #087b6f;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.photoGenerate summary {
+  font-weight: 850;
+  cursor: pointer;
+  color: #08776c;
+}
+.detailActions,
+.jointLabel {
+  display: block;
+  margin-top: 12px;
+}
+.detailActions .nudge {
+  margin-top: 10px;
+}
+.jointLabel select {
+  color: #08776c;
+}
+.baseTest {
+  margin: 10px 0;
+  display: flex;
+  gap: 17px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: #fff4de;
+  border-radius: 13px;
+  color: #684212;
+  font-weight: 800;
+  font-size: 15px;
+}
+.baseTest img {
+  max-width: 48%;
+  border-radius: 10px;
+}
+.baseTest p {
+  font-size: 14px;
+  margin: 6px 0 10px;
+}
+.resizeAxis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  color: #395369;
+  font-size: 13px;
+  font-weight: 820;
+}
+.resizeAxis button {
+  font-size: 19px;
+  max-width: 38px;
+  padding: 6px 5px;
+}
+
+.practice button {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 7px;
+  font-size: 14px;
+}
+.practice button svg {
+  display: none;
+}
+.practice img {
+  width: 70px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.comparison.roundPreview > div {
+  min-height: 0;
+  height: min(31vh, 240px);
+}
+.comparison.roundPreview img {
+  height: calc(100% - 30px);
+  object-fit: contain;
+}
+.autoWait {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 40px 10px;
+  gap: 14px;
+}
+.autoInput > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5px;
+  background: white;
+}
+.autoInput > div img {
+  min-width: 0;
+}
+.fitChecks img + img {
+  height: clamp(85px, 14vh, 137px);
+  margin: 5px 0;
+}
+.autoButton {
+  margin-top: 8px;
+}
+@media (max-width: 690px) {
+  .fitView,
+  .refColumns {
+    grid-template-columns: 1fr;
+  }
+  .fitChecks:has(.autoInput) {
+    flex-direction: column;
+  }
+}
+.autoPick {
+  max-width: 530px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.autoPick button {
+  flex: 1 1 auto;
+}

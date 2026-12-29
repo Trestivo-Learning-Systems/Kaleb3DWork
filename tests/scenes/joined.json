@@ -1,0 +1,296 @@
+{
+  "name": "Exploration Submarine",
+  "palette": [
+    "#7c4ed1",
+    "#552498",
+    "#2c91ca",
+    "#f7d417"
+  ],
+  "forms": [
+    {
+      "label": "hull",
+      "shape": "ball",
+      "center": [
+        10,
+        0,
+        40
+      ],
+      "size": [
+        88,
+        38,
+        46
+      ],
+      "color": 0
+    },
+    {
+      "label": "hull_belly",
+      "shape": "ball",
+      "center": [
+        6,
+        0,
+        28
+      ],
+      "size": [
+        84,
+        36,
+        22
+      ],
+      "color": 1
+    },
+    {
+      "label": "nose_dome",
+      "shape": "ball",
+      "center": [
+        -42,
+        0,
+        42
+      ],
+      "size": [
+        36,
+        34,
+        40
+      ],
+      "color": 2
+    },
+    {
+      "label": "port_1_rim",
+      "shape": "ball",
+      "center": [
+        -13,
+        -15,
+        41
+      ],
+      "size": [
+        14,
+        8,
+        14
+      ],
+      "color": 1
+    },
+    {
+      "label": "port_1_glass",
+      "shape": "ball",
+      "center": [
+        -13,
+        -17,
+        41
+      ],
+      "size": [
+        10,
+        8,
+        10
+      ],
+      "color": 2
+    },
+    {
+      "label": "port_2_rim",
+      "shape": "ball",
+      "center": [
+        7,
+        -15,
+        41
+      ],
+      "size": [
+        14,
+        8,
+        14
+      ],
+      "color": 1
+    },
+    {
+      "label": "port_2_glass",
+      "shape": "ball",
+      "center": [
+        7,
+        -17,
+        41
+      ],
+      "size": [
+        10,
+        8,
+        10
+      ],
+      "color": 2
+    },
+    {
+      "label": "port_3_rim",
+      "shape": "ball",
+      "center": [
+        27,
+        -15,
+        41
+      ],
+      "size": [
+        14,
+        8,
+        14
+      ],
+      "color": 1
+    },
+    {
+      "label": "port_3_glass",
+      "shape": "ball",
+      "center": [
+        27,
+        -17,
+        41
+      ],
+      "size": [
+        10,
+        8,
+        10
+      ],
+      "color": 2
+    },
+    {
+      "label": "periscope_shaft",
+      "shape": "cylinder",
+      "center": [
+        -15,
+        0,
+        70
+      ],
+      "size": [
+        9,
+        9,
+        34
+      ],
+      "color": 1
+    },
+    {
+      "label": "periscope_head",
+      "shape": "box",
+      "center": [
+        -18,
+        0,
+        84
+      ],
+      "size": [
+        20,
+        10,
+        10
+      ],
+      "color": 1
+    },
+    {
+      "label": "periscope_tip",
+      "shape": "ball",
+      "center": [
+        -27,
+        0,
+        84
+      ],
+      "size": [
+        9,
+        9,
+        9
+      ],
+      "color": 2
+    },
+    {
+      "label": "dorsal_fin",
+      "shape": "box",
+      "center": [
+        38,
+        0,
+        62
+      ],
+      "size": [
+        14,
+        12,
+        26
+      ],
+      "rotation": [
+        0,
+        30,
+        0
+      ],
+      "color": 1
+    },
+    {
+      "label": "ventral_fin",
+      "shape": "box",
+      "center": [
+        37,
+        0,
+        8
+      ],
+      "size": [
+        26,
+        16,
+        34
+      ],
+      "color": 1
+    },
+    {
+      "label": "landing_pad",
+      "shape": "box",
+      "center": [
+        32,
+        0,
+        -4
+      ],
+      "size": [
+        44,
+        28,
+        10
+      ],
+      "color": 1
+    },
+    {
+      "label": "bolt_upper",
+      "shape": "box",
+      "center": [
+        40,
+        -10,
+        33
+      ],
+      "size": [
+        11,
+        6,
+        6
+      ],
+      "rotation": [
+        0,
+        35,
+        0
+      ],
+      "color": 3
+    },
+    {
+      "label": "bolt_lower",
+      "shape": "box",
+      "center": [
+        38,
+        -7,
+        26
+      ],
+      "size": [
+        11,
+        6,
+        6
+      ],
+      "rotation": [
+        0,
+        35,
+        0
+      ],
+      "color": 3
+    },
+    {
+      "label": "tail_thruster",
+      "shape": "ball",
+      "center": [
+        54,
+        0,
+        39
+      ],
+      "size": [
+        10,
+        20,
+        20
+      ],
+      "color": 1
+    }
+  ]
+}

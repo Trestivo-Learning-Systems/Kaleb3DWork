@@ -1,0 +1,46 @@
+node_modules/
+.local/
+dist/
+release/
+*.log
+.env*
+
+# Personal release evidence, native runtimes and generated bundles
+/output/
+/build/icon.ico
+/build/THIRD-PARTY-NOTICES.txt
+__pycache__/
+*.py[cod]
+.DS_Store
+*.exe
+*.dll
+*.asar
+*.zip
+*.blockmap
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+*.dmg
+*.7z
+
+# Keep the optional tutorial recordings out of the source tree
+*.webm
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.m4v
+*.wav
+*.mp3
+
+# Signing and developer credentials
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.jks
+*.keystore
+.npmrc

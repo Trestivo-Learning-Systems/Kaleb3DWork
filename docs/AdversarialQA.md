@@ -1,0 +1,43 @@
+# Adversarial QA · Kaleb3DWork 0.5.1
+
+The release candidate ran in isolated Electron profiles on the development Mac using the application archive extracted from the Windows build. Tests used temporary synthetic files and mocked provider responses. No personal projects, real credentials, printer operations or paid requests were needed for adversarial QA.
+
+## What broke and how it was retested
+
+| Scenario | Initial behavior | 0.4.2 result |
+| --- | --- | --- |
+| Broken JSON in the draft checkpoint | The last good project failed to reopen. | The app falls back to the independent project database. The saved rocket reopens. |
+| Draft with missing design fields | The studio could blank out on startup. | Recovery skips the invalid data and opens the last good draft. |
+| Partial record in My builds | A single bad record crashed the gallery. | Other builds open. Invalid saved copies stay in the database for recovery. |
+| Damaged spool field | Spool setup could crash the renderer. | Valid channels remain usable. Unexpected fields are ignored. |
+| Out of storage while editing a spool | The app crashed when saving the note. | A save warning appears. Existing notes remain on disk and the app stays open. |
+| Unannounced zoom change | Opposing pictures at different scales could still receive high outline scores. | The fixed-camera check catches the 48% diameter jump and suggests crop correction. |
+| Standalone illustration in the first recovery patch | A valid solid background was mistakenly treated as a photo overlay, hiding the saved illustration after restart. | Both types now reopen. The drawing replay verified editing, comparison and conversion after reload. The failed build was excluded from the family kit. |
+
+The [first five failures](../output/previous/0.4.0/recovery/result.json) and [final recovery run](../output/recovery/result.json) include an interrupted JPEG import and the paused-provider test. The [intermediate illustration failure](../output/previous/0.4.1-qa/art/result.json) and [passing drawing replay](../output/art/result.json) are recorded separately.
+
+## Additional checks
+
+- The [photo import and cancellation replay](../output/scan-stress/result.json) tried a mixed valid and invalid batch, under four photos, repeated files, over 24 files, replace, reorder, remove, a 900 × 600 viewport, cancellation, immediate retry and changes to sensitivity. The retained inputs saved, reopened and rebuilt at 100 mm. On a short display the photo panel scrolls.
+- A [mocked scan review](../output/verification/scan-review.json) tested the normal and truncated response paths. Before the explicit button press, no provider request occurred. The only images were the two named photos and the 1562 × 944 six-view sheet. A truncated response produced no advice and no automatic retry. The local scan remained available. Review copies are synthetic.
+- [Provider tests](../tests/providerStress.test.ts) covered malformed plans, unsafe edits, response limits, rejected inputs, key echoes, bounded correction and offline use. [Recovery tests](../tests/recovery.test.ts) covered interruption during credential refresh, pausing and removing access, malformed settings and both illustration types. The app starts with paid calls paused if the settings JSON is unreadable. Saving replacements first preserves a backup.
+- [Geometry stress cases](../tests/scanStress.test.ts) included a disconnected foreground, a hole, thin supports, inverted colors and changed zoom. Reversing a ring can still produce a mirrored model with strong outline scores. The app now calls out left and right in the result. Check a distinctive feature like a lifted paw.
+- [Repeat builds](../output/verification/scan-parity.json) reproduced all ten research scans and the practice dinosaur. STL bytes, six-view images, camera settings, input scores and decompressed 3MF files matched. The local app replays separately checked the [duck](../output/scan/result.json) and [dinosaur](../output/spin-practice/result.json).
+
+## Video lessons in 0.5.1
+
+[Packaged player checks](../output/tutorials/results.json) blocked the network, switched lessons rapidly, simulated a missing video and tested seeking, restarting, closing and resuming. The transcript remained readable after a failed load and a different lesson still played. No video loaded on the studio home screen. Closing released the video URL. The dinosaur exercise left an existing rocket intact when canceled and restored it on Undo after accepting the scan. The 95% outline match compares the twelve practice input pictures only.
+
+The first dinosaur recording lost one sentence when a speech cue used the toolkit’s reserved score filename. We renamed the cue, added a file-duration check, rerendered and checked the finished speech against every scripted word with offline transcription. An earlier MP4 had 100 ms of trailing audio padding. Trimming that padding brought the finished file within the toolkit’s timing check. [Media checks](../output/verification/tutorial-media.json) and [speech checks](../output/verification/tutorial-speech.json) identify the final files.
+
+### Seeking by keyboard
+
+The initial 0.5.1 player passed chapter tests. Stepping through every instruction found [a stale caption at step 18](../output/previous/0.5.1-qa/tutorials/chapters.json). The browser landed at 132.449998 seconds for a 132.45 second cue. The player now seeks 15 milliseconds inside the first 50 millisecond frame and still restarts at zero. The [packaged keyboard test](../output/tutorials/chapters.json) checked all 31 timestamps, captions, chapter selections, visible controls and final-step resume with the network disabled. The earlier build is excluded from the kit.
+
+## Fresh Flash Studio profile
+
+The first submarine opened with support disabled despite the saved support value. The slicer warned about floating sections. The exporter now declares its changed process fields in the 3MF. A fresh profile in Flash Studio Desktop 1.7.26 for macOS kept the support setting and showed support trees after slicing. The desktop tests check both single and multicolor exports. The [handoff comparison](../output/verification/lesson-handoff.json) ties the practice model to that import. Recheck the nozzle, supports and real IFS channels on the Windows machine.
+
+## Remaining acceptance work
+
+The Windows executable is unsigned. Its payload was inspected on macOS. The tests do not establish installation on the target PC, native Windows account encryption, graphics performance on Kaleb’s hardware, actual IFS slot mapping, print stability or mechanical strength. A PC test with Flash Studio and a supervised small print are still needed. See [release verification](Verification.md) and [photo study limits](PhotoSpin.md).

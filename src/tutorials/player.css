@@ -1,0 +1,491 @@
+.dialog.wide:has(.videoPlayer) {
+  width: min(1130px, 95vw);
+  padding: 24px;
+  overflow: hidden;
+}
+
+.videoPlayer {
+  --vp-ink: #172739;
+  --vp-muted: #627487;
+  --vp-teal: #007f74;
+  color: var(--vp-ink);
+  width: 100%;
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+}
+
+.videoPlayerHead {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 32px 16px 0;
+}
+
+.videoPlayerMark {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #dcf6ef;
+  color: var(--vp-teal);
+  flex: 0 0 auto;
+}
+
+.dialog .videoPlayerHeading h2,
+.dialog .videoPlayerTitleRow h3,
+.dialog .videoPlayerSide h3 {
+  color: var(--vp-ink);
+  margin: 0;
+}
+
+.dialog .videoPlayerHeading h2 {
+  font-size: 21px;
+  line-height: 1.2;
+  padding: 0;
+}
+
+.dialog .videoPlayerHeading p {
+  color: var(--vp-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 3px 0 0;
+}
+
+.videoPlayerBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 0.42fr);
+  gap: 20px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.videoPlayerMain {
+  min-width: 0;
+}
+
+.videoPlayerTitleRow {
+  min-height: 43px;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dialog .videoPlayerTitleRow h3 {
+  font-size: 19px;
+  line-height: 1.24;
+  margin-top: 2px;
+}
+
+.videoPlayerEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vp-teal);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 0.085em;
+}
+
+.videoPlayerDuration {
+  flex: 0 0 auto;
+  color: #415b70;
+  background: #f1f5f7;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.videoFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(52vh, 430px);
+  background: #102130;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px #17334b20;
+}
+
+.videoFrame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #102130;
+}
+
+.videoFrameMessage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 13px;
+  padding: 26px;
+  color: #eaf4f5;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.videoSpinner {
+  width: 25px;
+  height: 25px;
+  border: 3px solid #d1efea80;
+  border-top-color: #7de0ce;
+  border-radius: 50%;
+  animation: videoSpin 0.85s linear infinite;
+}
+
+@keyframes videoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.videoPlayerCaption {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  margin-top: 9px;
+  border: 1px solid #dfe9ec;
+  border-radius: 11px;
+  background: #fbfdfd;
+}
+
+.videoPlayerCaption > span {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--vp-teal);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+}
+
+.dialog .videoPlayerCaption p {
+  margin: 0;
+  color: #31475a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.videoPlayerResume {
+  min-height: 25px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vp-muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding-top: 6px;
+}
+
+.videoPlayerResume > svg {
+  color: var(--vp-teal);
+}
+
+.videoPlayerResume button {
+  margin-left: auto;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #355368;
+  border: 1px solid #dfe8eb;
+  background: #fff;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.videoPlayerSide {
+  min-width: 0;
+  max-height: min(66vh, 535px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialog .videoPlayerSide h3 {
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.videoLessonPicker,
+.videoTranscript {
+  min-width: 0;
+  background: #f7fafb;
+  border: 1px solid #e1e9ed;
+  border-radius: 13px;
+  padding: 11px;
+}
+
+.videoLessonPicker {
+  flex: 0 0 auto;
+}
+
+.videoLessonList {
+  display: grid;
+  gap: 5px;
+}
+
+.videoLessonChoice {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  padding: 5px 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #31485a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.videoLessonChoice:hover,
+.videoLessonChoice.active {
+  border-color: #c7e8e0;
+  background: #e8f7f3;
+}
+
+.videoLessonNumber {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  color: #426071;
+  background: #e8eef1;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.videoLessonChoice.active .videoLessonNumber {
+  color: #fff;
+  background: var(--vp-teal);
+}
+
+.videoLessonChoiceText {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.videoLessonChoiceText b {
+  overflow: hidden;
+  line-height: 1.15;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.videoLessonChoiceText small {
+  flex: 0 0 auto;
+  color: var(--vp-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.videoTranscript {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.videoTranscript ol {
+  list-style: none;
+  padding: 5px;
+  margin: -5px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: #bfd0d7 transparent;
+  scrollbar-width: thin;
+  scroll-padding-block: 5px;
+  display: grid;
+  gap: 3px;
+}
+
+.videoStep {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #415669;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.videoStep:hover:not(:disabled),
+.videoStep.active {
+  color: #163d3b;
+  background: #e6f6f1;
+  border-color: #d0eee5;
+}
+
+.videoStep:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.videoStep time {
+  color: var(--vp-teal);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.videoStep span {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.videoPlayerEmpty,
+.videoTranscriptEmpty {
+  color: var(--vp-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.videoPlayerProblem {
+  margin: 7px 0 0;
+  color: #9b3529;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.videoPlayer button:focus-visible {
+  outline: 3px solid #159c8b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .dialog.wide:has(.videoPlayer) {
+    padding: 15px;
+    overflow: auto;
+  }
+
+  .videoPlayerBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .videoFrame {
+    max-height: none;
+  }
+
+  .videoPlayerSide {
+    max-height: none;
+  }
+
+  .videoLessonList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .videoTranscript {
+    max-height: 220px;
+  }
+}
+
+@media (max-height: 690px) and (min-width: 761px) {
+  .dialog.wide:has(.videoPlayer) {
+    padding: 17px;
+  }
+
+  .videoPlayerHead {
+    margin-bottom: 10px;
+  }
+
+  .videoFrame {
+    max-height: 47vh;
+  }
+
+  .videoPlayerSide {
+    max-height: 61vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videoSpinner {
+    animation: none;
+  }
+}
+
+.videoChapters {
+  display: flex;
+  align-self: center;
+  gap: 4px;
+}
+.videoChapters button {
+  min-height: 34px;
+  border-radius: 9px;
+  padding: 6px 9px;
+  background: #edf4f6;
+  font-size: 13px;
+  font-weight: 800;
+  color: #29475a;
+  white-space: nowrap;
+}
+.videoChapters button:hover {
+  background: #d5ede9;
+}
+.videoChapters button[aria-current] {
+  background: var(--vp-teal);
+  color: white;
+}
+@media (max-width: 1120px) {
+  .videoChapters button {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  .videoChapters {
+    gap: 3px;
+  }
+}
+@media (max-height: 720px) {
+  .videoPlayerSide {
+    max-height: 65vh;
+  }
+  .videoLessonChoice {
+    padding: 3px 6px;
+  }
+  .videoLessonPicker {
+    padding: 8px;
+  }
+  .videoPlayerHead {
+    margin-bottom: 7px;
+  }
+}
+@media (max-width: 930px) {
+  .videoPlayerTitleRow {
+    flex-wrap: wrap;
+  }
+  .videoChapters {
+    flex-wrap: wrap;
+  }
+}

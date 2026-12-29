@@ -1,0 +1,118 @@
+{
+  "name": "kaleb3dwork",
+  "productName": "Kaleb3DWork",
+  "version": "0.5.1",
+  "private": true,
+  "description": "A personal 3D design studio and Flashforge AD5X helper.",
+  "author": "Kaleb3DWork",
+  "main": "dist/desktop/main.cjs",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "build": "vite build && node scripts/bundle.mjs",
+    "start": "npm run build && electron .",
+    "smoke": "node scripts/smoke.mjs",
+    "win": "npm run check && npm run build && node scripts/windows.mjs",
+    "qa:videos": "node scripts/tutorials-check.mjs",
+    "qa:buddy": "node scripts/qabuddy.mjs",
+    "verify:win": "node scripts/check-package.mjs",
+    "test:library": "node --import tsx scripts/fixtures.ts",
+    "qa:art": "node scripts/art-check.mjs"
+  },
+  "build": {
+    "appId": "family.kaleb3d.work",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "signExecutable": false,
+      "artifactName": "Kaleb3DWork-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Kaleb3DWork-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "npmRebuild": false,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "extraResources": [
+      {
+        "from": "build/THIRD-PARTY-NOTICES.txt",
+        "to": "THIRD-PARTY-NOTICES.txt"
+      },
+      {
+        "from": ".local/native/runtime/windows",
+        "to": "picture-engine",
+        "filter": [
+          "*.dll",
+          "*.txt",
+          "sd-cli.exe"
+        ]
+      },
+      {
+        "from": ".local/native/weights",
+        "to": "picture-engine",
+        "filter": [
+          "photo.gguf",
+          "LICENSE.md",
+          "Notice.txt",
+          "model.json"
+        ]
+      }
+    ]
+  },
+  "devDependencies": {
+    "@fontsource-variable/nunito-sans": "6.0.1",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "lucide-react": "1.96.0",
+    "manifold-3d": "4.0.0",
+    "playwright": "1.66.1",
+    "png-to-ico": "3.0.2",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "three": "0.188.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "minimatch@>=7": "11.0.28",
+    "semver@>=7": "7.8.6",
+    "tar": "8.2.3",
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    }
+  }
+}
