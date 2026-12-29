@@ -1,12 +1,21 @@
-# Kaleb’s 3D Workbench 0.7.1
+# Kaleb’s 3D Workbench 0.8.0
 
 A login-free Windows 11 x64 studio for turning a picture into a small 3D design. Start with the Flashforge AD5X or add another printer. Try a hand spinner, build a modular arena or design a model from a picture.
 
-**[Download Windows 11 x64 · 0.7.1 · 1.95 GB](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
+**[Download Windows 11 x64 · 0.8.0 · 1.95 GB](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
 
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
 
-**Already running 0.6.0 or 0.7.0?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
+**Already running 0.6.0, 0.7.0 or 0.7.1?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
+
+## Make a model from a picture
+
+1. Choose **Photo**, pick a JPG, PNG or WebP, then choose **Draft from photo**. One picture works. A whole object against a plain background is easiest to match.
+2. Pick **Straight on** for a front view. For a three-quarter view, keep the angled setting. A right-side picture helps with depth. Tell SubQ what you want to keep, such as “four paws on the ground and floppy ears.”
+3. Choose **Draft and refine with SubQ**. You can add a rear view and, for an angled main picture, a front view. Check each green outline. Leave out an extra picture if the shape looks wrong. Choose **Start auto refinement** when ready.
+4. Compare **First shape** and **Closer fit** when both are available. Spin the model and look at the feet and hidden sides. Choose **Use this model → Save**. The percentages measure outline overlap at the pictured angles. A good score still leaves details like the back and thickness to check.
+
+**Try again without spending credits.** Open a saved photo sculpture. Choose **Revise with SubQ** (or **Refine from photos** without a key), then **Refine on this PC → Start local refinement**. The PC can fit the surface without sending anything. The extra front and rear pictures always stay on the PC. [See the picture guide](docs/RealPhotos.md).
 
 ## Make a lifelike picture
 
@@ -54,7 +63,7 @@ The ZIP includes the five MP4s in `Tutorial videos`. Studio plays the same lesso
 
 1. [Download the full ZIP](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
 2. Check the [SHA-256 values](docs/Verification.md#sha-256). This installer is unsigned. Windows may show an unknown publisher. Keep Windows protections enabled. The PC needs WebGL 2.
-3. Run `Kaleb3DWork-Setup-0.7.1-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
+3. Run `Kaleb3DWork-Setup-0.8.0-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
 4. Open **Kaleb’s 3D Workbench** from the child's Windows account. Each account has separate builds, settings and encrypted keys. Local mode needs no app login or API key.
 5. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Workbench and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
 6. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.
@@ -95,7 +104,7 @@ For your own toys, use 4–24 evenly spaced pictures and a plain background. A s
 
 ## Try the six-view photo workshop
 
-Pick **Photo → Draft from photo**, add a second picture from the right, and choose **Straight on** if the first photo faces forward. Keep the whole object in the frame, use a plain backdrop and keep both cameras at the same height. Set the longest dimension and name the important features.
+Pick **Photo → Draft from photo**, optionally add a second picture from the right, and choose **Straight on** if the first photo faces forward. Keep the whole object in the frame, use a plain backdrop and keep both cameras at the same height. Set the longest dimension and name the important features.
 
 **Draft and refine with SubQ** previews the outlines before spending credits. If a shadow on a neutral background makes the outline hard to read, the app can suggest another outline for you to confirm before it counts toward a score. **Start auto refinement** can send up to three requests from scratch or two from an existing model. Turn on **Save credits** to allow one review or repair after the draft, or one request total for an existing model. **Stop after this step** prevents later requests. The current request may still be billed.
 
@@ -127,11 +136,11 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 
 ### Source checkout
 
-The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.7.1 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.8.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
 
 Use Node 22.23 or a compatible newer LTS. No API key is required for local modeling.
 
-The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v0.7.1/Workbench-Samples-0.7.1.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-0.7.1.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
+The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v0.8.0/Workbench-Samples-0.8.0.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-0.8.0.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
 
 The video files are intentionally excluded from Git. The player still shows the written steps when a recording is absent. To enable playback, restore `tag.webm`, `buddy.webm`, `spin.webm`, `print.webm` and `subq.webm` to `public/assets/` before building. The media QA scripts use the release workspace. See [publishing updated lessons](docs/Updates.md#keeping-tutorials-current).
 

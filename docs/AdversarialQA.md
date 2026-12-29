@@ -1,6 +1,14 @@
-# Adversarial QA · Kaleb’s 3D Workbench 0.7.1
+# Adversarial QA · Kaleb’s 3D Workbench 0.8.0
 
 The release candidate ran in isolated Electron profiles on the development Mac using the application archive extracted from the Windows build. Tests used temporary synthetic files and mocked provider responses. No personal projects, real credentials, printer operations or paid requests were needed for adversarial QA.
+
+## Photo fitting in 0.8.0
+
+- In a fresh SubQ run, a rounded box arrived with a boolean instead of a radius. [Provider tests](../tests/sculptRepair.test.ts) cover this spelling for boxes. A true value maps to one quarter of the smallest box dimension. False maps to zero. Invalid dimensions and unrecognized properties still fail validation.
+- [Review loop](../tests/reviewLoop.test.ts) checks that local mode cannot draft, upload a contact sheet or make a paid repair. A missing mask must leave the project intact. A weak view can veto an otherwise attractive adjustment.
+- [Surface tests](../tests/latticeFit.test.ts) cover bounded shape changes, protected contact points and cancellation. [Angle tests](../tests/angleFit.test.ts) verify a limited camera search.
+- [Saved projects](../tests/photoPersistence.test.ts) exercise resize, rotation and recovery. Invalid optional data must leave the underlying recipe usable. Supplemental pictures, solver coefficients and provider credentials stay outside the exported model.
+- For a manual check, use one clear picture, a right view and a blank rear image. Leave the bad rear view out, confirm the preview and compare. Close the app, reopen the project without a key, run local refinement and export the result again.
 
 ## Design buddy and delivery in 0.7.1
 

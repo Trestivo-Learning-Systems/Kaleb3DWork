@@ -332,7 +332,7 @@ try {
   await p.waitForTimeout(120)
   await shot('fitted-dino')
   await click('Close')
-  await click('Revise with SubQ')
+  await click('Refine from photos')
   await p.locator('.sixMini').waitFor()
   await button('Select and set up SubQ').waitFor()
   await shot('consent')

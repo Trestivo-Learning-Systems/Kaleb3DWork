@@ -460,3 +460,124 @@
 .autoPick button {
   flex: 1 1 auto;
 }
+
+.fitChecks.autoPhotoGrid,
+.fitChecks.autoResultGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.autoInput,
+.autoResult {
+  min-width: 0;
+  border: 1px solid #d5e1e9;
+  border-radius: 11px;
+  padding: 7px;
+  background: #f7fbfc;
+}
+
+.autoInput header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  gap: 4px;
+}
+
+.autoInput .autoRemove {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.autoInput > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3px;
+  border: 0;
+}
+
+.autoInput small,
+.autoResult small,
+.autoResult figcaption {
+  color: #4a6277;
+  font-size: 12px;
+}
+
+.autoInput .check {
+  font-size: 12px;
+  gap: 4px;
+  margin: 5px 0 0;
+}
+
+.autoUploads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0;
+}
+
+.autoUpload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  min-height: 35px;
+  gap: 6px;
+  border: 1px solid #b8cbd5;
+  border-radius: 8px;
+  background: white;
+  color: #126c62;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.autoUpload:focus-within {
+  outline: 2px solid #007f74;
+  outline-offset: 2px;
+}
+
+.autoUpload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+
+.autoResult .autoOverlays {
+  display: flex;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  margin: 2px 0 0;
+}
+
+.autoOverlays figure {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.autoOverlays figure img {
+  height: auto;
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+/* Keep two rows of comparisons together on a small laptop display. */
+.autoResultGrid:has(article:nth-child(3)) .autoResult > img {
+  height: clamp(78px, 12vh, 132px);
+}
+.autoResultGrid:has(article:nth-child(3)) .autoOverlays img {
+  height: clamp(58px, 9vh, 90px);
+}
+.autoOverlays figcaption {
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,9 +1,27 @@
 import { kinds } from './contracts'
 import type { Project, Save } from './storage'
 import { validateForm } from './geometry/sculpt'
+import { validPhotoFit } from './geometry/photoLattice'
 import { checkArt } from './picture/types'
 const color = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)
 const image = (v: unknown) => typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v)
+const jpegPrefix = 'data:image/jpeg;base64,'
+function jpeg(v: unknown): v is string {
+  if (typeof v !== 'string' || v.length > 4_000_000 || !v.startsWith(jpegPrefix)) return false
+  const encoded = v.slice(jpegPrefix.length)
+  return encoded.startsWith('/9j/') && encoded.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(encoded)
+}
+const extraPhotos = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === 'object' && !Array.isArray(v)
+function usableOtherPhotos(v: unknown): v is Project['otherPhotos'] {
+  return (
+    v === undefined ||
+    (extraPhotos(v) &&
+      Object.keys(v).every(
+        (key) => (key === 'front' || key === 'rear') && (v[key] === undefined || jpeg(v[key])),
+      ))
+  )
+}
 const range = (v: number, lo: number, hi: number) => Number.isFinite(v) && v >= lo && v <= hi
 const triple = (v: unknown, lo: number, hi: number) =>
   Array.isArray(v) && v.length === 3 && v.every((n) => range(n, lo, hi))
@@ -76,7 +94,7 @@ export function usableProject(input: unknown): input is Project {
       (typeof p.renderInfo.prompt !== 'string' || !Number.isFinite(p.renderInfo.seed))
     )
       return false
-    return true
+    return usableOtherPhotos(p.otherPhotos) && (d.photoFit === undefined || !!validPhotoFit(d))
   } catch {
     return false
   }
@@ -84,12 +102,40 @@ export function usableProject(input: unknown): input is Project {
 export function usableSave(item: Save) {
   return item && typeof item.id === 'string' && Number.isFinite(item.date) && usableProject(item.project)
 }
+export function recoverProject(input: unknown): Project | undefined {
+  if (usableProject(input)) return input
+  const project = input as Project | null
+  if (!project?.design) return undefined
+  // Keep the raw checkpoint available and strip only invalid optional data.
+  const { photoFit, ...base } = project.design
+  const { otherPhotos: optionalPhotos, ...core } = project
+  const photos: Project['otherPhotos'] = {}
+  if (extraPhotos(optionalPhotos)) {
+    for (const direction of ['front', 'rear'] as const) {
+      const uri = optionalPhotos[direction]
+      if (jpeg(uri)) photos[direction] = uri
+    }
+  }
+  const editable = {
+    ...core,
+    design: photoFit === undefined || validPhotoFit(project.design) ? project.design : base,
+    ...(Object.keys(photos).length ? { otherPhotos: photos } : {}),
+  }
+  if (usableProject(editable)) return editable
+}
+export function recoverSave(input: unknown): Save | undefined {
+  const item = input as Save | null
+  if (!item || typeof item.id !== 'string' || !Number.isFinite(item.date)) return undefined
+  const project = recoverProject(item.project)
+  if (project) return project === item.project ? item : { ...item, project }
+}
 export function lastProject(items: Save[], quick: string | null) {
-  const backup = items.find((s) => s.id === 'working')?.project
+  const backup = recoverProject(items.find((s) => s.id === 'working')?.project)
   if (quick) {
     try {
       const draft: unknown = JSON.parse(quick)
-      if (usableProject(draft)) return { draft, damaged: false }
+      const recovered = recoverProject(draft)
+      if (recovered) return { draft: recovered, damaged: recovered !== draft }
     } catch {
       /* Use the independent IndexedDB checkpoint. */
     }

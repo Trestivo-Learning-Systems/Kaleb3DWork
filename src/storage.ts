@@ -1,4 +1,4 @@
-import { usableSave } from './recovery'
+import { recoverSave } from './recovery'
 import type { Design } from './contracts'
 export type Project = {
   design: Design
@@ -8,6 +8,7 @@ export type Project = {
   brief?: string
   reference?: string
   side?: string
+  otherPhotos?: { front?: string; rear?: string }
   view?: 'front' | 'angle'
   note?: string
   trace?: boolean
@@ -40,7 +41,7 @@ async function transaction<T>(
 }
 export const shelf = async (skipped?: () => void) => {
   const records = (await transaction('readonly', (s) => s.getAll())) as Save[]
-  const good = records.filter(usableSave)
+  const good = records.map(recoverSave).filter((item): item is Save => !!item)
   if (good.length !== records.length) skipped?.()
   return good.sort((a, b) => b.date - a.date)
 }

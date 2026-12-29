@@ -1,3 +1,4 @@
+import { validPhotoFit } from './geometry/photoLattice'
 import { photoBrief, wantsPhotoStyle } from './picture/photoStyle'
 import { Player } from './tutorials/Player'
 import { DinoPractice } from './tutorials/DinoPractice'
@@ -277,6 +278,10 @@ function App() {
     if (from === 'undo') future((h) => [...h, project])
     else if (from === 'redo') future((h) => h.slice(0, -1))
     else future([])
+    if (next.design.photoFit && !validPhotoFit(next.design)) {
+      const { photoFit: _discarded, ...design } = next.design
+      next = { ...next, design }
+    }
     if (next.design.kind !== d.kind) chooseShade('color')
     const minimum = next.design.sculpt || next.trace ? 40 : minimumSize[next.design.kind]
     if (next.design.size < minimum) {
@@ -286,7 +291,8 @@ function App() {
     // A small synchronous checkpoint protects the last edit during an immediate
     // close or reload. Keep pictures and reference images exclusively in IndexedDB.
     try {
-      if (!next.photo && !next.reference) localStorage.setItem('studio.draft', JSON.stringify(next))
+      if (!next.photo && !next.reference && !next.side && !next.otherPhotos?.front && !next.otherPhotos?.rear)
+        localStorage.setItem('studio.draft', JSON.stringify(next))
       else localStorage.removeItem('studio.draft')
     } catch {
       // Do not let a stale synchronous checkpoint override a good indexed save.
@@ -396,7 +402,12 @@ function App() {
               ? project.brief
               : (project.brief.slice(0, 420) + '. ' + q).slice(0, 830)
             : q
-        edit({ design: a.design, brief, reference: reference || project.reference })
+        edit({
+          ...(a.design.sculpt && d.sculpt ? project : {}),
+          design: a.design,
+          brief,
+          reference: reference || project.reference,
+        })
         chooseShade('color')
       }
       setChat((c) => [...c.slice(-18), { q, a, brief }])
@@ -983,7 +994,7 @@ function App() {
               reference: photo || project.reference,
             })
           }
-          accept={(a, request, description, checkedModel) => {
+          accept={(a, request, description, checkedModel, otherPhotos, localOnly) => {
             reset({
               design: a.design,
               brief: description,
@@ -991,11 +1002,12 @@ function App() {
               renderInfo: project.renderInfo,
               reference: request.front,
               side: request.side,
+              otherPhotos,
               view: request.view,
               note: a.message,
             })
             if (checkedModel) render(checkedModel)
-            setChat([{ q: description, a: { message: a.message, origin: 'subq' } }])
+            setChat([{ q: description, a: { message: a.message, origin: localOnly ? 'offline' : 'subq' } }])
             setGallery(false)
           }}
         />
@@ -1153,7 +1165,12 @@ function App() {
                         <button
                           className="draftLink"
                           onClick={() =>
-                            edit({ design: a.design!, brief: brief ?? q, reference: project.reference })
+                            edit({
+                              ...(a.design!.sculpt && d.sculpt ? project : {}),
+                              design: a.design!,
+                              brief: brief ?? q,
+                              reference: project.reference,
+                            })
                           }
                         >
                           <Artwork design={a.design} size={110} />
@@ -1540,7 +1557,7 @@ function App() {
                           </button>
                           <button className="secondary" disabled={!!busy} onClick={() => open('reference')}>
                             <Sparkles />
-                            Revise with SubQ
+                            {enabled(prefs, 'subq') ? 'Revise with SubQ' : 'Refine from photos'}
                           </button>
                         </div>
                       </>

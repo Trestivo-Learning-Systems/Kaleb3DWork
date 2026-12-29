@@ -1,4 +1,4 @@
-# Kaleb’s 3D Workbench 0.7.1 · Family pilot
+# Kaleb’s 3D Workbench 0.8.0 · Family pilot
 
 **OBJ-001** A ten-year-old can open a local Windows app, try a model without an account or key, change it in his own words, inspect the result, and get as far as the filament preview with an adult. A first-use session succeeds when he can make and undo a change, explain how the design looks from two directions, save a build and identify the correct IFS channel. Observe that on the target PC before calling the pilot accepted.
 
@@ -37,7 +37,7 @@ Team limit four including coordinator, host capacity five. Three independent com
 
 Run npm run check, npm test, npm run build, npm run smoke and npm run win. Inspect the installer payload and record a checksum. Separate software QA, Windows install, native slicing and physical printing. Resolve critical defects before handoff. Uninstall via Windows Installed apps, keeping user data. Use a new revision for subsequent installers. No deployed system to roll back. Evaluate the first observed child session for confusing labels, wasted filament and repeat attempts before expanding modeling capability.
 
-The 0.7.1 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
+The 0.8.0 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
 
 
 ## 0.3.0 photo review milestone
@@ -111,3 +111,10 @@ The owner authorized the public update, refreshed Drive installer, new display n
 - Keep the 0.4 mm AD5X selected. Explain how the installed nozzle affects raised details and layer choices. Test switching and recovering saved profiles.
 - Limit local picture generation on smaller CPUs. Verify the installed engine against the same pinned filenames, byte lengths and SHA-256 values used for retained update assets. Test a real render on the target Windows PC before drawing conclusions about speed.
 - Keep the existing offline lesson library compatible with updates. Offer the revised Libra soundtrack on Drive and in the full ZIP.
+
+## 0.8.0 photo refinement
+
+- Start with a single photo or generated picture. Add right, front and rear references as available. Keep the extra two views local.
+- Fit one smooth 3D surface to all confirmed outlines on the CPU. Keep the original parts editable. Verify the rebuilt solid, colors, footprint, volume and estimated balance before suggesting a change.
+- Compare the same angles before and after fitting. Keep local revisions available when the PC has no API key. A saved build retains the references and fit.
+- Verify cancellation, low-confidence silhouettes, disconnected parts, malformed saved data and the signed update path. Check real Windows installation, elapsed time on the NucBox and physical print results separately.

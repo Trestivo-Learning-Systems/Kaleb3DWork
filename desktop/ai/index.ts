@@ -505,7 +505,8 @@ function decodeEntities(value: string | undefined): string {
 
 function historyText(q: Question): string {
   if (q.mode === 'research') return 'Search question: ' + cleanText(q.prompt, MAX_PROMPT)
-  const { kind, name, color, accent, size, parts, sculpt } = q.design
+  const { photoFit: _localFit, ...recipe } = q.design
+  const { kind, name, color, accent, size, parts, sculpt } = recipe
   const general =
     q.mode === 'ask' &&
     !/\b(?:it|my|this|that|these|those|parts?|shapes?|model|design|support|strength|fit|balance|size|thin|weak|break|improve)\b/i.test(
@@ -513,7 +514,7 @@ function historyText(q: Question): string {
     )
   const context = general
     ? { kind, name, color, accent, size, partCount: parts?.length ?? sculpt?.forms.length }
-    : q.design
+    : recipe
   const turns = (q.history ?? [])
     .slice(-MAX_HISTORY)
     .map((t) => `${t.role}: ${cleanText(t.text, 500)}`)

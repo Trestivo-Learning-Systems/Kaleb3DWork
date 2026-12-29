@@ -22,6 +22,27 @@ const reply = (r: unknown) =>
   )
 const plan = (request: SculptRequest, r: unknown) => planSculpt('test-key', models.subq[0], request, reply(r))
 describe('Bounded sculpt repair', () => {
+  it('normalizes boolean box corners only on SubQ proposals and keeps strict dimensions', async () => {
+    const paw = { ...body, shape: 'box', label: 'paw', size: [14, 18, 10], round: true }
+    const proposal = { name: 'Pup', palette, forms: [paw, { ...paw, round: false }] }
+    expect(() => decodeSculpt(proposal, 90)).toThrow('corner radius')
+    const answer = await plan({ ...req, current: undefined }, proposal)
+    expect(answer.design.sculpt!.forms).toMatchObject([{ round: 2.5 }, { round: 0 }])
+    for (const patch of [
+      { round: 'true' },
+      { round: -1 },
+      { round: 6 },
+      { round: null },
+      { shape: 'ball' },
+      { size: [12, 1, 500] },
+      { cut: 'yes' },
+      { script: 'bad' },
+    ]) {
+      await expect(plan(req, { ...proposal, forms: [{ ...paw, ...patch }] })).rejects.toMatchObject({
+        code: 'unsafe_plan',
+      })
+    }
+  })
   it('reads an echoed current design only for a matching repair', async () => {
     const answer = await plan(req, repaired)
     expect(answer.design).toEqual(repaired)

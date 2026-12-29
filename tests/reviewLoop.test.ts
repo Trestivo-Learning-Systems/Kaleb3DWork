@@ -265,3 +265,70 @@ describe('Guided automatic shape checks', () => {
     expect(flat.stats.balance!.margin).toBeGreaterThan(0)
   })
 })
+
+describe('Fitting pictures on this PC', () => {
+  it('locks additional cameras and keeps all four masks local during an offline fit', async () => {
+    const model = (await initialMesh(shape(35))).model
+    const [main, right, front, rear] = [-32, 90, 0, 180].map((azimuth) => ({
+      mask: perspective(model, { azimuth, elevation: 4, distance: 6 }),
+    }))
+    const h = hooks()
+    h.targets = [main, right]
+    h.extraTargets = { front, rear }
+    const answer = await autoReview({ ...request, view: 'angle', current: draft }, h, { localOnly: true })
+    expect(answer.calls).toBe(0)
+    expect(h.review).not.toHaveBeenCalled()
+    expect(h.draft).not.toHaveBeenCalled()
+    expect(h.sheet).not.toHaveBeenCalled()
+    expect(answer.registration!.targets.length).toBe(4)
+    for (const [i, target] of [main, right, front, rear].entries())
+      expect(answer.registration!.targets[i]).toBe(target)
+    expect(answer.registration!.cameras.slice(1).map((c) => c.azimuth)).toEqual([90, 0, 180])
+    expect(improves(answer.original.fit!, answer.best.fit!)).toBe(true)
+    expect(sturdyEnough(answer.original, answer.best)).toBe(true)
+    expect(compareMesh(answer.best.model, answer.registration!).scores).toEqual(answer.best.fit!.scores)
+  })
+  it('sends just the supplied main photo and no saved deformation or local camera diagnostics', async () => {
+    const h = hooks()
+    const [main, right] = await target(draft)
+    h.targets = [main]
+    h.extraTargets = { rear: right }
+    const current = { ...draft, photoFit: { source: 'private-shape' } } as Design
+    const result = await autoReview({ ...request, current, side: undefined }, h)
+    expect(result.registration!.targets[1]).toBe(right)
+    const [sent] = vi.mocked(h.review).mock.calls[0]
+    expect(sent.issue).toContain('Main outline')
+    expect(sent.issue).not.toMatch(/Right outline|Rear outline/)
+    expect(JSON.stringify(sent)).not.toMatch(/private-shape|photoFit|extraTargets/)
+    expect(sent.side).toBeUndefined()
+    expect(sent.front).toBe('one')
+  })
+  it('makes no provider or repair calls when offline input is missing or damaged', async () => {
+    const h = hooks()
+    for (const current of [undefined, detachedDraft(), draft])
+      await expect(autoReview({ ...request, current }, h, { localOnly: true })).rejects.toThrow()
+    expect(h.review).not.toHaveBeenCalled()
+    expect(h.draft).not.toHaveBeenCalled()
+    expect(h.sheet).not.toHaveBeenCalled()
+  })
+  it('keeps holes and display bases intact even with very different outlines', async () => {
+    const base = shape(30)
+    base.sculpt!.forms[0].label = 'Display base'
+    const cut = shape(30)
+    cut.sculpt!.forms.push({
+      shape: 'cylinder',
+      center: [0, 0, 35],
+      size: [8, 8, 92],
+      cut: true,
+      label: 'Hole',
+      color: 0,
+    })
+    for (const current of [cut, base]) {
+      const h = hooks()
+      h.targets = await target(shape(48))
+      const r = await autoReview({ ...request, current }, h, { localOnly: true })
+      expect(r.best.model.design).toEqual(current)
+      expect(r.best.model.design.photoFit).toBeUndefined()
+    }
+  })
+})

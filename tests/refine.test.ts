@@ -44,6 +44,13 @@ const answer = (patch: unknown[] = [], add: unknown[] = [], remove: unknown[] = 
 })
 
 describe('SubQ sculpture review', () => {
+  it('accepts the bounded SubQ spelling for rounded feet on review too', async () => {
+    const fetcher = vi.fn(async () => reply(answer([{ index: 2, form: { ...forms[2], round: true } }])))
+    const result = await reviewSculpt('test-key', models.subq[0], request, fetcher)
+    expect(result.design.sculpt!.forms[2]).toMatchObject({ shape: 'box', round: 2.5 })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(design.sculpt!.forms[2]).not.toHaveProperty('round')
+  })
   it('sends the explicit references and compact JSON request, applies one patch, and keeps other forms and heading', async () => {
     const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       expect(String(url)).toBe('https://api.subq.ai/v1/chat/completions')
@@ -132,9 +139,15 @@ describe('SubQ sculpture review', () => {
     await expect(reviewSculpt('test-key', models.subq[0], request, overlong)).rejects.toMatchObject({
       code: 'too_long',
     })
-    const nullTruncated = vi.fn(async () => new Response(JSON.stringify({
-      choices: [{ finish_reason: 'length', message: { content: null } }],
-    }), { status: 200 })) as unknown as typeof fetch
+    const nullTruncated = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            choices: [{ finish_reason: 'length', message: { content: null } }],
+          }),
+          { status: 200 },
+        ),
+    ) as unknown as typeof fetch
     await expect(reviewSculpt('test-key', models.subq[0], request, nullTruncated)).rejects.toMatchObject({
       code: 'too_long',
     })

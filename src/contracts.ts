@@ -23,6 +23,8 @@ export type SculptForm = SculptBase &
 export type Sculpt = { forms: SculptForm[]; palette: [string, string, string, string] }
 export type Design = {
   sculpt?: Sculpt
+  // Locally fitted displacement field, only for its matching editable geometry.
+  photoFit?: import('./geometry/photoLattice').PhotoFit
   // Local correction in quarter turns around the vertical axis.
   heading?: 0 | 1 | 2 | 3
   kind: Kind

@@ -145,6 +145,43 @@ export function registerPhotos(
   }
   return best
 }
+// Extra photos are local references. Their elevation and distance can differ
+// from the main shot. Pick each camera once, before any changes to the mesh.
+export type ExtraTargets = { front?: PhotoTarget; rear?: PhotoTarget }
+export function registerExtraPhotos(
+  model: Model,
+  initial: Registration,
+  extra: ExtraTargets,
+  stop: () => void,
+): Registration {
+  const targets = [...initial.targets],
+    cameras = [...initial.cameras]
+  const fixed = [
+    [extra.front, 0],
+    [extra.rear, 180],
+  ] as const
+  for (const [target, azimuth] of fixed) {
+    if (!target) continue
+    let best: Camera | undefined,
+      score = -1
+    for (const distance of [6, 10]) {
+      stop()
+      for (const elevation of [8, 0, 2, 4, 16, 26]) {
+        const camera = { azimuth, elevation, distance }
+        const merit = overlap(perspective(model, camera), target.mask) - 0.0004 * Math.abs(elevation - 8)
+        if (merit > score) {
+          best = camera
+          score = merit
+        }
+      }
+    }
+    if (best) {
+      targets.push(target)
+      cameras.push(best)
+    }
+  }
+  return { targets, cameras }
+}
 export const improves = (before: Agreement, after: Agreement) =>
   after.mean > before.mean + 0.002 && before.scores.every((s, i) => after.scores[i] >= s - 0.004)
 export function explainFit(r: Registration, fit: Agreement) {

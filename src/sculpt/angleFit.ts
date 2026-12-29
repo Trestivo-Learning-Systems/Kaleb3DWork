@@ -157,6 +157,17 @@ export function fitAngleCamera(model: Model, front: PhotoTarget, seed: Camera): 
         if (match.merit > best.merit) best = match
       }
 
+  // Near a good match, a few degrees change which leg or handle is visible.
+  // Search small yaw and tilt changes together with perspective, even if
+  // none of the coarse steps alone improved the score.
+  if (baseline > 0.65 && !front.warning) {
+    for (const yaw of [-3, 0, 3])
+      for (const pitch of [-3, 0, 3])
+        for (const zoom of [0.75, 1, 1.25]) {
+          const match = visit(seed.azimuth + yaw, seed.elevation + pitch, seed.distance * zoom)
+          if (match.merit > best.merit) best = match
+        }
+  }
   for (const [angle, zoom] of [
     [5, 0.16],
     [2, 0.07],

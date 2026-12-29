@@ -13,7 +13,7 @@ Choose the current Windows account or all users in Setup. The all-users choice r
 3. When verification finishes, choose **Restart and install**, then **Close and update**. Setup keeps the original scope. Have a grown-up approve a shared-PC update and review any Windows warnings.
 4. Reopen the app and confirm the version under Settings. Check a saved project, play a video and test the picture engine. If setup is canceled, open the current app and try again. For repairs use the full installer.
 
-An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.7.1 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
+An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.8.0 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
 
 ## Versions and cleanup
 
@@ -26,6 +26,10 @@ In **Settings**, look for the app version and **All users** or **Just me**. Upda
 - **Before uninstalling.** Export anything you want to keep. Remove saved provider keys in each Windows account through **Settings** using the trash button and **Save settings**. Uninstalling keeps profile data, including any saved keys. A full all-users uninstall also removes the shared picture engine and offline videos.
 
 [Watch the tutorials on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) or [follow the written lessons](Tutorials.md). The compact updater keeps the installed videos. In 0.7.1, **Watch with music** offers the selected Drive revision. The same refreshed MP4s are included in the full ZIP. Updates preserve the existing offline WebMs and captions.
+
+## Saved pictures in 0.8.0
+
+Existing editable sculptures open without a conversion step. New photo fits and extra references travel with the project in the Windows account that saved it. Save a copy before changing a part. Size, rotation and paint preserve the fit. Editing the geometry clears the old surface adjustment and you can fit the new shape again. Older app versions can miss the adjustment. Export a 3MF before rolling back if you need the exact fitted surface.
 
 ## How updates work
 

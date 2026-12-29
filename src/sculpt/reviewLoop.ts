@@ -1,3 +1,4 @@
+import { refineSurface } from './refineSurface'
 import { fitProfile, seatFeet } from './profileFit'
 import type { Design, SculptRequest, SculptReply } from '../contracts'
 import type { Model } from '../geometry'
@@ -7,6 +8,8 @@ import {
   explainRows,
   improves,
   registerPhotos,
+  registerExtraPhotos,
+  type ExtraTargets,
   type PhotoTarget,
   type Registration,
 } from './registration'
@@ -25,6 +28,7 @@ export type AutoResult = {
 }
 export type AutoHooks = {
   targets: (PhotoTarget | undefined)[]
+  extraTargets?: ExtraTargets
   draft: (req: SculptRequest) => Promise<SculptReply>
   review: (req: SculptRequest) => Promise<{ design: Design; observation: string; change: string }>
   sheet: (model: Model) => Promise<string> | string
@@ -53,14 +57,19 @@ export function preservesFeatures(old: Design, next: Design) {
     proposed.slice(forms.length).every((f) => !f.cut)
   )
 }
+// Keep the local deformation and any additional references out of API payloads.
+function recipe({ photoFit: _fit, ...design }: Design): Design {
+  return design
+}
 export async function autoReview(
   input: SculptRequest,
   h: AutoHooks,
-  { saveCredits = false }: { saveCredits?: boolean } = {},
+  { saveCredits = false, localOnly = false }: { saveCredits?: boolean; localOnly?: boolean } = {},
 ): Promise<AutoResult> {
   const notes: ReviewNote[] = []
   const stop = h.stop ?? (() => {})
-  const cap = autoRequestLimit(!!input.current, saveCredits)
+  if (localOnly && !input.current) throw Error('Make a 3D draft first to fit it on this computer.')
+  const cap = localOnly ? 0 : autoRequestLimit(!!input.current, saveCredits)
   let calls = 0
   const progress = (line: string) => {
     stop()
@@ -85,10 +94,11 @@ export async function autoReview(
     first = await initialMesh(design, stop)
   } catch (e) {
     stop()
+    if (localOnly) throw e
     paidStep('Asking SubQ to fix a part that did not build…')
     const repair = await h.draft({
       ...req,
-      current: design,
+      current: recipe(design),
       issue: 'Keep the subject and every important part. Fix this build problem. ' + diagnostic(e),
     })
     progress('Checking the repaired model…')
@@ -109,8 +119,24 @@ export async function autoReview(
       accepted: true,
     })
   progress('Lining up the pictures with the model…')
+  const sentViews =
+    !input.side || h.targets[1]
+      ? registerPhotos(first.model, input.view, h.targets[0], input.side ? h.targets[1] : undefined)
+      : undefined
   const registration =
-    !input.side || h.targets[1] ? registerPhotos(first.model, input.view, ...h.targets) : undefined
+    sentViews && h.extraTargets
+      ? registerExtraPhotos(
+          first.model,
+          sentViews,
+          {
+            front: input.view === 'angle' ? h.extraTargets.front : undefined,
+            rear: h.extraTargets.rear,
+          },
+          stop,
+        )
+      : sentViews
+  if (localOnly && !registration)
+    throw Error('Check the outlines first. Try a picture with a plain background.')
   if (registration) first.fit = compareMesh(first.model, registration)
   let detailIdea: string | undefined
   let contender: ScoredMesh | undefined
@@ -122,13 +148,21 @@ export async function autoReview(
     let reply: Awaited<ReturnType<AutoHooks['review']>>
     try {
       const sheet = await h.sheet(best.model)
+      const visible = sentViews &&
+        best.fit && {
+          mean:
+            best.fit.scores.slice(0, sentViews.targets.length).reduce((sum, score) => sum + score, 0) /
+            sentViews.targets.length,
+          images: best.fit.images.slice(0, sentViews.targets.length),
+          scores: best.fit.scores.slice(0, sentViews.targets.length),
+        }
       const issue = [
         meshFeedback(best).review,
-        registration
-          ? explainFit(registration, best.fit!)
+        sentViews && visible
+          ? explainFit(sentViews, visible)
           : 'Outline unavailable. Review the photos visually.',
-        registration && best.fit!.scores.some((score) => score < 1)
-          ? explainRows(registration, best.fit!)
+        sentViews && visible && visible.scores.some((score) => score < 1)
+          ? explainRows(sentViews, visible)
           : '',
         feedback,
       ]
@@ -136,7 +170,7 @@ export async function autoReview(
         .join(' ')
         .slice(0, 1400)
       paidStep('SubQ is comparing all six views to your pictures…')
-      reply = await h.review({ ...req, current: best.model.design, sheet, issue })
+      reply = await h.review({ ...req, current: recipe(best.model.design), sheet, issue })
     } catch (e) {
       stop()
       notes.push({ title: 'Review stopped', detail: diagnostic(e), accepted: false })
@@ -204,7 +238,11 @@ export async function autoReview(
         problem,
         reply.change,
         candidate?.fit
-          ? 'Proposed overlaps in %: ' + candidate.fit.scores.map((x) => Math.round(x * 100)).join(', ')
+          ? 'Proposed overlaps in %: ' +
+            candidate.fit.scores
+              .slice(0, sentViews?.targets.length)
+              .map((x) => Math.round(x * 100))
+              .join(', ')
           : '',
         'Try a different small fix, keeping good views and all original parts.',
       ].join(' ')
@@ -270,6 +308,18 @@ export async function autoReview(
         title: 'Flattened the tips of the feet',
         detail:
           'I made tiny flat spots so the model can sit on the plate. Check the first layer in Flash Studio.',
+        accepted: true,
+        scores: best.fit!.scores,
+      })
+    }
+    progress('Matching the curves to your pictures on this computer…')
+    const fitted = await refineSurface(first, best, registration, stop)
+    if (fitted !== best) {
+      best = fitted
+      notes.push({
+        title: 'Matched the curves on this computer',
+        detail:
+          'I adjusted the surface and checked the new shape against every outline. You can still edit the parts.',
         accepted: true,
         scores: best.fit!.scores,
       })

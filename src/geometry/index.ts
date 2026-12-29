@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { zipSync } from 'fflate'
 import ManifoldModule from 'manifold-3d'
 import { buildSculpt } from './sculpt'
+import { validPhotoFit, type PhotoFit } from './photoLattice'
 import { minimumSize, type Design, type Kind, type Primitive } from '../contracts'
 
 export type Color = `#${string}`
@@ -576,18 +577,43 @@ export async function buildModel(design: Design): Promise<Model> {
     throw new Error('Unsupported model kind')
   if (design.sculpt) {
     if (design.kind !== 'custom') throw new Error('Sculpt geometry can only be used with a custom design.')
-    const model = await buildSculpt(design)
     const q = design.heading ?? 0
     if (![0, 1, 2, 3].includes(q)) throw Error('Choose a quarter turn.')
-    if (q) {
-      for (const g of new Set([model.stlSolid!, ...model.parts.map((p) => p.geometry)]))
-        g.rotateZ((q * Math.PI) / 2)
-      const [x, y, z] = model.dimensions
-      if (q % 2) model.dimensions = [y, x, z]
+    const sculptModel = async (input: Design, fit?: PhotoFit) => {
+      const model = await buildSculpt(input, fit)
+      const geometries = new Set([model.stlSolid!, ...model.parts.map((p) => p.geometry)])
+      try {
+        if (q) {
+          for (const g of geometries) g.rotateZ((q * Math.PI) / 2)
+          const [x, y, z] = model.dimensions
+          if (q % 2) model.dimensions = [y, x, z]
+        }
+        const report = validateModel(model)
+        if (!report.valid) throw new Error(`Sculpture mesh checks failed: ${report.errors.join('; ')}`)
+        if (fit) exportStl(model)
+        return model
+      } catch (error) {
+        for (const g of geometries) g.dispose()
+        throw error
+      }
     }
-    const report = validateModel(model)
-    if (!report.valid) throw new Error(`Sculpture mesh checks failed: ${report.errors.join('; ')}`)
-    return model
+    if (design.photoFit === undefined) return sculptModel(design)
+    const fit = validPhotoFit(design)
+    const { photoFit: _discarded, ...editable } = design
+    if (fit) {
+      try {
+        return await sculptModel(design, fit)
+      } catch {
+        const model = await sculptModel(editable)
+        model.warnings.push('The photo adjustment failed the mesh checks. I kept the editable shape.')
+        return model
+      }
+    }
+    return sculptModel(editable)
+  }
+  if (design.photoFit !== undefined) {
+    const { photoFit: _discarded, ...editable } = design
+    design = editable
   }
   const minimum = minimumSize[design.kind],
     requested = bounded(design.size, 70, 20, 180),

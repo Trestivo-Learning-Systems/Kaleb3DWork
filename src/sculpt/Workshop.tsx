@@ -2,7 +2,7 @@ import { usePrinter } from '../print/Printers'
 import { SpoolColors } from '../picture/SpoolColorPicker'
 import { PhotoScan } from './PhotoScan'
 import type { ScanSet } from './scan'
-import { AutoReview } from './AutoReview'
+import { AutoReview, type ExtraReviewPhotos } from './AutoReview'
 import { photoTarget, projectedGuidance } from './registration'
 import { MatchPhotos } from './MatchPhotos'
 import { useState, useEffect, useRef } from 'react'
@@ -55,7 +55,14 @@ export function PhotoDraft({
   startText: string
   model?: Model
   issue: string
-  accept: (a: SculptReply, request: SculptRequest, description: string, built?: Model) => void
+  accept: (
+    a: SculptReply,
+    request: SculptRequest,
+    description: string,
+    built?: Model,
+    otherPhotos?: ExtraReviewPhotos,
+    localOnly?: boolean,
+  ) => void
   tile: () => void
   trace: (side: string | undefined, size: number, rounded?: Project['rounded']) => void
   settings: (selection: { side?: string; view: 'angle' | 'front'; brief: string; size: number }) => void
@@ -71,7 +78,8 @@ export function PhotoDraft({
     [],
   )
   const [scanning, setScanning] = useState(!!project.scan)
-  const [auto, setAuto] = useState(false)
+  const [auto, setAuto] = useState<'subq' | 'local'>()
+  const [otherPhotos, setOtherPhotos] = useState<ExtraReviewPhotos | undefined>(project.otherPhotos)
   const [showTrace, setTrace] = useState(false)
   const [side, addSide] = useState(resume ? resume.side : project.side)
   const [view, setView] = useState<'front' | 'angle'>(resume?.view || project.view || 'angle')
@@ -116,7 +124,7 @@ export function PhotoDraft({
       }
       if (!active.current) return
       const a = await window.studio.sculpt(request)
-      if (active.current) accept(a, request, goal)
+      if (active.current) accept(a, request, goal, undefined, otherPhotos)
     } catch (e) {
       setFailure(message(e))
     } finally {
@@ -149,8 +157,16 @@ export function PhotoDraft({
     return (
       <AutoReview
         input={request}
-        back={() => setAuto(false)}
-        keep={(m, note) => accept({ design: m.design, message: note }, request, goal, m)}
+        otherPhotos={otherPhotos}
+        canUseSubQ={auto === 'subq' && enabled(prefs, 'subq')}
+        preferLocal={auto === 'local'}
+        back={(photos) => {
+          setOtherPhotos(photos)
+          setAuto(undefined)
+        }}
+        keep={(m, note, photos, localOnly) =>
+          accept({ design: m.design, message: note }, request, goal, m, photos, localOnly)
+        }
       />
     )
   }
@@ -379,9 +395,15 @@ export function PhotoDraft({
             </button>
           )}
           {enabled(prefs, 'subq') && (
-            <button className="secondary full autoButton" disabled={busy} onClick={() => setAuto(true)}>
+            <button className="secondary full autoButton" disabled={busy} onClick={() => setAuto('subq')}>
               <ScanEye />
               {current ? 'Auto refine with SubQ' : 'Draft and refine with SubQ'}
+            </button>
+          )}
+          {current && (
+            <button className="secondary full autoButton" disabled={busy} onClick={() => setAuto('local')}>
+              <ScanEye />
+              Refine on this PC
             </button>
           )}
           {busy && (
