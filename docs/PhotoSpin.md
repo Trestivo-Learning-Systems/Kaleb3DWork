@@ -1,6 +1,8 @@
 # Photo spin · Windows 11 family pilot
 
-For the guided exercise, open **Videos → Spin a dinosaur**. Then choose **Photo → Dino spin**. The app loads the twelve sample views in order at 95 mm. Close the exercise to leave your project alone, or use the scan and select Undo to go back. For manual file practice start with [Spiky Dino](../release/Spin%20practice.html). Extract the whole [family ZIP](../release/Kaleb3DWork-Windows-0.5.1.zip) before opening it. The slider and twelve sample pictures work offline.
+[Watch Spin a dinosaur](https://drive.google.com/file/d/1c_PzXyExmbEHG0KpxC5lUKaKMukJWaNN/view?usp=drivesdk) · [Read the steps](Tutorials.md#spin-a-dinosaur)
+
+In Studio, choose **Photo → Dino spin**. The app loads twelve sample views in order at 95 mm. Close the exercise to leave your project alone, or use the scan and select Undo to go back. For manual practice, extract the entire [Windows ZIP](../README.md#install-on-windows-11) and open `Spin practice.html`. Keep the `Spin practice` folder beside the page so the twelve pictures load offline.
 
 ## Make a model of a toy
 
@@ -22,7 +24,7 @@ The local path checks the background, extracts silhouettes, positions the views 
 
 ## Evidence from controlled photographs
 
-The [local results](../output/verification/scan-results.json) point to the full private gallery, exact study receipts, run settings and measured-surface comparisons in the model library. The ten capture sets used 132 input photos and 132 different evaluation photos. The computer only used the input group for reconstruction and fitting. Dataset previews were available during selection. This was an engineering evaluation on selected subjects, with estimated camera settings and plain backgrounds.
+The local results (`output/verification/scan-results.json`) point to the full private gallery, exact study receipts, run settings and measured-surface comparisons in the model library. The ten capture sets used 132 input photos and 132 different evaluation photos. The computer only used the input group for reconstruction and fitting. Dataset previews were available during selection. This was an engineering evaluation on selected subjects, with estimated camera settings and plain backgrounds.
 
 | Subject | Photos used | Test views | Mean test overlap | Lowest | Views above 90% |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -55,5 +57,5 @@ Use the library Python environment and the frozen input packets in the study roo
 
 - Run `node --import tsx scripts/scan-benchmark.mts RUN PACKET.json` for each packet. The runner checks photo hashes, applies the same JPEG conversion as the desktop, renders the six views and writes the design, STL, editable 3MF and receipt. No provider is contacted.
 - Run `scripts/scan-assess.py RUN/ID PACKET.json --slice` with the library interpreter. It uses the fixed camera, hashes and input split. Test view selection occurs after freezing. The native Mac Flash Studio check records the AD5X 0.4 mm profile and filament colors.
-- Run `node scripts/scan-check.mjs PACKET.json` with KALEB_ASAR set to the packaged archive for the duck or practice dinosaur. The test uses an isolated profile. The [duck replay](../output/scan/result.json) and [practice replay](../output/spin-practice/result.json) check reopening and resizing. The practice test also checks the bottom cut.
+- Run `node scripts/scan-check.mjs PACKET.json` with KALEB_ASAR set to the packaged archive for the duck or practice dinosaur. The test uses an isolated profile. The duck replay (`output/scan/result.json`) and practice replay (`output/spin-practice/result.json`) check reopening and resizing. The practice test also checks the bottom cut.
 - The working library keeps independent assessments, comparison scripts, recipes, failed attempts and source credits. Use the study gallery locally. The Windows kit contains the synthetic dinosaur views. It excludes the research photos, measured reference meshes, provider replies and personal credentials.

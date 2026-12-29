@@ -2,7 +2,39 @@
 
 A login-free Windows 11 x64 studio for turning a picture into a small 3D design. This family pilot targets the Flashforge AD5X. Start with the purple name tag, then try the AI castle and a design of your own.
 
+**[Download Windows 11 x64 · 0.6.0 · 1.91 GB](https://drive.google.com/file/d/1JWnyWJvQYfNJf-lcwaU94-FF2p8XO421/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
+
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
+
+## Watch a tutorial
+
+[Watch all five videos in Google Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the steps and copy the submarine prompts](docs/Tutorials.md)
+
+Choose a title below to watch or download its MP4. You can watch without installing the app, signing in or using AI credits. In Studio, open **Videos** for offline lessons with captions. Select a step to replay it, close the player to practice and reopen it to continue in the same session.
+
+| Lesson | Try it in Studio |
+| --- | --- |
+| [Make a name tag](https://drive.google.com/file/d/1v49P3nKdPkf6-qzKFkMT0-4JTm7pi5ZE/view?usp=drivesdk) · 43 s | Change the letters, turn the tag and check the ring from above. |
+| [Draw with a prompt](https://drive.google.com/file/d/1WpBZkj7wrEkBzBtf3srgB1hi9ugZj-O1/view?usp=drivesdk) · 49 s | Make a blue robot in local mode. Compare the size with your prompt and ask how AI works. |
+| [Spin a dinosaur](https://drive.google.com/file/d/1c_PzXyExmbEHG0KpxC5lUKaKMukJWaNN/view?usp=drivesdk) · 51 s | Choose **Photo → Dino spin**, then **Build photo spin**. Check which details the outlines miss. |
+| [Check before printing](https://drive.google.com/file/d/169-DggOtsgfoc1qdtwvBOsflk2TEDGXW/view?usp=drivesdk) · 55 s | Inspect six angles, balance and spool labels with an adult. Practice a slot match and find color help. |
+| [SubQ to Flash Studio](https://drive.google.com/file/d/1eEmmUu2wT6A43h27waNorfwbsCL3aLXK/view?usp=drivesdk) · 4:01 | Draw and edit a submarine, repair loose parts, inspect six views, try a stand, open the project and check supports. |
+
+The submarine lesson replays four saved Subquadratic answers. To follow along with live AI, use the [four prompts and six chapters](docs/Tutorials.md#try-the-submarine) with a grown-up. Each live answer can be different. For offline practice, open **Practice models → Submarine with base.3mf** from the extracted ZIP as a project in Flash Studio. Check the AD5X profile, IFS colors and **Enable support**. Slice and stop at Preview.
+
+The ZIP includes the five MP4s in `Tutorial videos`. Studio plays the same lessons in WebM with a step-by-step transcript.
+
+## Install on Windows 11
+
+1. [Download the full ZIP](https://drive.google.com/file/d/1JWnyWJvQYfNJf-lcwaU94-FF2p8XO421/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
+2. Check the [SHA-256 values](docs/Verification.md#sha-256). This installer is unsigned. Windows may show an unknown publisher. Keep Windows protections enabled. The PC needs WebGL 2.
+3. Run `Kaleb3DWork-Setup-0.6.0-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
+4. Open Kaleb3DWork from the child's Windows account. Each account has separate builds, settings and encrypted keys. Local mode needs no app login or API key.
+5. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Kaleb3DWork and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
+6. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.
+7. Set spending limits at the provider where available. A request may incur charges, including a second attempt to fix an invalid design. **Pause all paid AI calls** switches back to local tools. This is a user setting and anyone using the app can change it. Explore can still use the internet.
+
+**Local images are powered by Stability AI.** The installer includes the CPU engine and SD-Turbo model. No separate weights, cloud account or NVIDIA software are needed. If local image creation flags missing Windows libraries, use the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) and reopen the app. See [runtime and license](docs/engine-runtime.md).
 
 ## Open a download
 
@@ -10,41 +42,7 @@ Choose **Open model** for ZIP, 3MF, STL or OBJ downloads. Try a color, mirror, h
 
 ## Windows updates
 
-Use the full Windows installer once to move from 0.5.1 or earlier. Then use **Settings → Check for updates**. The compact GitHub update retains the offline library from an existing installation. See [updating Kaleb3DWork](docs/Updates.md).
-
-## Source checkout
-
-The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The family ZIP is distributed separately. It includes the Windows installer, quick start, practice projects and all five videos. The 0.6.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
-
-Use Node 22.23 or a compatible newer LTS. Run `npm ci`, `npm run check`, `npm test` and `npm run build`. Run `npm start` to open the app. The optional local image engine has [separate setup steps](docs/engine-runtime.md). No API key is required for local modeling.
-
-The video files are intentionally excluded from Git. The player still shows the written steps when a recording is absent. To enable playback, restore `tag.webm`, `buddy.webm`, `spin.webm`, `print.webm` and `subq.webm` to `public/assets/` before building. The media QA scripts expect the private recordings and verification records.
-
-## Watch a lesson in the family build
-
-Pick **Videos** at the top of Studio. Each lesson is narrated and captioned. Pick any step on the right to replay it, or use the full-screen control. Close the player to try it in Studio. Reopen Videos to continue from the same place while the app is running. All five lessons and twelve example pictures are installed with the app. They need no key, connection or separate media player.
-
-| Lesson | Try it in Studio |
-| --- | --- |
-| Make a name tag · 43 s | Change the letters, turn the tag and check the ring from above. |
-| Draw with a prompt · 49 s | Make a blue robot in local mode. Compare the size with your prompt and ask how AI works. |
-| Spin a dinosaur · 51 s | Choose **Photo → Dino spin**, then **Build photo spin**. Check which details the outlines miss. |
-| Check before printing · 55 s | Inspect six angles, balance and spool labels with an adult. Practice a slot match and find color help. |
-| SubQ to Flash Studio · 4 min 1 s | Draw and edit a submarine, repair loose parts, inspect six views, try a stand, open the project and check supports. |
-
-Use the **Draw**, **Edit**, **Build**, **Inspect**, **Refine** and **Flash Studio** chapter buttons to follow along. The submarine lesson replays four saved Subquadratic answers. Watching uses no credits. Live drawing and revision require a connected adult account and can give different results. For offline practice, open **Practice models → Submarine with base.3mf** from the extracted ZIP as a project in Flash Studio. Check the AD5X profile, IFS colors and **Enable support**. Slice and stop at Preview.
-
-The family ZIP includes the MP4 copies linked here. The app uses WebM. The two versions have the same pictures and voice. The player shows a readable transcript even when a video file cannot open.
-
-## Set up the PC with a grown-up
-
-1. Run the full Setup installer and choose the current Windows account or everyone who uses the PC. A shared installation requires administrator approval. Keys and designs belong to individual Windows profiles. The installer is unsigned, so Windows may display an unknown-publisher warning. Check the source and SHA-256 file before running it. Leave Windows protections on. The target PC needs graphics acceleration with WebGL 2.
-2. Open **Kaleb3DWork** from the shortcut. Local mode works without creating an account, installing Python or entering a key. The local helper recognizes common shapes and edits and has a small set of answers.
-3. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Kaleb3DWork and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
-4. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.
-5. Set spending limits at the provider where available. A request may incur charges, including a second attempt to fix an invalid design. **Pause all paid AI calls** switches back to local tools. This is a user setting and anyone using the app can change it. Explore can still use the internet.
-
-**Local images are powered by Stability AI.** The installer includes the CPU engine and SD-Turbo model. No separate weights, cloud account or NVIDIA software are needed. If local image creation flags missing Windows libraries, use the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) and reopen the app. See [runtime and license](docs/engine-runtime.md).
+After installation use **Settings → Check for updates**. The compact GitHub update retains the offline library from an existing installation. See [updates, saved versions and cleanup](docs/Updates.md).
 
 ## Kaleb's first project
 
@@ -94,11 +92,21 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 
 ## Development
 
+### Source checkout
+
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.6.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+
+Use Node 22.23 or a compatible newer LTS. No API key is required for local modeling.
+
+The video files are intentionally excluded from Git. The player still shows the written steps when a recording is absent. To enable playback, restore `tag.webm`, `buddy.webm`, `spin.webm`, `print.webm` and `subq.webm` to `public/assets/` before building. The media QA scripts use the release workspace. See [publishing updated lessons](docs/Updates.md#keeping-tutorials-current).
+
+### Build and test
+
 The coordinator and three component owners followed the local AiDeveloperFramework plan. [Geometry](docs/geometry.md) · [Provider behavior](docs/providers.md) · [AD5X guidance](docs/ad5x.md) · [QA Buddy](docs/qabuddy.md)
 
 See [photo sculpture](docs/sculpt.md), [drawing and repair](docs/artist.md) and [the engine preparation steps](docs/engine-runtime.md). A fresh source checkout needs the pinned Windows runtime and GGUF before packaging. The family installer contains them already.
 
-Install Node 22.23 or a compatible newer LTS. The lockfile pins the tested packages. From the project directory, run the following commands.
+The lockfile pins the tested packages. From the project directory, run the following commands.
 
 ```sh
 npm ci
@@ -106,7 +114,7 @@ npm run check
 npm test
 npm run build
 
-# Full release workspace with runtime, weights and private media
+# Full release workspace with runtime, weights and offline media
 npm run win
 npm run verify:win
 export KALEB_ASAR="$PWD/release/win-unpacked/resources/app.asar"

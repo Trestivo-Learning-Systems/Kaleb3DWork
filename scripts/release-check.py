@@ -1,10 +1,12 @@
 """Check the release links, checksums, file list and offline study package."""
 from pathlib import Path
+from tutorial_guide import check_guide
 from urllib.parse import unquote
 import hashlib,json,re,zipfile,io
 read=lambda f:json.loads(Path(f).read_text())
 def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+check_guide(release=True)
 v=read('package.json')['version']
 out=Path('output/verification')
 win=read(out/'windows.json')
@@ -16,7 +18,7 @@ assert read(out/'parity.json')['archive']==transfer['sha256']
 assert read('output/real/result.json')['cancel']['stoppedBeforeNextReview']
 assert read('output/qabuddy/results.json')['status']=='passed'
 assert digest(out/'real-photos.html')==study['reportSHA256']
-for f in ['README.md','docs/RealPhotos.md','docs/PhotoSpin.md','docs/AdversarialQA.md','docs/Verification.md','docs/Plan.md']:
+for f in ['README.md','docs/Tutorials.md','docs/Updates.md','docs/RealPhotos.md','docs/PhotoSpin.md','docs/AdversarialQA.md','docs/Verification.md','docs/Plan.md']:
     p=Path(f)
     for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
         if link.startswith(('https://','http://','#')):continue
