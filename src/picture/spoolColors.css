@@ -1,0 +1,41 @@
+.spoolColors {
+  display: grid;
+  gap: 7px;
+  margin: 9px 0;
+  min-width: 0;
+}
+
+.spoolColors ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.spoolColors li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  border: 1px solid #d5e1e9;
+  color: #29475a;
+  background: white;
+  font-size: 12px;
+}
+
+.spoolColorChip {
+  display: inline-block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #95a5b0;
+  border-radius: 5px;
+}
+
+.sculptPanel .spoolColors p {
+  margin: 0;
+  font-size: 12px;
+}

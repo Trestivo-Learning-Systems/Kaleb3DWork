@@ -5,17 +5,27 @@ import type { Model } from '../geometry'
 import { Viewer, views } from '../Viewer'
 import { message } from '../Dialogs'
 import { imageGuidance } from './outline'
-import { autoReview, type AutoResult } from './reviewLoop'
-import { photoTarget, comparisonImage, type PhotoTarget } from './registration'
+import { autoRequestLimit, autoReview, type AutoResult } from './reviewLoop'
+import { meshFeedback } from './meshFeedback'
+import {
+  confirmedTargets,
+  photoTarget,
+  comparisonImage,
+  projectedGuidance,
+  type PhotoTarget,
+} from './registration'
 
 const percent = (n: number) => (n * 100).toFixed(1) + '%'
 type Props = { input: SculptRequest; back: () => void; keep: (model: Model, note: string) => void }
 export function AutoReview({ input, back, keep }: Props) {
   const { front, side, view, current } = input
   const [targets, masks] = useState<(PhotoTarget | undefined)[]>()
+  const [trustReduced, confirmReduced] = useState(false)
+  const reduced = targets?.some((t) => t?.reducedShadows)
   const [error, fail] = useState('')
   const [busy, progress] = useState('')
   const [status, count] = useState(0)
+  const [saveCredits, setSaveCredits] = useState(false)
   const [result, show] = useState<AutoResult>()
   const [choice, choose] = useState<'original' | 'best' | 'alternative'>('best')
   const active = useRef(true)
@@ -23,15 +33,18 @@ export function AutoReview({ input, back, keep }: Props) {
   const stop = () => {
     if (!active.current) throw Error('Stopped')
   }
-  const cap = current ? 2 : 3
+  const cap = autoRequestLimit(!!current, saveCredits)
+  const requestWord = cap === 1 ? 'request' : 'requests'
   useEffect(() => {
     active.current = true
     let valid = true
-    Promise.all([front, ...(side ? [side] : [])].map((url) => photoTarget(url).catch(() => undefined))).then(
-      (items) => {
-        if (valid) masks(items)
-      },
-    )
+    masks(undefined)
+    confirmReduced(false)
+    Promise.all(
+      [front, ...(side ? [side] : [])].map((url) => photoTarget(url, 50, true).catch(() => undefined)),
+    ).then((items) => {
+      if (valid) masks(items)
+    })
     return () => {
       valid = false
       active.current = false
@@ -45,14 +58,17 @@ export function AutoReview({ input, back, keep }: Props) {
     if (lock.current || !targets) return
     lock.current = true
     fail('')
+    count(0)
     progress('Reading your photos…')
     try {
-      const guide = view === 'front' ? await imageGuidance(front, side, input.size) : ''
+      const chosen = confirmedTargets(targets, trustReduced)
+      const guide =
+        view === 'front' ? await imageGuidance(front, side, input.size) : projectedGuidance(chosen[0])
       stop()
       const answer = await autoReview(
         { ...input, brief: [input.brief, guide].filter(Boolean).join('\n') },
         {
-          targets,
+          targets: chosen,
           draft: window.studio.sculpt,
           review: window.studio.refine,
           sheet: views,
@@ -62,6 +78,7 @@ export function AutoReview({ input, back, keep }: Props) {
             count(n)
           },
         },
+        { saveCredits },
       )
       stop()
       show(answer)
@@ -79,7 +96,7 @@ export function AutoReview({ input, back, keep }: Props) {
         <LoaderCircle className="spin" size={38} />
         <h2 role="status">{busy}</h2>
         <p>
-          {status} of up to {cap} SubQ requests. This can take a few minutes.
+          {status} of up to {cap} SubQ {requestWord}. This can take a few minutes.
         </p>
         <button className="secondary" onClick={cancel}>
           Stop after this step
@@ -121,11 +138,41 @@ export function AutoReview({ input, back, keep }: Props) {
             ? 'Try a plain background with space on every side. You can still compare by eye, but I won’t pick a winner.'
             : 'If any part looks missing, go back and try a clearer picture.'}
         </p>
+        {reduced && (
+          <>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={trustReduced}
+                onChange={(e) => confirmReduced(e.target.checked)}
+              />
+              The green outlines look right
+            </label>
+            <p className="hintText">
+              I reduced shadows. Check the feet, gaps and edges. Leave this off to compare by eye without
+              scoring the shapes.
+            </p>
+          </>
+        )}
         <p className="hintText">
           SubQ gets your pictures, instructions, parts, build notes and six views of the model. We’ll try
           changes and check the fit on this computer. You pick which model to keep.
         </p>
-        <strong>Up to {cap} requests will use your SubQ credits.</strong>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={saveCredits}
+            onChange={(e) => setSaveCredits(e.target.checked)}
+            aria-describedby="auto-credit-hint"
+          />
+          Save credits
+        </label>
+        <p className="hintText" id="auto-credit-hint">
+          Turn on Save credits for one review or repair. The full check can try twice.
+        </p>
+        <strong>
+          Up to {cap} {requestWord} will use your SubQ credits.
+        </strong>
         {error && (
           <p role="alert" className="error">
             {error}
@@ -221,6 +268,9 @@ export function AutoReview({ input, back, keep }: Props) {
           )}
         </div>
       </div>
+      <p className="fitNotes">
+        <strong>What I measured</strong> {meshFeedback(selected).display}
+      </p>
       <p className="hintText">
         Outline scores compare shapes from each angle. Hidden parts are guesses. Check thin spots and supports
         in Flash Studio.

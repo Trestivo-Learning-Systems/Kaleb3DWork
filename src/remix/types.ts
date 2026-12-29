@@ -27,6 +27,7 @@ export type MeshEdit = {
 
 export type ModelFile = { name: string; data: Uint8Array }
 export type RemixRequest = {
+  nozzle?: number
   brief: string
   dimensions: [number, number, number]
   colors: string[]

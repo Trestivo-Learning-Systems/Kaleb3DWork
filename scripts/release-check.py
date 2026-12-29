@@ -13,10 +13,16 @@ win=read(out/'windows.json')
 transfer=read(out/'transfer.json')
 study=read(out/'real-results.json')
 assert v==win['version']==study['version']
+assert win['rendererPreflight']=={'windowsLibrary':True,'rejectedDamagedNotice':True}
 assert win['appSha256']==study['asar']==read('output/real/result.json')['asarSha256']==read(out/'parity.json')['asar']
 assert read(out/'parity.json')['archive']==transfer['sha256']
 assert read('output/real/result.json')['cancel']['stoppedBeforeNextReview']
 assert read('output/qabuddy/results.json')['status']=='passed'
+buddy=read('output/buddy/results.json')
+assert buddy['status']=='passed' and buddy['asar']==win['appSha256'] and not buddy['errors']
+assert buddy['checkedShadows'] and 1<=len(buddy['swatches'])<=4 and buddy['threadSelection']['displayedThreads']==4
+assert digest(Path('output/buddy/photo.jpg'))==buddy['image']
+assert digest(Path('output/buddy/six-views.jpg'))==buddy['sixViews']
 assert digest(out/'real-photos.html')==study['reportSHA256']
 for f in ['README.md','docs/Printers.md','docs/Samples.md','docs/Tutorials.md','docs/Updates.md','docs/RealPhotos.md','docs/PhotoSpin.md','docs/AdversarialQA.md','docs/Verification.md','docs/Plan.md']:
     p=Path(f)

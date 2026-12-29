@@ -8,6 +8,7 @@ import { createRequire } from 'node:module'
 const asar = createRequire(import.meta.url)('@electron/asar')
 const hash = (b) => createHash('sha256').update(b).digest('hex')
 const lessons = JSON.parse(await fs.readFile('src/tutorials/lessons.json'))
+const online = JSON.parse(await fs.readFile('docs/tutorial-videos.json')).videos
 const media = JSON.parse(await fs.readFile('output/verification/tutorial-media.json'))
 const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kaleb-video-'))
 const target = process.env.KALEB_ASAR
@@ -44,8 +45,18 @@ try {
       const v = document.querySelector('video')
       return v?.readyState >= 2 && !v.seeking && v.videoWidth > 0
     })
-  await app.evaluate(({ session }) => {
+  await app.evaluate(({ session, dialog, shell }) => {
     globalThis.attempts = 0
+    globalThis.lessonConfirmations = []
+    globalThis.lessonLinks = []
+    globalThis.lessonResponse = 0
+    dialog.showMessageBox = async (_win, options) => {
+      globalThis.lessonConfirmations.push(options)
+      return { response: globalThis.lessonResponse, checkboxChecked: false }
+    }
+    shell.openExternal = async (url) => {
+      globalThis.lessonLinks.push(url)
+    }
     session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (_d, cb) => {
       globalThis.attempts++
       cb({ cancel: true })
@@ -89,9 +100,37 @@ try {
   const steps = p.locator('.videoStep')
   assert.equal(await choices.count(), 5)
   pass('no startup video load, only one lesson fetched on demand')
+  const musicButton = btn('Watch with music')
+  const linkActivity = () =>
+    app.evaluate(() => ({
+      confirmations: globalThis.lessonConfirmations,
+      opened: globalThis.lessonLinks,
+    }))
+  assert.deepEqual(await linkActivity(), { confirmations: [], opened: [] })
+  for (const id of ['https://example.invalid/video', 'constructor', '__proto__', 123]) {
+    await assert.rejects(p.evaluate((id) => window.studio.watchLesson(id), id))
+  }
+  assert.deepEqual(await linkActivity(), { confirmations: [], opened: [] })
+  pass('unsupported tutorial IDs do not prompt or open a browser')
+  await musicButton.click()
+  await p.waitForFunction(() => !document.querySelector('.videoMusicButton')?.disabled)
+  const canceled = await linkActivity()
+  assert.equal(canceled.confirmations.length, 1)
+  assert.equal(canceled.confirmations[0].defaultId, 0)
+  assert.equal(canceled.confirmations[0].cancelId, 0)
+  assert.deepEqual(canceled.confirmations[0].buttons, ['Cancel', 'Open in browser'])
+  assert.deepEqual(canceled.opened, [])
+  pass('Cancel is the default and leaves the lesson in the offline player')
+  await app.evaluate(() => (globalThis.lessonResponse = 1))
   for (const [i, lesson] of lessons.entries()) {
     if (i) await choices.nth(i).click()
     await ready()
+    await musicButton.click()
+    await p.waitForFunction(() => !document.querySelector('.videoMusicButton')?.disabled)
+    assert.deepEqual(
+      (await linkActivity()).opened,
+      lessons.slice(0, i + 1).map(({ id }) => online[id].url),
+    )
     const info = await video.evaluate((v) => ({
       duration: v.duration,
       width: v.videoWidth,
@@ -148,7 +187,7 @@ try {
         const layout = await p.evaluate(() =>
           [
             ...document.querySelectorAll(
-              'dialog,.videoPlayerBody,.videoFrame,.videoLessonPicker,.videoTranscript,.videoLessonChoiceText b',
+              'dialog,.videoPlayerHead,.videoMusicButton,.videoPlayerBody,.videoFrame,.videoLessonPicker,.videoTranscript,.videoLessonChoiceText b',
             ),
           ].map((el) => [
             el.className,
@@ -163,6 +202,24 @@ try {
         )
       }
       pass('player, titles and controls fit three laptop sizes')
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(500, 600))
+      await size(680, 640)
+      assert(await p.evaluate(() => innerWidth <= 680))
+      const fitsNarrow = await musicButton.evaluate((button) => {
+        const box = button.getBoundingClientRect()
+        const header = button.closest('header').getBoundingClientRect()
+        return (
+          box.left >= header.left &&
+          box.right <= header.right + 1 &&
+          box.top >= 0 &&
+          box.bottom <= innerHeight
+        )
+      })
+      assert(fitsNarrow)
+      await shot('layout-680')
+      await size(1366, 768)
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(950, 640))
+      pass('Watch with music stays visible at 680 px')
     }
     if (lesson.id === 'subq') {
       const chapters = p.locator('.videoChapters button')
@@ -245,6 +302,12 @@ try {
     record.lessons.push({ ...info, ...quality, sha256: hash(bytes) })
     pass(lesson.title + ' load, play, pause, seek, restart and finish')
   }
+  record.browserOpens = (await linkActivity()).opened
+  assert.deepEqual(
+    record.browserOpens,
+    lessons.map(({ id }) => online[id].url),
+  )
+  pass('each confirmed lesson opens only its approved Drive URL in the mocked browser')
   await p.evaluate(() => {
     for (const i of [1, 3, 4, 0, 2, 4, 3, 1, 0]) document.querySelectorAll('.videoLessonChoice')[i].click()
   })

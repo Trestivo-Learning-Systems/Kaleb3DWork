@@ -1,3 +1,4 @@
+import { nozzleAdvice } from '../print/nozzle'
 import { Samples, Tuning } from '../samples/Samples'
 import { findSample, sampleFile, sampleObject, type Sample } from '../samples/library'
 import { PrinterFit, usePrinter } from '../print/Printers'
@@ -215,6 +216,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
       const result = await window.studio.remixPlan({
         brief,
         sheet: jpg,
+        nozzle: printer.nozzle,
         dimensions: s.model.dimensions,
         colors: [...new Set(s.edit.colors)],
         current: { size, stretch, mirror, bottomCut, base, hole },
@@ -546,6 +548,9 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
               <h3>Check all six views</h3>
               <PrinterFit dimensions={model.dimensions} />
               <p>
+                <strong>{printer.nozzle} mm nozzle</strong> · {nozzleAdvice(printer.nozzle)}
+              </p>
+              <p>
                 Is the bottom flat? Check the size, holes and moving gaps. Look for thin parts that might
                 snap.
               </p>
@@ -766,8 +771,8 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                       placeholder="Make this 80 mm long and add a 3 mm base."
                     />
                     <p>
-                      SubQ sees six pictures of this preview, your words, colors and measurements. The
-                      download stays on this PC. Uses AI credits.
+                      SubQ sees six pictures of this preview, your words, nozzle size, colors and
+                      measurements. The download stays on this PC. Uses AI credits.
                     </p>
                     {enabled(prefs, 'subq') ? (
                       <button className="secondary" disabled={!brief.trim() || dirty} onClick={inspect}>

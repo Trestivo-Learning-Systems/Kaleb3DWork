@@ -1,3 +1,4 @@
+import { nozzleContext } from './sculpt'
 import type { Design, SculptForm, SculptRequest } from '../../src/contracts'
 import { decodeSculpt, SculptError } from './sculpt'
 import { models } from './models'
@@ -146,6 +147,7 @@ export async function reviewSculpt(
   )
   checked.heading = current.heading ?? 0
   const prompt = [
+    nozzleContext(request.nozzle),
     `Goal: ${request.brief.trim() || 'Check the match and make a useful small improvement.'}`,
     `Requested overall size: ${request.size} mm. Reference view: ${request.view}.`,
     'Mesh sheet labels are Front/Right/Back, then Left/Top/Angle. Compare all views before choosing an edit.',

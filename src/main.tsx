@@ -1,3 +1,4 @@
+import { photoBrief, wantsPhotoStyle } from './picture/photoStyle'
 import { Player } from './tutorials/Player'
 import { DinoPractice } from './tutorials/DinoPractice'
 import { lastProject } from './recovery'
@@ -93,6 +94,7 @@ type Popup =
   | 'photos'
   | 'illustrate'
   | 'paint'
+  | 'photoStyle'
   | 'renderPhoto'
   | 'remix'
   | 'check'
@@ -181,9 +183,12 @@ function App() {
     [pinned, pin] = useState(false)
   const [saved, setShelf] = useState<SaveData[]>([]),
     [toast, notice] = useState('')
+  const [styleBrief, setStyleBrief] = useState('')
+  const [styleRequest, setStyleRequest] = useState('')
+  const [buddyRequest, setBuddyRequest] = useState('')
   const [prompt, setPrompt] = useState(''),
     [mode, setMode] = useState<Question['mode']>('design'),
-    [chat, setChat] = useState<{ q: string; a: Answer }[]>([])
+    [chat, setChat] = useState<{ q: string; a: Answer; brief?: string }[]>([])
   const [gallery, setGallery] = useState(true),
     [rename, title] = useState(''),
     [shade, chooseShade] = useState<'color' | 'accent'>('color')
@@ -258,6 +263,14 @@ function App() {
     guideTab(which)
     open('guide')
   }
+  const stopBuddy = () => {
+    if (!buddyRequest) return
+    generation.current++
+    void window.studio.cancelBuddy().catch(() => {})
+    setPrompt((fresh) => fresh || buddyRequest)
+    setBuddyRequest('')
+    setBusy('')
+  }
   const edit = (next: Project, from: 'undo' | 'redo' | 'change' = 'change') => {
     if (from !== 'undo') history((h) => [...h.slice(-23), project])
     else history((h) => h.slice(0, -1))
@@ -285,6 +298,7 @@ function App() {
       notice('Quick save failed. Check free space and save a copy in My builds.')
     }
     resumePhoto(undefined)
+    if (buddyRequest) stopBuddy()
     flag('')
     generation.current++
     setBusy('')
@@ -351,29 +365,57 @@ function App() {
     setError('')
     setPrompt('')
     setGallery(false)
+    if (task === 'design') setBuddyRequest(q)
     setBusy(
       task === 'research' ? 'Looking on Wikipedia…' : task === 'ask' ? 'Thinking…' : 'Designing a picture…',
     )
-    const turns = chat.slice(-3).flatMap((t) => [
-      { role: 'user' as const, text: t.q.slice(0, 480) },
-      { role: 'assistant' as const, text: t.a.message.slice(0, 480) },
-    ])
+    const turns = chat
+      .filter((turn) => !turn.a.failedProvider)
+      .slice(-3)
+      .flatMap((t) => [
+        { role: 'user' as const, text: t.q.slice(0, 480) },
+        { role: 'assistant' as const, text: t.a.message.slice(0, 480) },
+      ])
     try {
-      const a = await window.studio.ask({ prompt: q, mode: task, design: d, history: turns }, reference)
+      const a = await window.studio.ask(
+        { prompt: q, mode: task, design: d, history: turns, nozzle: printer.nozzle },
+        reference,
+      )
       if (token !== generation.current) return
+      setBuddyRequest('')
+      if (task === 'design' && !a.design) setPrompt((fresh) => fresh || q)
+      let brief = q
       if (a.design) {
-        edit({ design: a.design, brief: q, reference: reference || project.reference })
+        brief = a.localEdit
+          ? ((project.brief || d.name).slice(0, 420) + '. ' + q).slice(0, 830)
+          : a.design.kind === 'custom' &&
+              d.kind === 'custom' &&
+              project.brief &&
+              /\b(?:it|ti|its|this|same|more|change|keep|add|remove|make the)\b/i.test(q)
+            ? wantsPhotoStyle(q)
+              ? project.brief
+              : (project.brief.slice(0, 420) + '. ' + q).slice(0, 830)
+            : q
+        edit({ design: a.design, brief, reference: reference || project.reference })
         chooseShade('color')
       }
-      setChat((c) => [...c.slice(-18), { q, a }])
+      setChat((c) => [...c.slice(-18), { q, a, brief }])
     } catch (e) {
       if (token === generation.current) {
         setError(message(e))
         setPrompt(q)
       }
     } finally {
-      if (token === generation.current) setBusy('')
+      if (token === generation.current) {
+        setBusy('')
+        setBuddyRequest('')
+      }
     }
+  }
+  const startStyle = (brief: string, request = '') => {
+    setStyleRequest(request)
+    setStyleBrief(brief)
+    open('photoStyle')
   }
   const compose = (q: string, task: Question['mode']) => {
     close()
@@ -642,13 +684,23 @@ function App() {
           />
         )
       break
+    case 'photoStyle':
     case 'renderPhoto':
     case 'remix':
       content = (
         <LocalPhoto
           prefs={prefs}
           image={popup === 'remix' ? photo : undefined}
-          brief={popup === 'remix' ? project.brief || '' : prompt}
+          brief={popup === 'photoStyle' ? styleBrief : popup === 'remix' ? project.brief || '' : prompt}
+          photoStyle={popup === 'photoStyle'}
+          shapes={
+            popup === 'photoStyle' && styleRequest && !photo && !d.sculpt && !project.trace
+              ? () => {
+                  close()
+                  void ask(styleRequest, 'design')
+                }
+              : undefined
+          }
           record={popup === 'remix' ? project.renderInfo : undefined}
           keep={(r) =>
             reset({
@@ -665,6 +717,7 @@ function App() {
     case 'paint':
       content = (
         <PictureLab
+          photoStyle={startStyle}
           tryLocal={(text) => {
             setPrompt(text)
             open('renderPhoto')
@@ -1060,12 +1113,14 @@ function App() {
               )}
               {!gallery && (
                 <div className="chat" ref={thread}>
-                  {chat.map(({ q, a }, i) => (
+                  {chat.map(({ q, a, brief }, i) => (
                     <div key={i}>
                       <div className="mine">{q}</div>
                       <small>
                         <Sparkles size={15} />
-                        {labels[a.origin]}
+                        {a.failedProvider
+                          ? labels[a.failedProvider] + ' · Couldn’t finish'
+                          : labels[a.origin]}
                       </small>
                       <div className="theirs">
                         {a.message}
@@ -1080,10 +1135,26 @@ function App() {
                           </button>
                         ))}
                       </div>
+                      {i === chat.length - 1 &&
+                        !busy &&
+                        !photo &&
+                        !d.sculpt &&
+                        !project.trace &&
+                        (a.design?.kind === 'custom' || (a.failedProvider && mode === 'design')) && (
+                          <button
+                            type="button"
+                            className="secondary full"
+                            onClick={() => startStyle(photoBrief(q, project.brief, d.name))}
+                          >
+                            <Camera /> Try photo style
+                          </button>
+                        )}
                       {a.design && (
                         <button
                           className="draftLink"
-                          onClick={() => edit({ design: a.design!, brief: q, reference: project.reference })}
+                          onClick={() =>
+                            edit({ design: a.design!, brief: brief ?? q, reference: project.reference })
+                          }
                         >
                           <Artwork design={a.design} size={110} />
                           {a.design.name}
@@ -1104,7 +1175,16 @@ function App() {
                 className="composer"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  if ((photo || d.sculpt || project.trace) && mode === 'design') {
+                  if (busy) return
+                  if (
+                    mode === 'design' &&
+                    wantsPhotoStyle(prompt) &&
+                    !project.trace &&
+                    !d.sculpt &&
+                    (!photo || project.brief)
+                  ) {
+                    startStyle(photoBrief(prompt, project.brief, d.name), prompt)
+                  } else if ((photo || d.sculpt || project.trace) && mode === 'design') {
                     if (!prompt && !d.sculpt) setPrompt((project.brief || '').slice(0, 850))
                     open('reference')
                   } else void ask()
@@ -1325,6 +1405,11 @@ function App() {
                   <div className="busy">
                     <LoaderCircle className="spin" />
                     {busy}
+                    {buddyRequest && (
+                      <button type="button" className="secondary" onClick={stopBuddy}>
+                        Stop designing
+                      </button>
+                    )}
                   </div>
                 )}
                 <div className="stageBottom">
@@ -1550,6 +1635,7 @@ function App() {
             popup === 'imports' ||
             popup === 'check' ||
             popup === 'compare' ||
+            popup === 'photoStyle' ||
             popup === 'renderPhoto' ||
             popup === 'remix' ||
             popup === 'illustrate' ||

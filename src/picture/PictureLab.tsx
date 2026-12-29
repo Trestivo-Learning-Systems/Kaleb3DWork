@@ -1,3 +1,4 @@
+import { photoBrief, wantsPhotoStyle } from './photoStyle'
 import { useState, useEffect, useRef } from 'react'
 import { Brush, Check, LoaderCircle, Palette, ArrowRight } from 'lucide-react'
 import { enabled, message } from '../Dialogs'
@@ -10,6 +11,7 @@ import './lab.css'
 export function PictureLab({
   local,
   tryLocal,
+  photoStyle,
   prefs,
   initial,
   image,
@@ -19,6 +21,7 @@ export function PictureLab({
 }: {
   local: () => void
   tryLocal: (text: string) => void
+  photoStyle: (text: string) => void
   prefs: Preferences
   initial: string
   image?: string
@@ -210,6 +213,21 @@ export function PictureLab({
               : 'Only your description goes to SubQ.'}{' '}
             Each request uses credits.
           </p>
+          {wantsPhotoStyle(prompt) && !busy && (
+            <>
+              <p className="hintText">
+                For real-looking textures, try a new picture from your words. SubQ draws with simple shapes
+                here.
+              </p>
+              <button
+                className="primary full"
+                disabled={showOld}
+                onClick={() => photoStyle(photoBrief(prompt, preview ? idea : ''))}
+              >
+                Try photo style
+              </button>
+            </>
+          )}
           {!preview && simpleTop(prompt) && enabled(prefs, 'subq') && (
             <label className="hintText">
               <input

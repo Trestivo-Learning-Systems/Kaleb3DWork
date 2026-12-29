@@ -1,3 +1,4 @@
+import { touchesEdge } from './photoStyle'
 import { useState, useEffect, useRef } from 'react'
 import { Camera, Check, Sparkles, LoaderCircle, Square, ImagePlus } from 'lucide-react'
 import type { Preferences } from '../contracts'
@@ -7,17 +8,28 @@ import type { LocalResult, PhotoRecord } from './types'
 
 export function LocalPhoto({
   prefs,
+  photoStyle,
+  shapes,
   brief,
   image,
   record,
   keep,
 }: {
   prefs: Preferences
+  photoStyle?: boolean
+  shapes?: () => void
   brief: string
   image?: string
   record?: PhotoRecord
   keep: (result: LocalResult) => void
 }) {
+  const [threads, showThreads] = useState<number>()
+  useEffect(() => {
+    void window.studio
+      .pictureThreads()
+      .then(showThreads)
+      .catch(() => {})
+  }, [])
   const [ready, available] = useState<boolean>()
   const check = () => {
     void window.studio
@@ -33,6 +45,8 @@ export function LocalPhoto({
     [failure, fail] = useState('')
   const [result, set] = useState<LocalResult>(),
     [original, show] = useState(false)
+  const [previous, savePrevious] = useState<LocalResult>()
+  const [edge, warn] = useState(false)
   const active = useRef(true),
     local = useRef(false)
   useEffect(
@@ -63,6 +77,7 @@ export function LocalPhoto({
         local.current = true
         const next = await window.studio.renderPhoto({ prompt, image: photo, bold })
         if (active.current && local.current) {
+          if (photoStyle) savePrevious(result)
           set(next)
           show(false)
         }
@@ -79,27 +94,61 @@ export function LocalPhoto({
     <div className="sculptPanel artLab">
       <h2>
         <Camera />
-        {image ? 'Remix a picture' : 'Make a local picture'}
+        {photoStyle ? 'Make it look real' : image ? 'Remix a picture' : 'Make a local picture'}
       </h2>
       <p>
-        Describe the whole picture you want. Your PC can draw it offline. Check the details before you keep
-        it.
+        {photoStyle
+          ? 'Your PC can try a new picture with lifelike textures and lighting. It uses your words for a new view. Your design stays put until you choose Keep picture.'
+          : 'Describe the whole picture you want. Your PC can draw it offline. Check the details before you keep it.'}
       </p>
       <div className="refColumns">
         <section>
           <div className="artSheet blankFrame">
             {result || image ? (
-              <img alt="Local result" src={original ? image : result?.image || image} />
+              <img
+                alt="Local result"
+                src={original ? image : result?.image || image}
+                onLoad={(e) => {
+                  if (!photoStyle) return
+                  const canvas = document.createElement('canvas')
+                  canvas.width = canvas.height = 256
+                  const ctx = canvas.getContext('2d')
+                  if (!ctx) return
+                  ctx.drawImage(e.currentTarget, 0, 0, 256, 256)
+                  warn(touchesEdge(ctx.getImageData(0, 0, 256, 256).data, 256, 256))
+                }}
+              />
             ) : (
               <div className="blankPaper">
                 <ImagePlus />
-                <b>Start with a description</b>
+                <b>{photoStyle ? 'Picture first, then 3D' : 'Start with a description'}</b>
                 <span>
-                  Try a purple submarine, a bright blue dome and round windows on a white background.
+                  {photoStyle
+                    ? 'Look for the whole outline, from top to bottom. In 3D you can shape the big details. Tiny textures may disappear.'
+                    : 'Try a purple submarine, a bright blue dome and round windows on a white background.'}
                 </span>
               </div>
             )}
           </div>
+          {photoStyle && result && edge && (
+            <p role="status" className="hintText">
+              <strong>Check the edges.</strong> Is part of your idea cut off? For a 3D draft, try another
+              picture with the whole shape in view.
+            </p>
+          )}
+          {photoStyle && previous && result && (
+            <button
+              className="secondary full"
+              disabled={!!working}
+              onClick={() => {
+                savePrevious(result)
+                set(previous)
+                write(previous.record.prompt)
+              }}
+            >
+              Swap with my last picture
+            </button>
+          )}
           {image && result && (
             <div className="choices">
               <button onClick={() => show(true)} className={original ? 'sel' : ''}>
@@ -151,22 +200,6 @@ export function LocalPhoto({
               </label>
               <p className="hintText">
                 Every try starts from your original picture. Details may change or disappear.
-              </p>
-            </>
-          )}
-          {enabled(prefs, 'subq') && (
-            <>
-              <button
-                className="secondary full"
-                disabled={!!working || !prompt.trim()}
-                onClick={() => void start(true)}
-              >
-                <Sparkles />
-                Help me describe it with SubQ
-              </button>
-              <p className="hintText">
-                This shares your description{image ? ' and the original picture' : ''} with SubQ for a better
-                prompt. It uses credits. Review the words before drawing.
               </p>
             </>
           )}
@@ -225,14 +258,41 @@ export function LocalPhoto({
             </button>
           )}
           <p className="hintText">
-            Local drawing uses your computer’s processor. It can take several minutes, especially on older
-            PCs. It uses no API credits.
+            This PC draws one picture at a time
+            {threads ? ' using ' + threads + ' CPU thread' + (threads === 1 ? '' : 's') : ''}. It can take
+            several minutes. No AI credits needed.
           </p>
           {result && (
             <button className="primary full" disabled={!!working || original} onClick={() => keep(result)}>
               <Check />
               Keep picture
             </button>
+          )}
+          {photoStyle && shapes && !result && (
+            <>
+              <button className="secondary full" disabled={!!working} onClick={shapes}>
+                Refine 3D shapes instead
+              </button>
+              <p className="hintText">
+                Design buddy can change proportions using simple shapes. An online helper uses credits.
+              </p>
+            </>
+          )}
+          {enabled(prefs, 'subq') && (
+            <>
+              <button
+                className="secondary full"
+                disabled={!!working || !prompt.trim()}
+                onClick={() => void start(true)}
+              >
+                <Sparkles />
+                Help me describe it with SubQ
+              </button>
+              <p className="hintText">
+                This shares your description{image ? ' and the original picture' : ''} with SubQ for a better
+                prompt. It uses credits. Review the words before drawing.
+              </p>
+            </>
           )}
         </section>
       </div>

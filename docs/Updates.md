@@ -13,7 +13,7 @@ Choose the current Windows account or all users in Setup. The all-users choice r
 3. When verification finishes, choose **Restart and install**, then **Close and update**. Setup keeps the original scope. Have a grown-up approve a shared-PC update and review any Windows warnings.
 4. Reopen the app and confirm the version under Settings. Check a saved project, play a video and test the picture engine. If setup is canceled, open the current app and try again. For repairs use the full installer.
 
-An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.7.0 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
+An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.7.1 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
 
 ## Versions and cleanup
 
@@ -25,7 +25,7 @@ In **Settings**, look for the app version and **All users** or **Just me**. Upda
 - **Temporary files.** On startup the app removes completed updater files at or below the installed version from its own update folders. It normally discards canceled downloads and temporary picture files. An interrupted process can leave files behind. There is no scheduled purge of personal work.
 - **Before uninstalling.** Export anything you want to keep. Remove saved provider keys in each Windows account through **Settings** using the trash button and **Save settings**. Uninstalling keeps profile data, including any saved keys. A full all-users uninstall also removes the shared picture engine and offline videos.
 
-[Watch the tutorials on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) or [follow the written lessons](Tutorials.md). The compact updater keeps the installed videos. A new Drive revision does not replace the offline copy on a PC.
+[Watch the tutorials on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) or [follow the written lessons](Tutorials.md). The compact updater keeps the installed videos. In 0.7.1, **Watch with music** offers the selected Drive revision. The same refreshed MP4s are included in the full ZIP. Updates preserve the existing offline WebMs and captions.
 
 ## How updates work
 
@@ -33,7 +33,7 @@ The main process reads an [asset attached to the latest release](https://docs.gi
 
 The app verifies an Ed25519 signature over the exact manifest payload using the public key in desktop/update-key.json and [Node crypto](https://nodejs.org/api/crypto.html). It requires a newer numeric version, a fixed x64 filename and a compatible offline library. It checks the byte count and SHA-256 during download and rereads the file immediately before launching the installer with fixed arguments. Invalid data stops the update. Check and download failures leave the current installation in place.
 
-A full all-users installation retains the picture engine and five WebM lessons in Program Files under Trestivo/Kaleb3DWork Assets/family-v1. The per-user updater verifies and stages the same data under the app profile. The update package carries neither the large engine nor the recordings. The profile and shared library use independent storage. Missing or altered resources stop the upgrade. Use a full install when changing the offline library generation.
+A full all-users installation retains the picture engine and five WebM lessons in Program Files under Trestivo/Kaleb3DWork Assets/family-v1. The per-user updater verifies and stages the same data under the app profile. The update package carries neither the large engine nor the recordings. The profile and shared library use independent storage. If the shared library is missing or damaged, run full Setup again. A compact installation also needs full Setup to restore missing files. Starting in 0.7.1 a per-user update can rebuild a damaged retained library from a complete, verified full installation. It keeps the previous directory intact under `retained/.backup-family-v1-*/family-v1` in the app profile. A backup can take about 1.8 GB. Review it before deleting anything. The repair leaves projects and keys alone. Use a full install when changing the offline library generation.
 
 ## Publishing a release from the build Mac
 

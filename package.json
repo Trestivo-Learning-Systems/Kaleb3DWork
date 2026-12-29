@@ -1,7 +1,7 @@
 {
   "name": "kaleb3dwork",
   "productName": "Kaleb’s 3D Workbench",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "description": "A personal 3D design studio and Flashforge AD5X helper.",
   "author": "Kaleb3DWork",
@@ -90,6 +90,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/nunito-sans": "6.0.1",
+    "@lokesh.dhakar/quantize": "1.4.0",
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

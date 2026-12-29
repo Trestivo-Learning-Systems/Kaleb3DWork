@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, Film, Play, RotateCcw, Video } from 'lucide-react'
+import { BookOpen, ExternalLink, Film, Play, RotateCcw, Video } from 'lucide-react'
 import lessonsData from './lessons.json'
 import './player.css'
 
@@ -46,6 +46,8 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
   const [source, setSource] = useState('')
   const [loading, setLoading] = useState(true)
   const [problem, setProblem] = useState('')
+  const [openingMusic, setOpeningMusic] = useState(false)
+  const [musicProblem, setMusicProblem] = useState('')
   const [time, setTime] = useState(() => sessionTimes.get(lessonId) || 0)
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -105,6 +107,18 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
     if (video && Number.isFinite(video.duration)) video.currentTime = Math.min(safeTime, video.duration)
   }
 
+  async function openMusic() {
+    setOpeningMusic(true)
+    setMusicProblem('')
+    try {
+      await window.studio.watchLesson(lessonId)
+    } catch {
+      setMusicProblem('Couldn’t open the music version. You can still watch the lesson here.')
+    } finally {
+      setOpeningMusic(false)
+    }
+  }
+
   return (
     <section className="videoPlayer" aria-label="Video lessons">
       <header className="videoPlayerHead">
@@ -115,7 +129,15 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
           <h2>Learn with videos</h2>
           <p>Watch a lesson, pause, and try each step in your project.</p>
         </div>
+        <button className="videoMusicButton" disabled={openingMusic} onClick={() => void openMusic()}>
+          Watch with music <ExternalLink size={14} aria-hidden="true" />
+        </button>
       </header>
+      {musicProblem && (
+        <p className="videoPlayerProblem" role="alert">
+          {musicProblem}
+        </p>
+      )}
 
       <div className="videoPlayerBody">
         <main className="videoPlayerMain">

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Design, SculptRequest } from '../src/contracts'
 import { autoReview, preservesFeatures, type AutoHooks } from '../src/sculpt/reviewLoop'
 import { initialMesh, sturdyEnough } from '../src/sculpt/repair'
+import { meshFeedback } from '../src/sculpt/meshFeedback'
 import { compareMesh, improves, overlap, perspective, registerPhotos } from '../src/sculpt/registration'
 import { seatFeet } from '../src/sculpt/profileFit'
 
@@ -20,6 +21,17 @@ function shape(width: number, depth = 30): Design {
   }
 }
 const draft = shape(30)
+function detachedDraft() {
+  const design = shape(30)
+  design.sculpt!.forms.push({
+    shape: 'ball',
+    label: 'Stray',
+    size: [14, 10, 11],
+    center: [55, 0, 30],
+    color: 0,
+  })
+  return design
+}
 function hooks(changes: Design[] = []): AutoHooks {
   return {
     targets: [],
@@ -37,6 +49,76 @@ async function target(d: Design) {
   return [0, 90].map((azimuth) => ({ mask: perspective(m, { azimuth, elevation: 8, distance: 6 }) }))
 }
 describe('Guided automatic shape checks', () => {
+  it.each([false, true])('uses only one paid review with Save credits (existing: %s)', async (existing) => {
+    const goal = shape(40)
+    const h = hooks([goal, draft])
+    h.targets = await target(goal)
+    const input = existing ? { ...request, current: draft } : request
+    const result = await autoReview(input, h, { saveCredits: true })
+    expect(result.calls).toBe(existing ? 1 : 2)
+    expect(h.draft).toHaveBeenCalledTimes(existing ? 0 : 1)
+    expect(h.review).toHaveBeenCalledTimes(1)
+    expect(h.sheet).toHaveBeenCalledTimes(1)
+    expect(result.original.model.design).toEqual(shape(30))
+    expect(result.best.model.design).toEqual(goal)
+  })
+  it('uses the saved-credit review allowance to repair a draft that failed to build', async () => {
+    const h = hooks([shape(40)])
+    h.draft = vi
+      .fn<AutoHooks['draft']>()
+      .mockResolvedValueOnce({ design: detachedDraft(), message: 'First draft' })
+      .mockResolvedValueOnce({ design: draft, message: 'Repaired draft' })
+    const result = await autoReview(request, h, { saveCredits: true })
+    expect(result.calls).toBe(2)
+    expect(result.best.model.design).toEqual(draft)
+    expect(h.draft).toHaveBeenCalledTimes(2)
+    expect(h.review).not.toHaveBeenCalled()
+    expect(h.sheet).not.toHaveBeenCalled()
+  })
+  it('does not retry when the paid draft request fails', async () => {
+    const h = hooks()
+    h.draft = vi.fn<AutoHooks['draft']>().mockRejectedValue(Error('Draft timed out'))
+    await expect(autoReview(request, h, { saveCredits: true })).rejects.toThrow('Draft timed out')
+    expect(h.draft).toHaveBeenCalledTimes(1)
+    expect(h.review).not.toHaveBeenCalled()
+  })
+  it('makes no other request when the single repair also fails to build', async () => {
+    const h = hooks()
+    h.draft = vi
+      .fn<AutoHooks['draft']>()
+      .mockResolvedValue({ design: detachedDraft(), message: 'Detached part' })
+    await expect(autoReview(request, h, { saveCredits: true })).rejects.toThrow()
+    expect(h.draft).toHaveBeenCalledTimes(2)
+    expect(h.review).not.toHaveBeenCalled()
+  })
+  it('does not let the only repair remove a part from an existing design', async () => {
+    const current = detachedDraft()
+    const original = structuredClone(current)
+    const h = hooks()
+    await expect(autoReview({ ...request, current }, h, { saveCredits: true })).rejects.toThrow(
+      'The repair would remove or rename a part',
+    )
+    expect(current).toEqual(original)
+    expect(h.draft).toHaveBeenCalledTimes(1)
+    expect(h.review).not.toHaveBeenCalled()
+  })
+  it('uses one request to repair an existing mesh without changing the input design', async () => {
+    const current = detachedDraft()
+    const original = structuredClone(current)
+    const repaired = structuredClone(current)
+    const part = repaired.sculpt!.forms[1]
+    if (part.shape !== 'ball') throw Error('Expected the detached ball fixture')
+    part.center = [15, 0, 30]
+    const h = hooks()
+    h.draft = vi.fn<AutoHooks['draft']>().mockResolvedValue({ design: repaired, message: 'Joined the part' })
+    const result = await autoReview({ ...request, current }, h, { saveCredits: true })
+    expect(result.calls).toBe(1)
+    expect(result.best.model.design).toEqual(repaired)
+    expect(current).toEqual(original)
+    expect(h.draft).toHaveBeenCalledTimes(1)
+    expect(h.review).not.toHaveBeenCalled()
+    expect(h.sheet).not.toHaveBeenCalled()
+  })
   it('uses the current mesh for each review and never modifies the starter', async () => {
     const goal = shape(40)
     const h = hooks([goal, draft])
@@ -45,6 +127,12 @@ describe('Guided automatic shape checks', () => {
     expect(r.calls).toBe(3)
     expect(h.draft).toHaveBeenCalledTimes(1)
     expect(h.review).toHaveBeenCalledTimes(2)
+    const [firstRequest] = vi.mocked(h.review).mock.calls[0]
+    expect(firstRequest.issue).toContain('Measured mesh bounds (X × Y × Z): 34.3 × 34.3 × 80.0 mm.')
+    expect(firstRequest.issue).toMatch(/Estimated bed contact: 1175\.5 mm²/)
+    expect(firstRequest.issue).toContain('17.1 mm inside the edge of the support area')
+    expect(firstRequest.issue).toContain('photo vs mesh horizontal edges')
+    expect(firstRequest.issue!.length).toBeLessThanOrEqual(1400)
     expect(h.review).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
@@ -54,6 +142,8 @@ describe('Guided automatic shape checks', () => {
         issue: expect.stringContaining('Right outline'),
       }),
     )
+    const [secondRequest] = vi.mocked(h.review).mock.calls[1]
+    expect(secondRequest.issue).toContain('45.7 × 34.3 × 80.0 mm')
     expect(r.best.model.design).toEqual(goal)
     expect(r.best.fit?.mean).toBe(1)
     expect(r.original.model.design).toEqual(shape(30))
@@ -79,6 +169,22 @@ describe('Guided automatic shape checks', () => {
     expect(result.calls).toBe(1)
     expect(result.registration).toBeUndefined()
     expect(h.draft).not.toHaveBeenCalled()
+    const [reviewRequest] = vi.mocked(h.review).mock.calls[0]
+    expect(reviewRequest.issue).toContain('Estimated bed contact')
+    expect(reviewRequest.issue).toContain('Outline unavailable')
+    expect(reviewRequest.issue).not.toContain('photo vs mesh horizontal edges')
+  })
+  it('describes an unknown or off-base balance estimate without promising print strength', async () => {
+    const mesh = await initialMesh(draft)
+    const unknown = meshFeedback({ ...mesh, stats: { ...mesh.stats, balance: null, tiny: true } })
+    expect(unknown.display).toContain('couldn’t estimate balance')
+    expect(unknown.review).toContain('Consider flattening or widening the base')
+    const outside = meshFeedback({
+      ...mesh,
+      stats: { ...mesh.stats, balance: { ...mesh.stats.balance!, margin: -2.5 } },
+    })
+    expect(outside.display).toContain('2.5 mm outside the edge')
+    expect(outside.review).toContain('Shift upper parts toward the support area')
   })
   it('keeps a good plan when the next review times out and never retries paid failures', async () => {
     const h = hooks()
@@ -120,15 +226,7 @@ describe('Guided automatic shape checks', () => {
     expect(preservesFeatures(d, structuredClone(d))).toBe(true)
   })
   it('rejects a detached part even if its silhouette looks more similar', async () => {
-    const bad = shape(30)
-    bad.sculpt!.forms.push({
-      shape: 'ball',
-      label: 'Stray',
-      size: [14, 10, 11],
-      center: [55, 0, 30],
-      color: 0,
-    })
-    const h = hooks([bad])
+    const h = hooks([detachedDraft()])
     h.targets = await target(draft)
     const r = await autoReview(request, h)
     expect(r.best).toBe(r.original)

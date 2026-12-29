@@ -38,12 +38,15 @@ export type Design = {
 export type Provider = 'subq' | 'openai' | 'gemini' | 'claude'
 export type Source = { title: string; snippet: string; url: string }
 export type Question = {
+  nozzle?: number
   prompt: string
   design: Design
   mode: 'design' | 'ask' | 'research'
   history?: { role: 'user' | 'assistant'; text: string }[]
 }
 export type Answer = {
+  localEdit?: boolean
+  failedProvider?: Provider
   message: string
   design?: Design
   sources?: Source[]
@@ -115,6 +118,7 @@ export interface Studio {
   modelFolders: () => Promise<{ id: string; label: string }[]>
   pickModel: (folderId: string) => Promise<{ name: string; data: Uint8Array } | null>
   inspectSpin: (request: SpinReview) => Promise<string>
+  pictureThreads: () => Promise<number>
   runtimeReady: () => Promise<boolean>
   openRuntimeHelp: () => Promise<void>
   direct: (request: { brief: string; image?: string }) => Promise<string>
@@ -123,6 +127,8 @@ export interface Studio {
   ) => Promise<import('./picture/types').LocalResult>
   cancelRender: () => Promise<void>
   cancelArt: () => Promise<void>
+  cancelBuddy: () => Promise<void>
+  watchLesson: (id: string) => Promise<void>
   onClosing: (ready: () => Promise<void>) => void
   art: (request: import('./picture/types').PictureRequest) => Promise<import('./picture/types').Art>
   refine: (request: SculptRequest) => Promise<{ design: Design; observation: string; change: string }>
@@ -162,6 +168,7 @@ export const minimumSize: Record<Kind, number> = {
 }
 
 export type SculptRequest = {
+  nozzle?: number
   front: string
   side?: string
   brief: string

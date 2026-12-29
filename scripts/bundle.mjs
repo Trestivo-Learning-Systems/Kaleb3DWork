@@ -24,6 +24,7 @@ for (const name of [
   'three',
   'manifold-3d',
   'fflate',
+  '@lokesh.dhakar/quantize',
   'react',
   'react-dom',
   'scheduler',

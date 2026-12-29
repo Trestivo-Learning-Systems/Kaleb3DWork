@@ -3,6 +3,7 @@ import type { Studio } from '../src/contracts'
 const bridge: Studio = {
   appUpdate: (cmd) => ipcRenderer.invoke('appUpdate', cmd),
   remixPlan: (request) => ipcRenderer.invoke('remixPlan', request),
+  pictureThreads: () => ipcRenderer.invoke('pictureThreads'),
   runtimeReady: () => ipcRenderer.invoke('runtimeReady'),
   openRuntimeHelp: () => ipcRenderer.invoke('openRuntimeHelp'),
   direct: (r) => ipcRenderer.invoke('direct', r),
@@ -18,6 +19,8 @@ const bridge: Studio = {
     })
   },
   cancelArt: () => ipcRenderer.invoke('cancelArt'),
+  cancelBuddy: () => ipcRenderer.invoke('cancelBuddy'),
+  watchLesson: (id) => ipcRenderer.invoke('watchLesson', id),
   art: (request) => ipcRenderer.invoke('art', request),
   inspectSpin: (request) => ipcRenderer.invoke('inspectSpin', request),
   refine: (request) => ipcRenderer.invoke('refine', request),

@@ -2,6 +2,8 @@
 
 [Open all five MP4s in Google Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Get the Windows kit](../README.md#install-on-windows-11) · [Open a marketplace model](Marketplace.md)
 
+**Want the version with music?** In **Videos**, pick a lesson and choose **Watch with music → Open in browser**. The Drive videos and the full ZIP’s MP4s feature Libra’s Nina voice and a quiet original instrumental track. The app keeps its earlier offline narration. The screen recordings show the earlier name Kaleb3DWork.
+
 **Start with a name tag.** You can watch before installing anything. Choose a video in Drive and press Play. If the preview is unavailable, choose **Download** and open the MP4 on your computer. You can also follow every step in writing below.
 
 **Already in Studio?** Choose **Videos**. Click any step to replay it. Close the player, try the step and reopen **Videos** to continue in the same session. The installed lessons work offline. The Windows ZIP also has a `Tutorial videos` folder.

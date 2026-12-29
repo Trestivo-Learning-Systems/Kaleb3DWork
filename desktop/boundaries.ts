@@ -6,6 +6,7 @@ export function validateQuestion(q: Question) {
     !q.prompt.trim() ||
     q.prompt.length > 1200 ||
     !['ask', 'design', 'research'].includes(q.mode) ||
+    (q.nozzle !== undefined && (!Number.isFinite(q.nozzle) || q.nozzle < 0.1 || q.nozzle > 2)) ||
     !q.design ||
     !kinds.includes(q.design.kind) ||
     JSON.stringify(q).length > 20000

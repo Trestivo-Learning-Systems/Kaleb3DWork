@@ -238,3 +238,48 @@
     grid-template-columns: 1fr;
   }
 }
+
+.nozzleComparison {
+  color: #29475a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nozzleComparison > summary {
+  cursor: pointer;
+  color: #07786f;
+  font-weight: 800;
+  padding: 7px 0;
+}
+
+.nozzleComparison dl {
+  display: grid;
+  gap: 7px;
+  margin: 9px 0;
+}
+
+.nozzleComparison dl > div {
+  border: 1px solid #d5e1e9;
+  border-radius: 9px;
+  padding: 6px 9px;
+  overflow-wrap: anywhere;
+}
+
+.nozzleComparison dl > .current {
+  background: #edf9f6;
+  border-color: #159588;
+}
+
+.nozzleComparison dt {
+  font-weight: 700;
+}
+
+.nozzleComparison dd {
+  margin: 1px 0 0;
+}
+
+.nozzleComparison small {
+  display: block;
+  color: #126c62;
+  font-weight: 800;
+}

@@ -1,3 +1,4 @@
+import { nozzleAdvice } from '../../src/print/nozzle'
 import type { Design, Sculpt, SculptForm, SculptRequest, SculptReply } from '../../src/contracts'
 import { models } from './models'
 export type SculptErrorCode =
@@ -190,6 +191,54 @@ export function decodeSculpt(raw: unknown, size: number): Design {
   }
 }
 
+// Savant sometimes echoes the supplied app-shaped object on a repair.
+// Accept only the exact unchanged metadata we sent, and only for an existing
+// unrotated sculpture. Re-validate every nested form through the normal decoder.
+function decodePlan(raw: unknown, request: SculptRequest): Design {
+  const current = request.current
+  if (
+    !current?.sculpt ||
+    !raw ||
+    typeof raw !== 'object' ||
+    Array.isArray(raw) ||
+    !Object.hasOwn(raw, 'sculpt')
+  )
+    return decodeSculpt(raw, request.size)
+  const wrapper = raw as Record<string, unknown>
+  const payload = wrapper.sculpt
+  const expected = safeCurrent(current)!
+  const metadata = ['kind', 'name', 'size', 'color', 'accent', 'detail']
+  if (
+    current.heading ||
+    current.kind !== 'custom' ||
+    current.size !== request.size ||
+    !exactKeys(wrapper, new Set([...metadata, 'sculpt'])) ||
+    !metadata.every((k) => wrapper[k] === expected[k]) ||
+    !payload ||
+    typeof payload !== 'object' ||
+    Array.isArray(payload) ||
+    !exactKeys(payload as Record<string, unknown>, new Set(['forms', 'palette']))
+  )
+    fail('unsafe_plan', 'The repair changed the design settings. Your previous model is still here.')
+  const design = decodeSculpt({ name: wrapper.name, ...(payload as Record<string, unknown>) }, request.size)
+  if (design.color !== current.color.toLowerCase() || design.accent !== current.accent.toLowerCase())
+    fail('unsafe_plan', 'The repair colors did not match the design.')
+  return design
+}
+
+export function nozzleContext(nozzle: number | undefined) {
+  if (nozzle === undefined) return ''
+  if (!numberIn(nozzle, 0.1, 2))
+    fail('invalid_request', 'Choose a valid nozzle size in your printer profile.')
+  return (
+    'Fitted nozzle in the selected profile: ' +
+    nozzle +
+    ' mm. ' +
+    nozzleAdvice(nozzle) +
+    ' Favor connected, robust features. Do not change print settings.'
+  )
+}
+
 function safeCurrent(current: Design | undefined): Record<string, unknown> | undefined {
   if (!current) return undefined
   if (
@@ -239,14 +288,18 @@ function validateRequest(request: SculptRequest): {
   if (request.sheet !== undefined) photos.push(image(request.sheet, 'Mesh view sheet'))
   const current = safeCurrent(request.current)
   const userText = [
+    nozzleContext(request.nozzle),
     `Goal: ${request.brief.trim()}`,
     `Requested longest overall size: ${request.size} mm.`,
-    `The main reference is a ${request.view === 'front' ? 'straight-on front' : 'three-quarter angled'} view.`,
+    `The main reference is ${request.view === 'front' ? 'a straight-on front' : 'an angled or side'} view.`,
     request.side ? 'A second explicitly supplied image is a right-side reference.' : '',
     request.sheet
       ? 'The explicitly supplied additional image is a six-view mesh contact sheet with rows Front/Right/Back and Left/Top/Angle. Inspect it only to repair the current design.'
       : '',
     current ? `Current design data: ${JSON.stringify(current)}` : '',
+    current?.sculpt
+      ? 'Return only name, palette and forms at the top level, even for repairs. Join the head to the body with a thick overlapping neck when needed.'
+      : '',
     current?.displayRotationDegrees
       ? 'The app has rotated this plan around +Z by the given displayRotationDegrees. Return the revised forms in the displayed orientation, with this rotation baked in. Omit displayRotationDegrees.'
       : '',
@@ -337,9 +390,9 @@ export async function planSculpt(
   try {
     decoded = JSON.parse(raw as string)
   } catch {
-    fail('invalid_response', 'SubQ did not return valid sculpt JSON. Try the request again.')
+    fail('invalid_response', 'I couldn’t read the shape list. Try asking for one connected shape.')
   }
-  const design = decodeSculpt(decoded, request.size)
+  const design = decodePlan(decoded, request)
   const visible = design
     .sculpt!.forms.filter((form) => !form.cut)
     .slice(0, 2)

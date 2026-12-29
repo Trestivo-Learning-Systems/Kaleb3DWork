@@ -12,19 +12,19 @@ export type RetainedSpec = { engine: AssetFile[]; videos: AssetFile[] }
 
 const notice: AssetFile = {
   name: 'Notice.txt',
-  size: 0,
+  size: 706,
   sha256: '9419eac1d3c48824ba8b0d632612eb90b220bf5da846b26079c8b29292435d29',
 }
 const modelManifest: AssetFile = {
   name: 'model.json',
-  size: 0,
+  size: 565,
   sha256: '77579c8a137d7d2adeed10a1e6a8cf270058f30cd15c5330deb4c9f9c36112bf',
 }
 export const retainedSpec: RetainedSpec = {
   engine: [
     ...engine.windows,
     { name: 'photo.gguf', size: engine.model.bytes, sha256: engine.model.sha256 },
-    { name: 'LICENSE.md', size: 0, sha256: engine.model.license },
+    { name: 'LICENSE.md', size: 11852, sha256: engine.model.license },
     notice,
     modelManifest,
   ],
@@ -95,32 +95,42 @@ async function digestFile(file: string) {
   return { size, sha256: digest.digest('hex') }
 }
 
+class RetainedMismatch extends Error {}
+
+function repairable(error: unknown) {
+  return error instanceof RetainedMismatch || (error as NodeJS.ErrnoException).code === 'ENOENT'
+}
+
 async function verifyFile(dir: string, expected: AssetFile) {
   if (!/^[\w.-]+$/.test(expected.name)) throw Error('Invalid retained asset manifest.')
   const file = path.join(dir, expected.name)
   const stat = await lstat(file)
-  if (!stat.isFile()) throw Error('Retained asset mismatch.')
+  if (!stat.isFile()) throw new RetainedMismatch('Retained asset mismatch.')
   const actual = await digestFile(file)
-  if ((expected.size && actual.size !== expected.size) || actual.sha256 !== expected.sha256)
-    throw Error('Retained asset mismatch.')
+  if (actual.size !== expected.size || actual.sha256 !== expected.sha256)
+    throw new RetainedMismatch('Retained asset mismatch.')
 }
 
-async function verifyDirectory(dir: string, files: AssetFile[]) {
+async function verifyDirectoryShape(dir: string, files: AssetFile[]) {
   const dirStat = await lstat(dir)
-  if (!dirStat.isDirectory()) throw Error('Retained asset folder mismatch.')
+  if (!dirStat.isDirectory()) throw new RetainedMismatch('Retained asset folder mismatch.')
   const names = (await readdir(dir)).sort()
   const expected = files.map((file) => file.name).sort()
   if (names.length !== expected.length || names.some((name, i) => name !== expected[i]))
-    throw Error('Retained asset folder mismatch.')
+    throw new RetainedMismatch('Retained asset folder mismatch.')
+}
+
+async function verifyDirectory(dir: string, files: AssetFile[]) {
+  await verifyDirectoryShape(dir, files)
   for (const file of files) await verifyFile(dir, file)
 }
 
 async function verifyTree(root: string, spec: RetainedSpec) {
   const rootStat = await lstat(root)
-  if (!rootStat.isDirectory()) throw Error('Retained asset folder mismatch.')
+  if (!rootStat.isDirectory()) throw new RetainedMismatch('Retained asset folder mismatch.')
   const dirs = (await readdir(root)).sort()
   if (dirs.length !== 2 || dirs[0] !== 'picture-engine' || dirs[1] !== 'videos')
-    throw Error('Retained asset folder mismatch.')
+    throw new RetainedMismatch('Retained asset folder mismatch.')
   await verifyDirectory(path.join(root, 'picture-engine'), spec.engine)
   await verifyDirectory(path.join(root, 'videos'), spec.videos)
 }
@@ -135,6 +145,7 @@ async function copyVerified(source: string, destination: string, expected: Asset
 
 async function copyTree(resourcesPath: string, assetsPath: string, stageRoot: string, spec: RetainedSpec) {
   const engineSource = path.join(resourcesPath, 'picture-engine')
+  await verifyDirectoryShape(engineSource, spec.engine)
   const videosSource = assetsPath
   const engineDest = path.join(stageRoot, 'picture-engine')
   const videosDest = path.join(stageRoot, 'videos')
@@ -182,11 +193,12 @@ export async function preserveAssets(paths?: Paths, spec: RetainedSpec = retaine
   const parent = path.join(resolved.userDataPath, 'retained')
   const target = path.join(parent, assetSet)
   await mkdir(parent, { recursive: true })
+  if (!(await lstat(parent)).isDirectory()) throw Error('Retained asset folder mismatch.')
   try {
     await verifyTree(target, spec)
     return
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    if (!repairable(error)) throw error
   }
 
   const stage = await mkdtemp(path.join(parent, `.stage-${assetSet}-`))
@@ -208,17 +220,41 @@ export async function preserveAssets(paths?: Paths, spec: RetainedSpec = retaine
     if (!assetsPath) throw Error('Tutorial assets are missing or damaged.')
     await copyTree(resolved.resourcesPath, assetsPath, stage, spec)
     await verifyTree(stage, spec)
-    try {
-      await rename(stage, target)
-    } catch (error) {
-      try {
-        await verifyTree(target, spec)
-      } catch {
-        throw error
-      }
-    }
+    await publishRetainedTree(parent, stage, target, spec)
   } finally {
     await rm(stage, { recursive: true, force: true, maxRetries: 3 })
+  }
+}
+
+async function publishRetainedTree(parent: string, stage: string, target: string, spec: RetainedSpec) {
+  // Another attempt may have finished while this one checked the bundled source.
+  try {
+    await verifyTree(target, spec)
+    return
+  } catch (error) {
+    if (!repairable(error)) throw error
+  }
+  const targetStat = await lstat(target).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error
+    return undefined
+  })
+  let backup: string | undefined
+  if (targetStat) {
+    // Preserve everything, including unexpected files and links. Rename does
+    // not follow those links. Windows cannot rename over a nonempty directory.
+    const backupDir = await mkdtemp(path.join(parent, `.backup-${assetSet}-`))
+    backup = path.join(backupDir, assetSet)
+    await rename(target, backup)
+  }
+  try {
+    await rename(stage, target)
+  } catch (error) {
+    try {
+      await verifyTree(target, spec)
+    } catch {
+      if (backup) await rename(backup, target).catch(() => {})
+      throw error
+    }
   }
 }
 

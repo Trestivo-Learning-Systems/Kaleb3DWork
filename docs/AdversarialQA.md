@@ -1,6 +1,17 @@
-# Adversarial QA · Kaleb’s 3D Workbench 0.7.0
+# Adversarial QA · Kaleb’s 3D Workbench 0.7.1
 
 The release candidate ran in isolated Electron profiles on the development Mac using the application archive extracted from the Windows build. Tests used temporary synthetic files and mocked provider responses. No personal projects, real credentials, printer operations or paid requests were needed for adversarial QA.
+
+## Design buddy and delivery in 0.7.1
+
+- [Design buddy replay](../scripts/buddy-check.mjs) exercises a partial answer, a malformed response and a delayed request that ignores cancellation. The current project and typed change must survive. A late answer must leave the next change intact. Only explicit provider requests should use credits.
+- Supported single-property Design buddy changes and direct nozzle questions in Ask mode run locally. **Find my colors** uses bundled quantization on the current picture and only adds the suggestions to the brief after **Use these colors**. Explore passes the query and retrieved source summaries to its optional online summarizer instead of serializing the current project.
+- [Review-loop tests](../tests/reviewLoop.test.ts) cover full review and the optional **Save credits** limit, including failed drafts, failed repair and cancellation. Review prompts use actual mesh dimensions, estimated plate contact and balance, and rows of outline differences when registration is available. The neutral-backdrop shadow fallback requires confirmation before its outline is used for scores.
+- [Picture tests](../tests/photoStyle.test.ts) exercise spelling variations, opt-outs, border noise, nozzle validation, CPU limits and a truncated response with a complete-looking but unusable design.
+- [Printer tests](../scripts/printer-check.mjs) compare nozzle guidance without changing the stock 0.4 mm profile. A copied profile must keep its own settings. The printer guide and six-view review must reflect the active nozzle.
+- [Player tests](../scripts/tutorials-check.mjs) mock the external browser and confirmation. They check all five fixed destinations, cancellation, invalid lesson IDs and narrow layout. Normal playback stays offline.
+
+The previous Windows picture renderer expected three nonempty files to have zero bytes. A valid installation could fail before a render started. The runtime now checks `LICENSE.md` (11,852 bytes), `Notice.txt` (706 bytes), and `model.json` (565 bytes) against the same pinned lengths and SHA-256 hashes as the [retained update assets](../desktop/retainedAssets.ts). This corrects the file check. A successful render on the target Windows PC still needs to be observed.
 
 ## Drawing and printer checks in 0.7.0
 

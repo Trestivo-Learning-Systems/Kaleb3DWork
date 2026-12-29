@@ -20,6 +20,26 @@
   margin: 0 32px 16px 0;
 }
 
+.videoMusicButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 7px 10px;
+  min-height: 34px;
+  border-radius: 9px;
+  background: #edf4f6;
+  color: #29475a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.videoMusicButton:hover:not(:disabled) {
+  background: #d5ede9;
+}
+
 .videoPlayerMark {
   width: 42px;
   height: 42px;
@@ -385,6 +405,20 @@
 }
 
 @media (max-width: 760px) {
+  .videoPlayerHead {
+    flex-wrap: wrap;
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+
+  .videoPlayerHeading {
+    flex: 1 1 200px;
+  }
+
+  .videoMusicButton {
+    margin-left: 0;
+  }
+
   .dialog.wide:has(.videoPlayer) {
     padding: 15px;
     overflow: auto;

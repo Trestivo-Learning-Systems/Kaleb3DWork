@@ -12,6 +12,8 @@ import {
   spoolKey,
   stock,
 } from './profiles'
+import { nozzleAdvice } from './nozzle'
+import { NozzleComparison } from './nozzleComparison'
 import './printers.css'
 
 function useProfiles() {
@@ -176,6 +178,9 @@ export function Printers() {
           {numberField('nozzle', 'Nozzle (mm)')}
           {numberField('slots', 'Spool slots')}
         </div>
+        {Number.isFinite(draft.nozzle) && draft.nozzle >= 0.1 && draft.nozzle <= 2 && (
+          <p>{nozzleAdvice(draft.nozzle)}</p>
+        )}
         <p>
           Custom printers use a portable 3MF. Pick the real machine, nozzle and filament in your slicer.
           Saving selects this printer.
@@ -290,6 +295,11 @@ export function Printers() {
               )}
             </div>
           ))}
+          <NozzleComparison nozzle={printer.nozzle} />
+          <p>
+            Changed the nozzle on your AD5X? Use <strong>Copy</strong> beside AD5X. Give the copy a name such
+            as “AD5X 0.6 mm,” enter the installed size, then save and select the same nozzle in Flash Studio.
+          </p>
         </>
       )}
       {error && <p role="alert">{error}</p>}

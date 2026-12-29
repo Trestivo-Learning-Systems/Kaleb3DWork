@@ -25,7 +25,7 @@ export const stock: Printer = Object.freeze({
 export type ProfileList = { current: string; custom: Printer[] }
 export const printerKey = 'kaleb3d.printers.v1'
 export const spoolKey = (p: Printer) => 'kaleb3d.' + p.id + '.spools.v1'
-export const isStock = (p: Printer) => p.id === stock.id
+export const isStock = (p: Printer) => p.id === stock.id && p.nozzle === stock.nozzle
 export const slicerName = (p: Printer) => (p.slicer === 'flash' ? 'Flash Studio' : 'your slicer')
 export const sizeLabel = (p: Printer) =>
   (p.shape === 'circle' ? 'Ø ' + p.width : p.width + ' × ' + p.depth) + ' × ' + p.height + ' mm'

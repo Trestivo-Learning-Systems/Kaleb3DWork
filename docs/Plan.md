@@ -1,4 +1,4 @@
-# Kaleb’s 3D Workbench 0.7.0 · Family pilot
+# Kaleb’s 3D Workbench 0.7.1 · Family pilot
 
 **OBJ-001** A ten-year-old can open a local Windows app, try a model without an account or key, change it in his own words, inspect the result, and get as far as the filament preview with an adult. A first-use session succeeds when he can make and undo a change, explain how the design looks from two directions, save a build and identify the correct IFS channel. Observe that on the target PC before calling the pilot accepted.
 
@@ -37,7 +37,7 @@ Team limit four including coordinator, host capacity five. Three independent com
 
 Run npm run check, npm test, npm run build, npm run smoke and npm run win. Inspect the installer payload and record a checksum. Separate software QA, Windows install, native slicing and physical printing. Resolve critical defects before handoff. Uninstall via Windows Installed apps, keeping user data. Use a new revision for subsequent installers. No deployed system to roll back. Evaluate the first observed child session for confusing labels, wasted filament and repeat attempts before expanding modeling capability.
 
-The 0.7.0 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
+The 0.7.1 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
 
 
 ## 0.3.0 photo review milestone
@@ -101,3 +101,13 @@ The owner authorized the public update, refreshed Drive installer, new display n
 - Use a short style description for a single battle top. Workbench draws the vanes, ring, badge and tip locally. Keep a free starter, individual colors and freeform drawing available.
 - Reduce the complexity of the general drawing prompt and allow room for reasoning. Preserve the text after failure. Report a limit, timeout or invalid drawing separately from rejected credentials. Cancel and release the previous request when leaving the screen.
 - Keep live drawing tests separate from the offline test suite. The [Mac build helper](../scripts/macos/README.md) has a dedicated Keychain entry. Windows uses the current Windows account's key.
+
+## 0.7.1 pictures, printing and lessons
+
+- Keep a sketch editable when a reply stops early. Send realistic requests into a local picture preview, with a separate option to keep working on simple solids. Offer an edge warning and let the child compare the last two pictures.
+- Apply supported one-step Design buddy color and size changes locally, with regular Undo. Answer a direct nozzle question from the selected printer profile in Ask mode. Keep Explore context to the search question and the retrieved excerpts when the optional helper summarizes results.
+- Offer **Find my colors** as local, bundled palette quantization. Let the child decide whether to add suggested colors to the draft brief and match them to the actual spools.
+- Keep the full six-view review as the default. Offer **Save credits** for one review or repair after the draft, or one request on an existing model. Provide measured mesh dimensions, estimated plate contact and balance, and localized outline differences to the reviewer. Require confirmation of the neutral-background shadow fallback before its outline can affect scores.
+- Keep the 0.4 mm AD5X selected. Explain how the installed nozzle affects raised details and layer choices. Test switching and recovering saved profiles.
+- Limit local picture generation on smaller CPUs. Verify the installed engine against the same pinned filenames, byte lengths and SHA-256 values used for retained update assets. Test a real render on the target Windows PC before drawing conclusions about speed.
+- Keep the existing offline lesson library compatible with updates. Offer the revised Libra soundtrack on Drive and in the full ZIP.

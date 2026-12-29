@@ -1,6 +1,9 @@
+import { usePrinter } from '../print/Printers'
+import { SpoolColors } from '../picture/SpoolColorPicker'
 import { PhotoScan } from './PhotoScan'
 import type { ScanSet } from './scan'
 import { AutoReview } from './AutoReview'
+import { photoTarget, projectedGuidance } from './registration'
 import { MatchPhotos } from './MatchPhotos'
 import { useState, useEffect, useRef } from 'react'
 import {
@@ -57,6 +60,7 @@ export function PhotoDraft({
   trace: (side: string | undefined, size: number, rounded?: Project['rounded']) => void
   settings: (selection: { side?: string; view: 'angle' | 'front'; brief: string; size: number }) => void
 }) {
+  const { printer } = usePrinter()
   const current = project.design.sculpt ? project.design : undefined
   const front = project.photo || project.reference!
   const active = useRef(true)
@@ -94,9 +98,13 @@ export function PhotoDraft({
     work(true)
     setFailure('')
     try {
-      const measurements = view === 'front' ? await imageGuidance(front, side, size) : ''
+      const measurements =
+        view === 'front'
+          ? await imageGuidance(front, side, size)
+          : projectedGuidance(await photoTarget(front).catch(() => undefined))
       const goal = brief.trim() || 'Make a sturdy model that matches the main subject in the picture.'
       const request: SculptRequest = {
+        nozzle: printer.nozzle,
         front,
         side,
         view,
@@ -129,6 +137,7 @@ export function PhotoDraft({
   if (auto) {
     const goal = brief.trim() || 'Make a sturdy model that matches the main subject in the picture.'
     const request: SculptRequest = {
+      nozzle: printer.nozzle,
       front,
       side,
       view,
@@ -168,7 +177,8 @@ export function PhotoDraft({
       <p>
         {current
           ? 'Tell SubQ what to keep and what to fix. You can undo a change.'
-          : 'Use one clear picture. Add a second view to help your buddy see how deep it is.'}
+          : 'Use one clear picture. Add a second view to help your buddy see how deep it is.'}{' '}
+        Your helper uses the {printer.nozzle} mm nozzle size from your profile.
       </p>
       <div className="refColumns">
         <section>
@@ -296,6 +306,14 @@ export function PhotoDraft({
               onChange={(e) => setBrief(e.target.value)}
             />
           </label>
+          <SpoolColors
+            photo={front}
+            slots={printer.slots}
+            brief={brief}
+            limit={850}
+            disabled={busy}
+            apply={setBrief}
+          />
           <label className="sculptSize">
             Longest side <strong>{size} mm</strong>
           </label>

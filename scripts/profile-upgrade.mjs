@@ -27,7 +27,7 @@ const result = {
 }
 try {
   const p = await run(source, user)
-  assert.equal(await p.title(), 'Kaleb3DWork')
+  assert.equal(await p.title(), process.argv[3] === 'workbench' ? 'Kaleb’s 3D Workbench' : 'Kaleb3DWork')
   await p.getByRole('button', { name: 'Rocket', exact: true }).click()
   await p.getByRole('button', { name: 'Save', exact: true }).click()
   await p.getByText('Saved to My builds', { exact: true }).waitFor()

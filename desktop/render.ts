@@ -5,9 +5,16 @@ import { createReadStream, existsSync } from 'node:fs'
 import { lstat, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
-import { readFile as readFileText } from 'node:fs/promises'
+import { retainedSpec } from './retainedAssets'
 import { validPicture } from './vision'
 import type { LocalRequest, LocalResult } from '../src/picture/types'
+
+// Cap CPU work on four-core/eight-thread PCs. Avoid saturating a small
+// machine shared with the slicer. The local engine runs only one job at once.
+export function pictureThreads(logical = os.availableParallelism(), ram = os.totalmem()) {
+  const limit = logical <= 8 || ram <= 16 * 1024 ** 3 ? 4 : 6
+  return Math.max(1, Math.min(logical - 1, limit))
+}
 
 export function renderOptions(request: LocalRequest, model: string, seed: number) {
   if (
@@ -35,7 +42,7 @@ export function renderOptions(request: LocalRequest, model: string, seed: number
     '--backend',
     'cpu',
     '-t',
-    String(Math.max(1, Math.min(os.availableParallelism() - 1, 6))),
+    String(pictureThreads()),
     '--sampling-method',
     'euler_a',
     '--scheduler',
@@ -88,13 +95,43 @@ const renderTimeoutMs = 15 * 60_000
 
 export class PhotoEngine {
   private controller?: AbortController
-  private checked = false
+  private verifiedWeights?: string
   constructor(
     private readonly root: string,
     private readonly devMac: boolean,
   ) {}
   cancel() {
     this.controller?.abort()
+  }
+  // This is also run against the actual Windows installer payload in release QA.
+  // Shared, retained and bundled installations must agree on one pinned list.
+  async verifyInstallation(signal?: AbortSignal) {
+    const dir = this.devMac ? path.join(this.root, 'tooling') : this.root
+    const weights = this.devMac ? path.join(this.root, 'weights') : this.root
+    const inputs = this.devMac ? engine.mac : retainedSpec.engine
+    if (!this.devMac) {
+      const expected = inputs.map((file) => file.name).sort()
+      const actual = (await readdir(dir)).sort()
+      if (actual.length !== expected.length || actual.some((name, i) => name !== expected[i]))
+        throw Error('Local engine folder mismatch')
+    }
+    for (const file of inputs) {
+      signal?.throwIfAborted()
+      if (file.name !== engine.model.model) await verify(dir, file)
+    }
+    signal?.throwIfAborted()
+    const file = path.join(weights, engine.model.model)
+    const stat = await lstat(file, { bigint: true })
+    if (!stat.isFile() || stat.size !== BigInt(engine.model.bytes)) throw Error('Local model mismatch')
+    const stamp = [stat.dev, stat.ino, stat.mtimeNs, stat.ctimeNs].join('/')
+    if (this.verifiedWeights !== stamp) {
+      await verify(weights, {
+        name: engine.model.model,
+        size: engine.model.bytes,
+        sha256: engine.model.sha256,
+      })
+      this.verifiedWeights = stamp
+    }
   }
   async draw(r: LocalRequest, encode: (png: Buffer) => string): Promise<LocalResult> {
     if (this.controller) throw Error('Busy')
@@ -111,44 +148,13 @@ export class PhotoEngine {
     let temp: string | undefined
     try {
       const { args, prompt } = renderOptions(r, path.join(weights, engine.model.model), seed)
-      const inputs = this.devMac ? engine.mac : engine.windows
-      const known = new Set(inputs.map((f) => f.name))
-      if (!this.devMac) {
-        const expected = [
-          ...inputs.map((f) => f.name),
-          engine.model.model,
-          'LICENSE.md',
-          'Notice.txt',
-          'model.json',
-        ].sort()
-        const actual = (await readdir(dir)).sort()
-        if (actual.length !== expected.length || actual.some((name, i) => name !== expected[i]))
-          throw Error('Local engine folder mismatch')
-        for (const file of inputs) await verify(dir, file)
-        await verify(dir, { name: 'LICENSE.md', size: 0, sha256: engine.model.license })
-        await verify(dir, {
-          name: 'Notice.txt',
-          size: 0,
-          sha256: '9419eac1d3c48824ba8b0d632612eb90b220bf5da846b26079c8b29292435d29',
-        })
-        await verify(dir, {
-          name: 'model.json',
-          size: 0,
-          sha256: '77579c8a137d7d2adeed10a1e6a8cf270058f30cd15c5330deb4c9f9c36112bf',
-        })
-        const modelJson = JSON.parse(await readFileText(path.join(dir, 'model.json'), 'utf8')) as unknown
-        if (JSON.stringify(modelJson) !== JSON.stringify(engine.model))
-          throw Error('Local engine manifest mismatch')
-      } else {
-        for (const file of inputs) await verify(dir, file)
-      }
-      if (!this.checked) {
-        await verify(weights, {
-          name: engine.model.model,
-          size: engine.model.bytes,
-          sha256: engine.model.sha256,
-        })
-        this.checked = true
+      try {
+        await this.verifyInstallation(ctrl.signal)
+      } catch {
+        ctrl.signal.throwIfAborted()
+        throw new PhotoEngineError(
+          'Some offline picture files are missing or changed. Ask an adult to run the full Workbench installer again. Your design is still here.',
+        )
       }
       ctrl.signal.throwIfAborted()
       temp = await mkdtemp(path.join(os.tmpdir(), 'kaleb-picture-'))

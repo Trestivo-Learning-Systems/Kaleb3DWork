@@ -1,3 +1,4 @@
+import { nozzleAdvice } from './print/nozzle'
 import { PrinterFit, Printers, usePrinter } from './print/Printers'
 import { isStock, printerSpecs } from './print/profiles'
 import { UpdatePanel } from './UpdatePanel'
@@ -247,8 +248,9 @@ export function Settings({
         paid AI calls
       </label>
       <p className="hintText">
-        Design and Ask share words, recent chat and design data. Explore searches Wikipedia. Local pictures
-        work offline. SubQ can plan drawings and review shared images. OpenAI photos are optional.
+        Design and Ask share words, recent chat, nozzle size and design data. Explore searches Wikipedia.
+        Local pictures work offline. SubQ can plan drawings and review shared images. OpenAI photos are
+        optional.
       </p>
       <hr />
       <details className="printerSettings">
@@ -591,7 +593,9 @@ export function Checkup({
       const prompt =
         'Printer specifications: ' +
         printerSpecs(printer) +
-        '. Model: ' +
+        '. Consider details and strength with this nozzle. ' +
+        nozzleAdvice(printer.nozzle) +
+        ' Model: ' +
         model.design.name +
         '. Overall width, depth, height in mm: ' +
         model.dimensions.map((n) => n.toFixed(1)).join(', ') +
@@ -631,6 +635,9 @@ export function Checkup({
               {data.stats.count.toLocaleString()} triangles
             </p>
             <PrinterFit dimensions={model.dimensions} />
+            <p>
+              <strong>{printer.nozzle} mm nozzle</strong> · {nozzleAdvice(printer.nozzle)}
+            </p>
             <h3>Will it hold up?</h3>
             {data.stats.summary.map((s, i) => (
               <div key={i} className="point">

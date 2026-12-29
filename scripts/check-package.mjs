@@ -95,7 +95,24 @@ try {
   assert.equal(digest(path.join(dir, 'LICENSE.md')), pin.model.license)
   assert.equal(digest(path.join(dir, 'Notice.txt')), digest('build/Notice.txt'))
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'model.json'))), pin.model)
+  // Run the renderer's Windows preflight on the extracted bytes, even on a
+  // Mac build host. Changing a notice must prevent launch even after a warm check.
+  const { tsImport } = await import('tsx/esm/api')
+  const { PhotoEngine } = await tsImport('../desktop/render.ts', import.meta.url)
+  const renderer = new PhotoEngine(dir, false)
+  await renderer.verifyInstallation()
+  const notice = path.join(dir, 'Notice.txt')
+  const original = fs.readFileSync(notice)
+  const changed = Buffer.from(original)
+  changed[0] ^= 1
+  fs.writeFileSync(notice, changed)
+  await assert.rejects(() => renderer.verifyInstallation(), /mismatch/)
+  fs.writeFileSync(notice, original)
+  await renderer.verifyInstallation()
+  const notices = fs.readFileSync(path.join(temp, 'resources/THIRD-PARTY-NOTICES.txt'), 'utf8')
+  assert(notices.includes('@lokesh.dhakar/quantize'))
   const result = {
+    rendererPreflight: { windowsLibrary: true, rejectedDamagedNotice: true },
     packagedEngine,
     timestamp: new Date().toISOString(),
     artifact,

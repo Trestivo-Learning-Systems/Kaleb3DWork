@@ -20,11 +20,12 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
-import { hasVisualRuntime, PhotoEngine, PhotoEngineError } from './render'
+import { hasVisualRuntime, pictureThreads, PhotoEngine, PhotoEngineError } from './render'
 import { directPicture } from './ai/direct'
 import { DrawingError, planArt } from './ai/art'
 import { planSculpt, SculptError } from './ai/sculpt'
-import { answer } from './ai'
+import { answer, localTool } from './ai'
+import { watchLesson } from './lessonLink'
 import { models } from './ai/models'
 import { Vault } from './vault'
 import { detectFlash, browseFlash, launchFlash } from './flash'
@@ -182,10 +183,17 @@ function setup(win: BrowserWindow, vault: Vault) {
     drawing?.abort()
     drawing = undefined
   }
+  let buddy: AbortController | undefined
+  const stopBuddy = () => {
+    buddy?.abort()
+    buddy = undefined
+  }
+  win.webContents.once('destroyed', stopBuddy)
   win.webContents.once('destroyed', stopDrawing)
   const handlers: Omit<Studio, 'onClosing'> = {
     appUpdate: updater.request,
     runtimeReady: async () => hasVisualRuntime(),
+    pictureThreads: async () => pictureThreads(),
     openRuntimeHelp: async () => {
       await shell.openExternal(
         'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170',
@@ -210,16 +218,29 @@ function setup(win: BrowserWindow, vault: Vault) {
       await vault.update(change)
       return preferences()
     },
+    watchLesson: (id) => watchLesson(win, id),
+    cancelBuddy: async () => stopBuddy(),
     ask: async (q, reference) => {
       validateQuestion(q)
       const { provider, model } = vault.preferences()
       if (reference !== undefined && (!validPicture(reference) || provider !== 'subq' || q.mode !== 'design'))
         throw Error('Choose SubQ for image design.')
-      const key = await vault.credential(provider)
-      if (reference && !key) throw Error('SubQ key needed.')
-      const a = await answer(q, { provider, model, key, reference })
-      if (key && JSON.stringify(a).includes(key)) throw Error('Unexpected answer.')
-      return a
+      if (buddy) throw Error('Already working on an idea.')
+      const direct = reference === undefined && localTool(q)
+      if (direct) return direct
+      const current = new AbortController()
+      buddy = current
+      try {
+        const key = await vault.credential(provider)
+        current.signal.throwIfAborted()
+        if (reference && !key) throw Error('SubQ key needed.')
+        const a = await answer(q, { provider, model, key, reference, signal: current.signal })
+        current.signal.throwIfAborted()
+        if (key && JSON.stringify(a).includes(key)) throw Error('Unexpected answer.')
+        return a
+      } finally {
+        if (buddy === current) buddy = undefined
+      }
     },
     art: async (request) => {
       if (
@@ -419,8 +440,8 @@ function setup(win: BrowserWindow, vault: Vault) {
         throw Error('Request denied.')
       if (name === 'appUpdate') return updater.request(args[0])
       if (tasks.has(name)) throw Error('Please wait for the last action.')
-      // A canceled drawing can finish after the next one starts. Its controller owns that lock.
-      if (name !== 'art') tasks.add(name)
+      // A canceled drawing or chat can finish after the next one starts. Its controller owns that lock.
+      if (name !== 'art' && name !== 'ask') tasks.add(name)
       try {
         return await Reflect.apply(handlers[name], null, args)
       } catch (e) {

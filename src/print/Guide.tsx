@@ -25,6 +25,8 @@ import {
 import type { Design, FlashInfo, GuideProps, GuideTab } from '../contracts'
 import './guide.css'
 import { PrinterFit, Printers, usePrinter } from './Printers'
+import { NozzleComparison } from './nozzleComparison'
+import { nozzleAdvice } from './nozzle'
 import { checkSize, isStock, printerSpecs, slicerName, spoolKey } from './profiles'
 
 type Spool = { color: string; brand: string; material: string; diameter: string; nozzle: string; bed: string }
@@ -514,6 +516,11 @@ export default function Guide({
               </div>
             </div>
             {canLaunch && <PrinterFit dimensions={dimensions} />}
+            <div className="guide__card">
+              <h3>{printer.nozzle} mm nozzle</h3>
+              <p>{nozzleAdvice(printer.nozzle)}</p>
+              <NozzleComparison nozzle={printer.nozzle} />
+            </div>
             {canLaunch && (
               <div className="guide__card">
                 <h3>Choose a print</h3>

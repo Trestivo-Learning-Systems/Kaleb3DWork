@@ -3,23 +3,23 @@
   "videos": {
     "tag": {
       "url": "https://drive.google.com/file/d/1v49P3nKdPkf6-qzKFkMT0-4JTm7pi5ZE/view?usp=drivesdk",
-      "sha256": "135d19bc8eb62d4f64b0bc4e3e248c68585bf96e14344c9faed34d7cbb2d6c53"
+      "sha256": "431ff9f2442276e52e721fd54a99f1dc5f5d0a260e7438f342c2412ef2f5ba7c"
     },
     "buddy": {
       "url": "https://drive.google.com/file/d/1WpBZkj7wrEkBzBtf3srgB1hi9ugZj-O1/view?usp=drivesdk",
-      "sha256": "2d40acc7adf99f8f77e0e4e278fef33a742f25e92a3c2d881d3677eba0b52106"
+      "sha256": "458a952bd10ca3d8ce14d787c8c88134b230a2f9e963094dc121585f0433a973"
     },
     "spin": {
       "url": "https://drive.google.com/file/d/1c_PzXyExmbEHG0KpxC5lUKaKMukJWaNN/view?usp=drivesdk",
-      "sha256": "a5d718313637a7e36b40497b76a09dca3aa6391a56fd10b774a1c278e355deaf"
+      "sha256": "cbbad02fff26778610f13ff9bee97f0b34dea4f6c9b574618b0aaebaf3bfa3dd"
     },
     "print": {
       "url": "https://drive.google.com/file/d/169-DggOtsgfoc1qdtwvBOsflk2TEDGXW/view?usp=drivesdk",
-      "sha256": "46be21fc786dbc345176767b24e50961d3f9c99b2ce834215a0cf7a43dfda086"
+      "sha256": "486513b80ac08099b51dcf45de0024b359b2c3d9bda77bf8f3e11d3bb586397e"
     },
     "subq": {
       "url": "https://drive.google.com/file/d/1eEmmUu2wT6A43h27waNorfwbsCL3aLXK/view?usp=drivesdk",
-      "sha256": "b4b2f7b6dea7f833ce50642b75b07681ba8f4ee6d37003e6b5a108d9081fa837"
+      "sha256": "cd3913bfc641f2e141fdb81f36b73da2ec40d41a1a5ee2375cbbc05d5bc58fa2"
     }
   }
 }

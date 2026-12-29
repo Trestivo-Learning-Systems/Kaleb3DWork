@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import { checkSize, parseProfiles, problem, spoolKey, stock, type Printer } from '../src/print/profiles'
+import { nozzleAdvice } from '../src/print/nozzle'
 import { printerProject } from '../src/ad5x'
 import { buildModel, defaultDesign } from '../src/geometry'
 import { read3mf } from '../src/remix/read3mf'
@@ -19,6 +20,7 @@ const sample: Printer = {
 describe('Saved printers', () => {
   it('keeps existing AD5X installations and the old spool key', () => {
     expect(parseProfiles(null)).toEqual({ current: 'ad5x', custom: [] })
+    expect(stock.nozzle).toBe(0.4)
     expect(spoolKey(stock)).toBe('kaleb3d.ad5x.spools.v1')
     expect(spoolKey(sample)).not.toBe(spoolKey(stock))
   })
@@ -68,6 +70,13 @@ describe('Saved printers', () => {
     expect(checkSize(circle, [120, 160, 20]).fits).toBe(true)
     expect(checkSize(circle, [160, 160, 20]).fits).toBe(false)
   })
+  it('distinguishes fine, stock and larger nozzles and handles other diameters', () => {
+    expect(nozzleAdvice(0.2)).toMatch(/printer that supports 0.2 mm.*0.4 mm wide/)
+    expect(nozzleAdvice(0.25)).toContain('0.5 mm wide')
+    expect(nozzleAdvice(stock.nozzle)).toContain('0.20 mm layers')
+    expect(nozzleAdvice(0.6)).toContain('1.2 mm wide')
+    expect(nozzleAdvice(0.8)).toContain('nozzle actually installed')
+  })
   it('exports portable geometry for both slicer choices and protects the built-in preset', async () => {
     const model = await buildModel(defaultDesign('robot'))
     for (const slicer of ['other', 'flash'] as const)
@@ -84,6 +93,11 @@ describe('Saved printers', () => {
           single ? 1 : new Set(model.parts.map((p) => p.color)).size,
         )
       }
+    for (const nozzle of [0.2, 0.25, 0.6]) {
+      expect(
+        unzipSync(printerProject(model, { ...stock, nozzle }))['Metadata/project_settings.config'],
+      ).toBeUndefined()
+    }
     const [legacy] = read3mf(unzipSync(printerProject(model, stock)))
     expect(new Set(legacy.parts.map((p) => p.color)).size).toBe(new Set(model.parts.map((p) => p.color)).size)
     expect(strFromU8(unzipSync(printerProject(model, stock))['Metadata/project_settings.config'])).toContain(

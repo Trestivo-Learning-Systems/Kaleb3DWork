@@ -129,6 +129,9 @@ try {
           if (!isReview && dimensions.length !== 2)
             throw Error('Expected two input photos or three review images')
           if (isReview) {
+            const prompt = user.find((item) => item.type === 'text')?.text
+            if (!prompt?.includes('Measured mesh bounds') || !prompt.includes('Estimated bed contact'))
+              throw Error('Expected measured mesh bounds and bed contact in the review request')
             const sheet = dimensions[2]
             if (sheet.width !== 1562 || sheet.height !== 944)
               throw Error(`Wrong mesh sheet size ${sheet.width}x${sheet.height}`)
@@ -204,14 +207,22 @@ try {
 
   await click('Draft and refine with SubQ')
   await page.getByRole('button', { name: 'Start auto refinement', exact: true }).waitFor()
+  const saveCredits = page.getByRole('checkbox', { name: 'Save credits', exact: true })
+  assert(!(await saveCredits.isChecked()), 'New drafts should default to the full review')
+  await page.getByText('Up to 3 requests will use your SubQ credits.', { exact: true }).waitFor()
+  await shot('start-auto-refinement')
+  await saveCredits.check()
+  await page.getByText('Up to 2 requests will use your SubQ credits.', { exact: true }).waitFor()
+  await saveCredits.uncheck()
+  await page.getByText('Up to 3 requests will use your SubQ credits.', { exact: true }).waitFor()
   assert.deepEqual(
     await app.evaluate(() => globalThis.realCalls),
     [],
     'No provider request may happen before Start auto refinement',
   )
-  await shot('start-auto-refinement')
   await click('Start auto refinement')
   await page.getByText('Compare your models', { exact: true }).waitFor()
+  await page.getByText('What I measured', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Use this model', exact: true }).waitFor()
   await shot('compare-models')
 
@@ -244,6 +255,12 @@ try {
   await click('Revise with SubQ')
   await click('Auto refine with SubQ')
   await page.getByRole('button', { name: 'Start auto refinement', exact: true }).waitFor()
+  assert(!(await saveCredits.isChecked()), 'Existing models should default to the full review')
+  await page.getByText('Up to 2 requests will use your SubQ credits.', { exact: true }).waitFor()
+  await saveCredits.check()
+  await page.getByText('Up to 1 request will use your SubQ credits.', { exact: true }).waitFor()
+  await saveCredits.uncheck()
+  await page.getByText('Up to 2 requests will use your SubQ credits.', { exact: true }).waitFor()
   await app.evaluate(() => {
     globalThis.realPhase = 'cancel-check'
   })

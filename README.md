@@ -1,17 +1,30 @@
-# Kaleb’s 3D Workbench 0.7.0
+# Kaleb’s 3D Workbench 0.7.1
 
 A login-free Windows 11 x64 studio for turning a picture into a small 3D design. Start with the Flashforge AD5X or add another printer. Try a hand spinner, build a modular arena or design a model from a picture.
 
-**[Download Windows 11 x64 · 0.7.0 · 1.95 GB](https://drive.google.com/file/d/1Dk2Tr37pggSC4-6vCaE02gAG9irfKWhx/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
+**[Download Windows 11 x64 · 0.7.1 · 1.95 GB](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
 
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
 
-**Already have Kaleb3DWork 0.6.0?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
+**Already running 0.6.0 or 0.7.0?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
+
+## Make a lifelike picture
+
+1. In **Design buddy**, ask for “a cute beagle dog.” The first preview is a toy built from simple shapes. Type “make it more realistic” or choose **Try photo style**. To go straight to a picture, start with “a realistic beagle puppy.”
+2. In **Make it look real**, check the words. **Create on this PC** draws a new view without using credits. The original design stays available. For a change to the simple model, choose **Refine 3D shapes instead** when prompted. The online helper uses credits.
+3. Check the eyes, legs, tail and edges. Choose **Try another on this PC** and **Swap with my last picture** to compare. To start a 3D draft, choose **Keep picture → Draft from photo**. Use **Undo** to get back to the previous draft. Save important versions in **My builds**.
+4. Rotate the draft. One picture leaves the back and depth uncertain. The printed shape simplifies fine fur, shadows and highlights. Use **Check my model** to see six views, the active nozzle and suggestions. Preview the layers in your slicer.
+
+If Design buddy runs out of room, the request and draft stay available. Try a smaller change or choose **Try photo style**. **Stop designing** cancels a pending design request. A provider can charge for work already done.
+
+Try **Design buddy** with “make it blue,” “change the accent to orange,” or “make it 90 mm.” These single changes run on your PC for supported models, even when an online helper is selected. Size means the longest side. In **Ask** mode, “What’s my nozzle size?” checks the selected printer profile on your PC. Match the profile to the nozzle actually fitted.
 
 ## Try the new tools
 
 - **Tops & arena** opens the [spinning top and KJ arena library](docs/Samples.md). Pick a part, change a color or try a tuning slider, then check six views. Save a copy before experimenting. [Get extra AD5X projects and videos on Drive](https://drive.google.com/drive/folders/1iBH4NaD1UzzkZmyMnMOIZi8u8WlNmJnE).
 - **Printer help → Printers → Add printer** creates a [printer profile](docs/Printers.md) with its own bed size, nozzle, spool notes and handoff. New profiles use portable 3MFs. Select the matching machine and material presets in your slicer.
+
+Keep **AD5X · 0.4 mm** selected while that nozzle is fitted. Choose **Compare nozzle sizes** in Printers to explore fine and chunky details without changing the profile. Flashforge lists 0.25 mm for the fine AD5X nozzle. The 0.2 mm suggestions are for other compatible printers. [Flashforge nozzle options](https://www.flashforge.com/products/flashforge-nozzle-assembly-for-ad5x)
 
 ## Draw a spinning top or a pet
 
@@ -23,7 +36,7 @@ A login-free Windows 11 x64 studio for turning a picture into a small 3D design.
 
 [Watch all five videos in Google Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the steps and copy the submarine prompts](docs/Tutorials.md)
 
-Choose a title below to watch or download its MP4. You can watch without installing the app, signing in or using AI credits. In Studio, open **Videos** for offline lessons with captions. Select a step to replay it, close the player to practice and reopen it to continue in the same session.
+Choose **Videos → Watch with music** to open the selected lesson on Drive after confirmation. The MP4s there and in the full ZIP use Libra narration and an original instrumental soundtrack. The built-in offline player keeps the original narration. The recordings show an earlier version of the interface. You can watch without installing the app, signing in or using AI credits. In Studio, open **Videos** for offline lessons with captions. Select a step to replay it, close the player to practice and reopen it to continue in the same session.
 
 | Lesson | Try it in Studio |
 | --- | --- |
@@ -39,9 +52,9 @@ The ZIP includes the five MP4s in `Tutorial videos`. Studio plays the same lesso
 
 ## Install on Windows 11
 
-1. [Download the full ZIP](https://drive.google.com/file/d/1Dk2Tr37pggSC4-6vCaE02gAG9irfKWhx/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
+1. [Download the full ZIP](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
 2. Check the [SHA-256 values](docs/Verification.md#sha-256). This installer is unsigned. Windows may show an unknown publisher. Keep Windows protections enabled. The PC needs WebGL 2.
-3. Run `Kaleb3DWork-Setup-0.7.0-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
+3. Run `Kaleb3DWork-Setup-0.7.1-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
 4. Open **Kaleb’s 3D Workbench** from the child's Windows account. Each account has separate builds, settings and encrypted keys. Local mode needs no app login or API key.
 5. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Workbench and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
 6. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.
@@ -49,7 +62,11 @@ The ZIP includes the five MP4s in `Tutorial videos`. Studio plays the same lesso
 
 **If Setup looks idle**, look for a second window extracting the picture engine and lessons. Leave both windows open while it progresses. Use interactive setup. One silent installation on 0.6.0 returned code 2 and the cause remains unknown. [Read the Windows test notes](docs/Kaleb3DWork-0.6.0-release-notes.md#windows-11-installation-check).
 
-**Local images are powered by Stability AI.** The installer includes the CPU engine and SD-Turbo model. No separate weights, cloud account or NVIDIA software are needed. If local image creation flags missing Windows libraries, use the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) and reopen the app. Allow several minutes for a CPU picture. See [runtime and license](docs/engine-runtime.md).
+**Local images are powered by Stability AI.** The installer includes the CPU engine and SD-Turbo model. No separate weights, cloud account or NVIDIA software are needed. If local image creation flags missing Windows libraries, use the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) and reopen the app. Allow several minutes for a CPU picture. See [runtime and license](docs/engine-runtime.md) and [picture-engine verification](docs/AdversarialQA.md#design-buddy-and-delivery-in-071).
+
+### Small Windows PCs
+
+Local pictures use the CPU and run one at a time at 512 × 512. A PC with eight available logical processors and 16 GB RAM uses four drawing threads. The picture tool shows its actual thread count. You can stop a render and try again. Close extra apps if memory is tight. No separate graphics card or cloud image account is needed for this path. Speed depends on the PC.
 
 ## Open a download
 
@@ -80,9 +97,9 @@ For your own toys, use 4–24 evenly spaced pictures and a plain background. A s
 
 Pick **Photo → Draft from photo**, add a second picture from the right, and choose **Straight on** if the first photo faces forward. Keep the whole object in the frame, use a plain backdrop and keep both cameras at the same height. Set the longest dimension and name the important features.
 
-**Draft and refine with SubQ** previews the outlines before spending credits. **Start auto refinement** can send up to three requests including the draft, build repair and visual reviews. A saved sculpture uses up to two. SubQ receives the selected photos, notes, editable shapes and actual six-view mesh images. **Stop after this step** prevents subsequent requests. The current request may still be billed.
+**Draft and refine with SubQ** previews the outlines before spending credits. If a shadow on a neutral background makes the outline hard to read, the app can suggest another outline for you to confirm before it counts toward a score. **Start auto refinement** can send up to three requests from scratch or two from an existing model. Turn on **Save credits** to allow one review or repair after the draft, or one request total for an existing model. **Stop after this step** prevents later requests. The current request may still be billed.
 
-Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows the photo alone and blue shows the mesh alone. Try **Detail idea** for a change that outline overlap cannot settle. Turn it around, check the feet, and choose **Use this model**. Save a copy and try a different idea. If no reliable outline is found the choice stays visual. See [the study](docs/RealPhotos.md).
+Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows the photo alone and blue shows the mesh alone. **What I measured** lists the model’s dimensions, estimated plate contact and approximate balance. SubQ reviews use those measurements, the actual six mesh views and, when the outline is usable, where the model differs from the photo. Try **Detail idea** for changes the outline cannot settle. Turn the model around, check the feet, and choose **Use this model**. If no reliable outline is available, compare by eye. See [the study](docs/RealPhotos.md).
 
 ## Learn with AI
 
@@ -92,6 +109,7 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 - **Photo → Create on this PC** makes a 512 × 512 concept locally. **Edit picture → Remix on this PC** uses a picture as a starting point. The gentle option keeps more of the original. Check windows, lettering and small details before accepting. **Help me describe it with SubQ** explicitly sends the brief and any attached reference for prompt advice. Review the result before rendering. OpenAI generation is optional and separately billed.
 - **Draw with SubQ** makes a layered illustration. SubQ returns drawing commands. The app paints the pixels. General drawings allow up to 24,000 generated tokens including reasoning. Quick tops allow 2,400. Try editing the palette locally, requesting a change, or recoloring an imported picture. Keep the result only after comparing.
 - **Draft from photo** offers a single-picture rounded solid with visible mask and chosen depth, a local two-photo solid for aligned front and right views, and a colored, editable sculpture planned by SubQ after explicit sharing. Use a white background, one complete object, and room around it. You can choose to fill enclosed highlights. Leave that option off for real holes. Hidden shape, dimensions and strength need review.
+- **Find my colors** samples the photo on your PC and suggests a short palette for the selected printer’s available slots. Choose **Use these colors** to add the suggestions to the draft description, then match them to the real spools. Lighting affects the result.
 - **Compare photo** shows the reference and the actual mesh. Try rotating, fitting locally, editing a shape or sending an explicit revision request with the six views. Failure notes let you correct a loose part on this PC or request help. Save versions to **My builds**. **Reopen picture** returns to the image tools.
 - **Make a picture tile** is a second option inside **Draft from photo**. It works offline. Try a high-contrast drawing with dark lines on white. Choose the size, color and base thickness, then build. Dark areas rise above the flat back. This makes a one-color relief.
 - **Ask** explains a design or troubleshooting step. **Explore** searches English Wikipedia for short topics such as “castle towers.” It shows sources and asks before opening a link. Check important facts with an adult.
@@ -102,18 +120,18 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 
 - Keys are encrypted with [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage) in the signed-in Windows user account. Temporary keys stay encrypted in the main process. Close the entire app to end the session. Unchecking the temporary option saves encrypted credentials under the Windows account. If encryption is unavailable the save fails. Only a newly entered key can be revealed. A blank field keeps a saved key. Enter a replacement, or choose the trash icon and save. This protects saved data at rest. Other programs running as that Windows user may have the same decryption rights. Use a separate limited key and revoke it at the provider if the PC is lost.
 - Local projects and reference pictures, draft, spool notes and preferences live in the app's Windows user profile. Ordinary project data has no extra encryption. Uninstall through Windows Installed apps. Uninstall retains profile data. Remove any keys in Settings first. Copies exported to Documents stay there.
-- Design and Ask can send the prompt, current design and the last three exchanges to the active AI helper. Explore sends the search phrase to Wikipedia and can also share the results and context with that helper. OpenAI photo creation sends a description. SubQ picture edits can include a flattened image and current layer list. Sculpture revisions can include the main and side references, current parts and the failure message. Sharing an image, a six-view check with the design goal, or a window preview requires a separate action. Use object-only pictures and avoid personal details. Adults should check the chosen provider's usage and privacy terms before enabling it for a child.
+- Online Design and model-specific questions can send the prompt, current design, nozzle diameter and up to three recent exchanges to the active AI helper. General questions can use a short model summary. Explore sends the search phrase to Wikipedia. If the selected helper summarizes the results, it receives the question and source excerpts. OpenAI photo creation sends a description. SubQ picture edits can include a flattened image and current layer list. Sculpture revisions can include the main and side references, current parts and the failure message. Sharing an image, a six-view check with the design goal, or a window preview requires a separate action. Use object-only pictures and avoid personal details. Adults should check the chosen provider's usage and privacy terms before enabling it for a child.
 - The app uses a sandboxed local renderer. Providers return data to a bounded model builder. Generated instructions never become executable scripts, printer commands, credentials, file paths or provider endpoints.
 
 ## Development
 
 ### Source checkout
 
-The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.7.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.7.1 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
 
 Use Node 22.23 or a compatible newer LTS. No API key is required for local modeling.
 
-The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v0.7.0/Workbench-Samples-0.7.0.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-0.7.0.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
+The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v0.7.1/Workbench-Samples-0.7.1.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-0.7.1.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
 
 The video files are intentionally excluded from Git. The player still shows the written steps when a recording is absent. To enable playback, restore `tag.webm`, `buddy.webm`, `spin.webm`, `print.webm` and `subq.webm` to `public/assets/` before building. The media QA scripts use the release workspace. See [publishing updated lessons](docs/Updates.md#keeping-tutorials-current).
 

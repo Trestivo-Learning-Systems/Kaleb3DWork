@@ -11,6 +11,7 @@ import {
   type Registration,
 } from './registration'
 import { initialMesh, refineProportions, sturdyEnough, type ScoredMesh } from './repair'
+import { meshFeedback } from './meshFeedback'
 
 export type ReviewNote = { title: string; detail: string; accepted: boolean; scores?: number[] }
 export type AutoResult = {
@@ -29,6 +30,9 @@ export type AutoHooks = {
   sheet: (model: Model) => Promise<string> | string
   progress?: (status: string, calls: number) => void
   stop?: () => void
+}
+export function autoRequestLimit(hasCurrent: boolean, saveCredits = false) {
+  return (hasCurrent ? 0 : 1) + (saveCredits ? 1 : 2)
 }
 function diagnostic(e: unknown) {
   return (e instanceof Error ? e.message : String(e))
@@ -49,21 +53,30 @@ export function preservesFeatures(old: Design, next: Design) {
     proposed.slice(forms.length).every((f) => !f.cut)
   )
 }
-export async function autoReview(input: SculptRequest, h: AutoHooks): Promise<AutoResult> {
+export async function autoReview(
+  input: SculptRequest,
+  h: AutoHooks,
+  { saveCredits = false }: { saveCredits?: boolean } = {},
+): Promise<AutoResult> {
   const notes: ReviewNote[] = []
   const stop = h.stop ?? (() => {})
-  const cap = input.current ? 2 : 3
+  const cap = autoRequestLimit(!!input.current, saveCredits)
   let calls = 0
   const progress = (line: string) => {
     stop()
     h.progress?.(line, calls)
   }
+  const paidStep = (line: string) => {
+    if (calls >= cap) throw Error('This run reached its SubQ request limit.')
+    calls++
+    progress(line)
+    stop()
+  }
   const req = { ...input, sheet: undefined, issue: undefined, current: undefined }
   let design: Design
   if (input.current) design = { ...input.current, size: input.size }
   else {
-    calls++
-    progress('SubQ is drawing the first set of parts…')
+    paidStep('SubQ is drawing the first set of parts…')
     design = (await h.draft(req)).design
   }
   progress('Joining the pieces and checking every edge…')
@@ -72,15 +85,21 @@ export async function autoReview(input: SculptRequest, h: AutoHooks): Promise<Au
     first = await initialMesh(design, stop)
   } catch (e) {
     stop()
-    calls++
-    progress('Asking SubQ to fix a part that did not build…')
+    paidStep('Asking SubQ to fix a part that did not build…')
     const repair = await h.draft({
       ...req,
       current: design,
       issue: 'Keep the subject and every important part. Fix this build problem. ' + diagnostic(e),
     })
     progress('Checking the repaired model…')
-    first = await initialMesh(repair.design, stop)
+    if (input.current && !preservesFeatures(design, repair.design))
+      throw Error('The repair would remove or rename a part or change a cut or base.')
+    first = await initialMesh(
+      input.current
+        ? { ...design, sculpt: { ...design.sculpt!, forms: repair.design.sculpt!.forms } }
+        : repair.design,
+      stop,
+    )
     notes.push({ title: 'Fixed the draft', detail: repair.message, accepted: true })
   }
   if (first.joined)
@@ -104,18 +123,19 @@ export async function autoReview(input: SculptRequest, h: AutoHooks): Promise<Au
     try {
       const sheet = await h.sheet(best.model)
       const issue = [
+        meshFeedback(best).review,
         registration
           ? explainFit(registration, best.fit!)
           : 'Outline unavailable. Review the photos visually.',
+        registration && best.fit!.scores.some((score) => score < 1)
+          ? explainRows(registration, best.fit!)
+          : '',
         feedback,
-        registration && feedback ? explainRows(registration, best.fit!) : '',
       ]
         .filter(Boolean)
         .join(' ')
         .slice(0, 1400)
-      stop()
-      calls++
-      progress('SubQ is comparing all six views to your pictures…')
+      paidStep('SubQ is comparing all six views to your pictures…')
       reply = await h.review({ ...req, current: best.model.design, sheet, issue })
     } catch (e) {
       stop()
