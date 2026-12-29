@@ -1,3 +1,4 @@
+import { photoWarp, type PhotoLattice } from './photoLattice'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import ManifoldModule from 'manifold-3d'
@@ -13,7 +14,10 @@ const wasmPromise: Promise<Wasm> = ManifoldModule().then((wasm) => {
 const EPS = 1e-6
 
 /** Build a sculpture from bounded SubQ geometry values only. No returned field is evaluated as code. */
-export async function buildSculpt(design: Design): Promise<Model> {
+export async function buildSculpt(
+  design: Design,
+  calibration?: { grid: PhotoLattice; frame: NonNullable<Model['planFrame']> },
+): Promise<Model> {
   const sculpt = design.sculpt
   if (!sculpt) throw new Error('Sculpture design is missing its geometry recipe.')
   if (!Array.isArray(sculpt.forms) || sculpt.forms.length < 1 || sculpt.forms.length > 32)
@@ -89,11 +93,18 @@ export async function buildSculpt(design: Design): Promise<Model> {
       entries.map((entry) => entry.solid),
       owned,
     )
+    const warp = calibration && photoWarp(calibration.grid, calibration.frame)
     const clipped = entries.map((entry) => {
       const solid = entry.solid.subtract(below)
       owned.add(solid)
       if (solid.isEmpty() || solid.volume() <= EPS)
         throw new Error(`Form “${entry.label}” is entirely below the Z=0 build plane.`)
+      if (warp) {
+        const adjusted = solid.warp(warp)
+        owned.add(adjusted)
+        if (adjusted.isEmpty() || adjusted.volume() <= EPS) throw Error('The photo fit collapsed a form.')
+        return { ...entry, solid: adjusted }
+      }
       return { ...entry, solid }
     })
     const positiveSolids = clipped.filter((entry) => !entry.cut)

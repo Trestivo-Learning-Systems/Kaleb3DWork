@@ -540,7 +540,9 @@ export function PhotoScan({ canReview, front, size: startingSize, initial, back,
             <div className="photoScanShortcuts">
               <button onClick={() => setElevation(0)}>Level · 0°</button>
               <button onClick={() => setElevation(10)}>Gentle · 10°</button>
+              <button onClick={() => setElevation(30)}>High · 30°</button>
             </div>
+            <small>Match the angle you used. A higher camera can show more of a toy’s back.</small>
           </div>
           <div className="photoScanDirection">
             <div>
