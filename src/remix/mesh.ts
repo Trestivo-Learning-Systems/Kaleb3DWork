@@ -1,0 +1,454 @@
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import ManifoldModule from 'manifold-3d'
+import { validateModel, type Color, type Model, type Part } from '../geometry'
+import type { Design } from '../contracts'
+import type { ImportedObject, ImportedPart, MeshEdit } from './types'
+
+type Wasm = Awaited<ReturnType<typeof ManifoldModule>>
+type Solid = InstanceType<Wasm['Manifold']>
+let wasmPromise: Promise<Wasm> | undefined
+
+function manifold(): Promise<Wasm> {
+  wasmPromise ||= ManifoldModule().then((wasm) => {
+    wasm.setup()
+    return wasm
+  })
+  return wasmPromise
+}
+
+const finite = (n: number) => Number.isFinite(n)
+const EPS = 1e-6
+
+function boundsOfObject(object: ImportedObject): THREE.Box3 {
+  if (!object || !Array.isArray(object.parts) || !object.parts.length)
+    throw new Error('The uploaded model has no editable mesh parts.')
+  const bounds = new THREE.Box3()
+  for (const part of object.parts) {
+    validateSourcePart(part)
+    const pos = part.positions
+    for (let i = 0; i < pos.length; i += 3)
+      bounds.expandByPoint(new THREE.Vector3(pos[i], pos[i + 1], pos[i + 2]))
+  }
+  if (bounds.isEmpty()) throw new Error('The uploaded model has no finite mesh bounds.')
+  const size = bounds.getSize(new THREE.Vector3())
+  if (size.toArray().some((v) => !finite(v) || v <= EPS))
+    throw new Error('The uploaded model is flat or has a collapsed dimension.')
+  return bounds
+}
+
+/** Returns the unedited XYZ extent of all uploaded mesh parts, in their imported millimetres. */
+export function originalSize(object: ImportedObject): [number, number, number] {
+  const size = boundsOfObject(object).getSize(new THREE.Vector3())
+  return [size.x, size.y, size.z]
+}
+
+function validateSourcePart(part: ImportedPart) {
+  if (!part || typeof part.name !== 'string' || !(part.positions instanceof Float32Array))
+    throw new Error('An uploaded model part has invalid position data.')
+  if (!(part.indices instanceof Uint32Array) || part.positions.length < 9 || part.positions.length % 3)
+    throw new Error(`${part.name || 'A model part'} has incomplete triangle data.`)
+  if (!part.indices.length || part.indices.length % 3)
+    throw new Error(`${part.name || 'A model part'} has no complete triangles.`)
+  for (const value of part.positions)
+    if (!finite(value)) throw new Error(`${part.name} contains a non-finite vertex.`)
+  const vertexCount = part.positions.length / 3
+  for (const index of part.indices)
+    if (index >= vertexCount) throw new Error(`${part.name} contains an out-of-range triangle index.`)
+}
+
+function checkEdit(object: ImportedObject, edit: MeshEdit) {
+  if (!edit || typeof edit.name !== 'string' || !edit.name.trim())
+    throw new Error('Give the edited model a name.')
+  if (edit.name.trim().length > 100) throw new Error('Model names can be up to 100 characters.')
+  if (!finite(edit.size) || edit.size < 1 || edit.size > 210)
+    throw new Error('Model size must be from 1 to 210 mm.')
+  if (
+    !Array.isArray(edit.stretch) ||
+    edit.stretch.length !== 3 ||
+    edit.stretch.some((x) => !finite(x) || x < 0.1 || x > 10)
+  )
+    throw new Error('Stretch values must each be from 0.1× to 10×.')
+  if (
+    !Array.isArray(edit.turns) ||
+    edit.turns.length !== 3 ||
+    edit.turns.some((x) => !Number.isInteger(x) || Math.abs(x) > 3)
+  )
+    throw new Error('Each turn must be a whole number of quarter-turns from −3 to 3.')
+  if (typeof edit.mirror !== 'boolean') throw new Error('Mirror setting is invalid.')
+  if (!Array.isArray(edit.colors) || edit.colors.length !== object.parts.length)
+    throw new Error('Choose one color for each imported mesh part.')
+  const normalizedColors = edit.colors.map((value, index) => normalizeColor(value, object.parts[index].name))
+  if (new Set(normalizedColors).size > 4) throw new Error('Use no more than four different colors.')
+  if (!finite(edit.bottomCut) || edit.bottomCut < 0 || edit.bottomCut > 209)
+    throw new Error('Bottom cut must be from 0 to 209 mm.')
+  if (!finite(edit.base) || edit.base < 0 || edit.base > 30)
+    throw new Error('Display base thickness must be from 0 to 30 mm.')
+  if (edit.hole) {
+    const { diameter, x, y } = edit.hole
+    if (![diameter, x, y].every(finite) || diameter < 0.1 || diameter > 210)
+      throw new Error('Through-hole diameter must be from 0.1 to 210 mm, with a finite position.')
+    if (Math.abs(x) > 105 || Math.abs(y) > 105)
+      throw new Error('Through-hole center must stay within 105 mm of the centered model.')
+  }
+  return normalizedColors
+}
+
+function normalizeColor(color: string, partName: string): Color {
+  if (typeof color !== 'string' || !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color))
+    throw new Error(`${partName} has an invalid color. Choose a standard hex color.`)
+  const value = color.toLowerCase()
+  return (
+    value.length === 4 ? `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}` : value
+  ) as Color
+}
+
+function turnPoint(point: THREE.Vector3, turns: MeshEdit['turns']) {
+  const out = point.clone()
+  for (let i = 0; i < ((turns[0] % 4) + 4) % 4; i++) [out.y, out.z] = [-out.z, out.y]
+  for (let i = 0; i < ((turns[1] % 4) + 4) % 4; i++) [out.x, out.z] = [out.z, -out.x]
+  for (let i = 0; i < ((turns[2] % 4) + 4) % 4; i++) [out.x, out.y] = [-out.y, out.x]
+  return out
+}
+
+function transformedParts(object: ImportedObject, edit: MeshEdit, colors: Color[]): Part[] {
+  const rotatedBounds = new THREE.Box3()
+  for (const part of object.parts) {
+    for (let i = 0; i < part.positions.length; i += 3) {
+      const v = turnPoint(
+        new THREE.Vector3(part.positions[i], part.positions[i + 1], part.positions[i + 2]),
+        edit.turns,
+      )
+      if (edit.mirror) v.x = -v.x
+      rotatedBounds.expandByPoint(v)
+    }
+  }
+  const rotatedSize = rotatedBounds.getSize(new THREE.Vector3())
+  const longest = Math.max(rotatedSize.x, rotatedSize.y, rotatedSize.z)
+  if (!finite(longest) || longest <= EPS) throw new Error('These turns collapse the imported model bounds.')
+  const scale = edit.size / longest
+  const stretch = new THREE.Vector3(...edit.stretch)
+  const center = rotatedBounds.getCenter(new THREE.Vector3())
+  const transformed: Part[] = []
+  let transformedBounds = new THREE.Box3()
+
+  object.parts.forEach((source, partIndex) => {
+    const position = new Float32Array(source.positions.length)
+    for (let i = 0; i < source.positions.length; i += 3) {
+      const v = turnPoint(
+        new THREE.Vector3(source.positions[i], source.positions[i + 1], source.positions[i + 2]),
+        edit.turns,
+      )
+      if (edit.mirror) v.x = -v.x
+      v.sub(center).multiplyScalar(scale).multiply(stretch)
+      position[i] = v.x
+      position[i + 1] = v.y
+      position[i + 2] = v.z
+      transformedBounds.expandByPoint(v)
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
+    const indices = source.indices.slice()
+    if (edit.mirror)
+      for (let i = 0; i < indices.length; i += 3)
+        [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]]
+    geometry.setIndex(new THREE.BufferAttribute(indices, 1))
+    geometry.computeVertexNormals()
+    transformed.push({ name: source.name, geometry, color: colors[partIndex] })
+  })
+
+  const floor = transformedBounds.min.z
+  for (const part of transformed) part.geometry.translate(0, 0, -floor)
+  transformedBounds.translate(new THREE.Vector3(0, 0, -floor))
+  const height = transformedBounds.max.z
+  if (edit.bottomCut >= height - 0.1)
+    throw new Error('That bottom cut would remove the whole model or leave a paper-thin shape.')
+  return transformed
+}
+
+function geometryBounds(geometry: THREE.BufferGeometry): THREE.Box3 {
+  geometry.computeBoundingBox()
+  if (!geometry.boundingBox || geometry.boundingBox.isEmpty())
+    throw new Error('A mesh part has no usable bounds.')
+  return geometry.boundingBox.clone()
+}
+
+function toManifold(wasm: Wasm, geometry: THREE.BufferGeometry, name: string): Solid {
+  const position = geometry.getAttribute('position')
+  const index = geometry.index
+  if (!position || (index?.count ?? position.count) < 12)
+    throw new Error(`${name} does not have enough triangles for a safe solid edit.`)
+  let vertices: Float32Array
+  let triangles: Uint32Array
+  if (index) {
+    // Importers provide welded, indexed source meshes. Keep this path linear and compact for large STLs.
+    vertices = Float32Array.from(position.array as ArrayLike<number>)
+    triangles = Uint32Array.from(index.array as ArrayLike<number>)
+  } else {
+    // Built-in primitives such as RoundedBoxGeometry are non-indexed and need exact welding for Manifold.
+    const table = new Map<string, number>()
+    const welded: number[] = []
+    const remap = new Uint32Array(position.count)
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i),
+        y = position.getY(i),
+        z = position.getZ(i)
+      const key = `${x.toPrecision(9)}:${y.toPrecision(9)}:${z.toPrecision(9)}`
+      let vertex = table.get(key)
+      if (vertex === undefined) {
+        vertex = table.size
+        table.set(key, vertex)
+        welded.push(x, y, z)
+      }
+      remap[i] = vertex
+    }
+    const raw = position.count
+    const ids: number[] = []
+    for (let i = 0; i + 2 < raw; i += 3) ids.push(remap[i], remap[i + 1], remap[i + 2])
+    vertices = Float32Array.from(welded)
+    triangles = Uint32Array.from(ids)
+  }
+  const solid = new wasm.Manifold(
+    new wasm.Mesh({
+      numProp: 3,
+      vertProperties: vertices,
+      triVerts: triangles,
+    }),
+  )
+  const status = solid.status()
+  if (status !== 'NoError' || solid.isEmpty() || !finite(solid.volume()) || solid.volume() <= EPS) {
+    solid.delete()
+    throw new Error(
+      `${name} is open, non-manifold, or has no positive volume (${status}). Boolean edits need a closed, welded solid.`,
+    )
+  }
+  return solid
+}
+
+function fromManifold(solid: Solid, color: Color, name: string): Part {
+  const mesh = solid.getMesh()
+  const positions = new Float32Array((mesh.vertProperties.length / mesh.numProp) * 3)
+  for (let i = 0; i < positions.length / 3; i++) {
+    positions[i * 3] = mesh.vertProperties[i * mesh.numProp]
+    positions[i * 3 + 1] = mesh.vertProperties[i * mesh.numProp + 1]
+    positions[i * 3 + 2] = mesh.vertProperties[i * mesh.numProp + 2]
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(mesh.triVerts), 1))
+  geometry.computeVertexNormals()
+  return { name, geometry, color }
+}
+
+async function applyBooleanEdits(
+  parts: Part[],
+  edit: MeshEdit,
+  colors: Color[],
+): Promise<{ parts: Part[]; stlSolid?: THREE.BufferGeometry }> {
+  const wasm = await manifold()
+  const owned = new Set<Solid>()
+  let basePart: Part | undefined
+  try {
+    const solids: Solid[] = parts.map((part) => {
+      const solid = toManifold(wasm, part.geometry, part.name)
+      owned.add(solid)
+      return solid
+    })
+
+    if (edit.bottomCut > 0) {
+      for (let i = 0; i < solids.length; i++) {
+        const bounds = geometryBounds(parts[i].geometry)
+        const top = bounds.max.z
+        const cut = edit.bottomCut
+        if (cut >= top - 0.1)
+          throw new Error(`${parts[i].name} would be completely removed by this bottom cut.`)
+        const clip = wasm.Manifold.cube(
+          [bounds.max.x - bounds.min.x + 2, bounds.max.y - bounds.min.y + 2, top - cut + 2],
+          true,
+        ).translate((bounds.min.x + bounds.max.x) / 2, (bounds.min.y + bounds.max.y) / 2, (top + cut) / 2 + 1)
+        owned.add(clip)
+        const clipped = solids[i].intersect(clip)
+        owned.add(clipped)
+        if (clipped.isEmpty() || clipped.volume() <= EPS)
+          throw new Error(`${parts[i].name} would be lost by this bottom cut.`)
+        const grounded = clipped.translate(0, 0, -cut)
+        owned.add(grounded)
+        solids[i] = grounded
+      }
+    }
+
+    if (edit.base > 0) {
+      const allBounds = parts.reduce(
+        (bounds, part) => bounds.union(geometryBounds(part.geometry)),
+        new THREE.Box3(),
+      )
+      allBounds.min.z -= edit.bottomCut
+      allBounds.max.z -= edit.bottomCut
+      const overlap = Math.min(0.4, edit.base * 0.45)
+      for (let i = 0; i < solids.length; i++) {
+        const raised = solids[i].translate(0, 0, edit.base - overlap)
+        owned.add(raised)
+        solids[i] = raised
+      }
+      const width = allBounds.max.x - allBounds.min.x
+      const depth = allBounds.max.y - allBounds.min.y
+      const radius = Math.min(2, edit.base * 0.25, width * 0.12, depth * 0.12)
+      const baseGeometry = new RoundedBoxGeometry(
+        width + 1.4,
+        depth + 1.4,
+        edit.base,
+        4,
+        Math.max(0.15, radius),
+      )
+      baseGeometry.translate(
+        (allBounds.min.x + allBounds.max.x) / 2,
+        (allBounds.min.y + allBounds.max.y) / 2,
+        edit.base / 2,
+      )
+      basePart = { name: `${edit.name} display base`, geometry: baseGeometry, color: colors[0] }
+      const baseSolid = toManifold(wasm, baseGeometry, basePart.name)
+      baseGeometry.dispose()
+      owned.add(baseSolid)
+      const bodyUnion = wasm.Manifold.union(solids)
+      owned.add(bodyUnion)
+      const trimmedBase = baseSolid.subtract(bodyUnion)
+      owned.add(trimmedBase)
+      if (trimmedBase.isEmpty() || trimmedBase.volume() <= EPS)
+        throw new Error(
+          'The model fills the whole display base. Increase the base footprint or remove the base.',
+        )
+      solids.push(trimmedBase)
+    }
+
+    if (edit.hole) {
+      const allBounds = parts.reduce(
+        (bounds, part) => bounds.union(geometryBounds(part.geometry)),
+        new THREE.Box3(),
+      )
+      const radius = edit.hole.diameter / 2
+      if (
+        edit.hole.x + radius <= allBounds.min.x ||
+        edit.hole.x - radius >= allBounds.max.x ||
+        edit.hole.y + radius <= allBounds.min.y ||
+        edit.hole.y - radius >= allBounds.max.y
+      )
+        throw new Error('The through-hole does not cross the model footprint. Move it over the model.')
+      const lowZ = edit.base > 0 ? -1 : 0
+      const overlap = Math.min(0.4, edit.base * 0.45)
+      const highZ =
+        Math.max(allBounds.max.z - edit.bottomCut + (edit.base > 0 ? edit.base - overlap : 0), edit.base) + 1
+      const cutter = wasm.Manifold.cylinder(highZ - lowZ, radius, radius, 48, true).translate(
+        edit.hole.x,
+        edit.hole.y,
+        (lowZ + highZ) / 2,
+      )
+      owned.add(cutter)
+      let before = 0
+      let after = 0
+      for (let i = 0; i < solids.length; i++) {
+        before += solids[i].volume()
+        const cut = solids[i].subtract(cutter)
+        owned.add(cut)
+        if (cut.isEmpty() || cut.volume() <= EPS)
+          throw new Error(
+            'The hole would remove an entire mesh part. Choose a smaller hole or a different position.',
+          )
+        after += cut.volume()
+        solids[i] = cut
+      }
+      if (before - after <= Math.max(EPS, before * 1e-8))
+        throw new Error('The through-hole does not intersect any solid at that position.')
+    }
+
+    const result = parts.map((part, i) => {
+      const resultPart = fromManifold(solids[i], part.color, part.name)
+      if (!resultPart.geometry.getAttribute('position').count)
+        throw new Error(`${part.name} was lost during the solid edit.`)
+      return resultPart
+    })
+    if (basePart) result.push(fromManifold(solids[solids.length - 1], basePart.color, basePart.name))
+    const combined = wasm.Manifold.union(solids)
+    owned.add(combined)
+    const components = combined.decompose()
+    const singleSolid = components.length === 1 && !combined.isEmpty() && combined.volume() > EPS
+    for (const component of components) owned.add(component)
+    const stlSolid = singleSolid ? fromManifold(combined, '#777777', 'fused STL solid').geometry : undefined
+    return { parts: result, stlSolid }
+  } finally {
+    for (const solid of owned) {
+      try {
+        solid.delete()
+      } catch {
+        /* Dispose every owned WASM object. */
+      }
+    }
+  }
+}
+
+/** Applies mesh-preserving edits. Expensive Manifold booleans are only used for cuts, holes, and bases. */
+export async function editMesh(object: ImportedObject, edit: MeshEdit): Promise<Model> {
+  const colors = checkEdit(object, edit)
+  boundsOfObject(object)
+  const preflight = transformedParts(object, edit, colors)
+  let parts = preflight
+  let stlSolid: THREE.BufferGeometry | undefined
+  const needsBoolean = edit.bottomCut > 0 || edit.base > 0 || Boolean(edit.hole)
+  if (needsBoolean) {
+    const result = await applyBooleanEdits(preflight, edit, colors)
+    parts = result.parts
+    stlSolid = result.stlSolid
+  } else if (parts.length === 1) {
+    stlSolid = parts[0].geometry
+  }
+
+  const dimensionsBox = parts.reduce(
+    (bounds, part) => bounds.union(geometryBounds(part.geometry)),
+    new THREE.Box3(),
+  )
+  const size = dimensionsBox.getSize(new THREE.Vector3())
+  if (size.toArray().some((v) => !finite(v) || v <= EPS))
+    throw new Error('The edited model has collapsed dimensions.')
+  if (size.toArray().some((v) => v > 210 + 1e-5))
+    throw new Error(
+      'The finished model exceeds the 210 mm limit. Reduce size, stretch, or display base thickness.',
+    )
+  const warnings = [...(object.warnings || [])]
+  if (parts.length > 1)
+    warnings.push(
+      'Imported mesh parts stay separate and keep their selected colors. Check that each piece is supported before printing.',
+    )
+  if (size.x < 1 || size.y < 1 || size.z < 1)
+    warnings.push(
+      'One or more finished dimensions are under 1 mm. Thin walls and small clearances may not print reliably.',
+    )
+  if (edit.stretch.some((value) => value > 3))
+    warnings.push(
+      'Large stretch values can make thin walls or gaps weaker. Inspect the model before printing.',
+    )
+
+  if (!stlSolid)
+    warnings.push(
+      'This edit contains separate shells. The colored 3MF parts are retained, but single-solid STL export is unavailable until the pieces are joined.',
+    )
+  const design: Design = {
+    kind: 'custom',
+    name: edit.name.trim(),
+    size: Math.max(size.x, size.y, size.z),
+    color: colors[0],
+    accent: colors[1] || colors[0],
+    detail: 50,
+  }
+  const model: Model = {
+    name: edit.name.trim(),
+    parts,
+    dimensions: [size.x, size.y, size.z],
+    warnings: [...new Set(warnings)],
+    design,
+    stlSolid,
+  }
+
+  const report = validateModel(model)
+  if (!report.valid)
+    throw new Error('This model needs a mesh repair in Flash Studio. ' + report.errors.slice(0, 3).join('. '))
+  return model
+}

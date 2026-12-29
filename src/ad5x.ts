@@ -12,18 +12,23 @@ const meta = (k: string, v: string | number) => '<metadata key="' + k + '" value
 // 3MF material colors alone are insufficient. Physical IFS slots stay unassigned.
 export function ad5xProject(model: Model, single = false) {
   if (single) {
-    if (!model.stlSolid) throw Error('Check the model before exporting.')
-    model = {
-      ...model,
-      parts: [
-        { geometry: model.stlSolid, name: 'One-color test', color: model.design.color as `#${string}` },
-      ],
-    }
+    if (!model.stlSolid)
+      model = {
+        ...model,
+        parts: model.parts.map((p) => ({ ...p, color: model.design.color as `#${string}` })),
+      }
+    else
+      model = {
+        ...model,
+        parts: [
+          { geometry: model.stlSolid, name: 'One-color test', color: model.design.color as `#${string}` },
+        ],
+      }
   }
   const files = unzipSync(export3mf(model))
-  const colors = model.parts.map((p) => p.color.toUpperCase())
+  const colors = [...new Set(model.parts.map((p) => p.color.toUpperCase()))]
   if (colors.length > 4 || !colors.length) throw Error('Choose one to four colors for an AD5X project.')
-  const assembly = colors.length + 2
+  const assembly = model.parts.length + 2
   const key = '3D/3dmodel.model'
   const text = strFromU8(files[key])
   const decorated = text
@@ -40,13 +45,14 @@ export function ad5xProject(model: Model, single = false) {
   files[key] = strToU8(decorated)
   const parts = model.parts
     .map((p, i) => {
-      const label = 'Color ' + (i + 1) + ' · ' + colors[i]
+      const slot = colors.indexOf(p.color.toUpperCase())
+      const label = 'Color ' + (slot + 1) + ' · ' + colors[slot]
       return (
         '<part id="' +
         (i + 2) +
         '" subtype="normal_part">' +
         meta('name', label) +
-        meta('extruder', i + 1) +
+        meta('extruder', slot + 1) +
         meta('matrix', '1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1') +
         '<mesh_stat face_count="' +
         p.geometry.getIndex()!.count / 3 +

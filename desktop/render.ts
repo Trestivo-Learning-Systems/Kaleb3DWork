@@ -5,6 +5,7 @@ import { createReadStream } from 'node:fs'
 import { lstat, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
+import { readFile as readFileText } from 'node:fs/promises'
 import { validPicture } from './vision'
 import type { LocalRequest, LocalResult } from '../src/picture/types'
 
@@ -92,9 +93,35 @@ export class PhotoEngine {
       const { args, prompt } = renderOptions(r, path.join(weights, engine.model.model), seed)
       const inputs = this.devMac ? engine.mac : engine.windows
       const known = new Set(inputs.map((f) => f.name))
-      if (!this.devMac && (await readdir(dir)).some((name) => /\.(dll|exe)$/i.test(name) && !known.has(name)))
-        throw Error('Unexpected library')
-      for (const file of inputs) if (!file.name.endsWith('.txt')) await verify(dir, file)
+      if (!this.devMac) {
+        const expected = [
+          ...inputs.map((f) => f.name),
+          engine.model.model,
+          'LICENSE.md',
+          'Notice.txt',
+          'model.json',
+        ].sort()
+        const actual = (await readdir(dir)).sort()
+        if (actual.length !== expected.length || actual.some((name, i) => name !== expected[i]))
+          throw Error('Local engine folder mismatch')
+        for (const file of inputs) await verify(dir, file)
+        await verify(dir, { name: 'LICENSE.md', size: 0, sha256: engine.model.license })
+        await verify(dir, {
+          name: 'Notice.txt',
+          size: 0,
+          sha256: '9419eac1d3c48824ba8b0d632612eb90b220bf5da846b26079c8b29292435d29',
+        })
+        await verify(dir, {
+          name: 'model.json',
+          size: 0,
+          sha256: '77579c8a137d7d2adeed10a1e6a8cf270058f30cd15c5330deb4c9f9c36112bf',
+        })
+        const modelJson = JSON.parse(await readFileText(path.join(dir, 'model.json'), 'utf8')) as unknown
+        if (JSON.stringify(modelJson) !== JSON.stringify(engine.model))
+          throw Error('Local engine manifest mismatch')
+      } else {
+        for (const file of inputs) await verify(dir, file)
+      }
       if (!this.checked) {
         await verify(weights, {
           name: engine.model.model,

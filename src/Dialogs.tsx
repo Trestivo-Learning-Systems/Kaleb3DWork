@@ -1,3 +1,4 @@
+import { UpdatePanel } from './UpdatePanel'
 import { canAddBase, addBase } from './sculpt/base'
 import { practice } from './sculpt/examples'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -255,6 +256,8 @@ export function Settings({
       <button className="primary full" disabled={waiting} onClick={save}>
         Save settings
       </button>
+      <hr />
+      <UpdatePanel />
     </>
   )
 }
@@ -679,11 +682,13 @@ export function Checkup({
   )
 }
 export function Saved({
+  onCopies,
   clear,
   list,
   open,
   remove,
 }: {
+  onCopies: () => void
   clear: () => void
   list: Save[]
   open: (s: Project) => void
@@ -695,6 +700,9 @@ export function Saved({
       <h2>
         <Layers /> My builds
       </h2>
+      <button className="secondary" onClick={onCopies}>
+        My model copies
+      </button>
       <p>
         {list.length
           ? 'Pick a picture to keep working on it. Each saved copy stays on this PC.'

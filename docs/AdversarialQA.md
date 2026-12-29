@@ -1,4 +1,4 @@
-# Adversarial QA · Kaleb3DWork 0.5.1
+# Adversarial QA · Kaleb3DWork 0.6.0
 
 The release candidate ran in isolated Electron profiles on the development Mac using the application archive extracted from the Windows build. Tests used temporary synthetic files and mocked provider responses. No personal projects, real credentials, printer operations or paid requests were needed for adversarial QA.
 
@@ -41,3 +41,11 @@ The first submarine opened with support disabled despite the saved support value
 ## Remaining acceptance work
 
 The Windows executable is unsigned. Its payload was inspected on macOS. The tests do not establish installation on the target PC, native Windows account encryption, graphics performance on Kaleb’s hardware, actual IFS slot mapping, print stability or mechanical strength. A PC test with Flash Studio and a supervised small print are still needed. See [release verification](Verification.md) and [photo study limits](PhotoSpin.md).
+
+## 0.6.0 downloaded models and updates
+
+A translated 3MF initially produced a height of nearly five meters for a 17 mm tube cover. The corrected affine transform reads the final three numbers as translation. This sample now measures 17 × 17 × 91.91 mm. A separate malformed fidget mesh failed the closed-edge check and was left unchanged.
+
+Tests cover archive traversal, case collisions, encrypted and corrupt entries, oversized output claims, nesting, truncated geometry, out-of-range cuts, extra AI response fields and credential echoes. The editor never extracts scripts. The application blocks saving over an existing path and preserves the last valid preview when an edit fails. The [packaged workflow](../output/remix/remix.json) exercises a restart, a multi-object download and a ZIP inside a ZIP with an 881,862-triangle STL. [Flash Studio slicing](../output/remix/slices.json) checks the AD5X profile and logical filaments. These local downloads are excluded from distribution.
+
+Update tests cover wrong signatures, tampering after download, malformed filenames, unexpected URLs, downgrade checks, canceled transfers, extra runtime files and missing shared media. A local retained-asset check uses an isolated profile. Windows permission prompts, switching between real Windows accounts and the actual setup process still require a Windows PC.

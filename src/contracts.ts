@@ -87,7 +87,32 @@ export type PreferenceChange = {
 }
 export type Capture = { image: string; id: string }
 export type SpinReview = { first: string; other: string; sheet: string; angle: number; number: number }
+export type UpdateInfo = {
+  version: string
+  next?: string
+  bytes?: number
+  percent?: number
+  supported: boolean
+  machine: boolean
+  stage:
+    | 'idle'
+    | 'checking'
+    | 'current'
+    | 'available'
+    | 'downloading'
+    | 'preserving'
+    | 'ready'
+    | 'installing'
+    | 'downloadFailed'
+    | 'checkFailed'
+    | 'assetsFailed'
+    | 'full'
+}
 export interface Studio {
+  appUpdate: (cmd: 'status' | 'check' | 'download' | 'cancel' | 'install') => Promise<UpdateInfo>
+  remixPlan: (request: import('./remix/types').RemixRequest) => Promise<import('./remix/types').RemixPlan>
+  modelFolders: () => Promise<{ id: string; label: string }[]>
+  pickModel: (folderId: string) => Promise<{ name: string; data: Uint8Array } | null>
   inspectSpin: (request: SpinReview) => Promise<string>
   runtimeReady: () => Promise<boolean>
   openRuntimeHelp: () => Promise<void>
@@ -109,7 +134,12 @@ export interface Studio {
   guide: (id: string, question: string) => Promise<string>
   browse: () => Promise<FlashInfo>
   pin: (active: boolean) => Promise<void>
-  deliver: (name: string, format: '3mf' | 'stl' | 'flash' | 'picture', data: Uint8Array) => Promise<boolean>
+  deliver: (
+    name: string,
+    format: '3mf' | 'stl' | 'flash' | 'picture',
+    data: Uint8Array,
+    copyOnly?: boolean,
+  ) => Promise<boolean>
   source: (url: string) => Promise<void>
 }
 declare global {

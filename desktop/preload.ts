@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Studio } from '../src/contracts'
 const bridge: Studio = {
+  appUpdate: (cmd) => ipcRenderer.invoke('appUpdate', cmd),
+  remixPlan: (request) => ipcRenderer.invoke('remixPlan', request),
   runtimeReady: () => ipcRenderer.invoke('runtimeReady'),
   openRuntimeHelp: () => ipcRenderer.invoke('openRuntimeHelp'),
   direct: (r) => ipcRenderer.invoke('direct', r),
@@ -28,7 +30,9 @@ const bridge: Studio = {
   guide: (id, question) => ipcRenderer.invoke('guide', id, question),
   pin: (active) => ipcRenderer.invoke('pin', active),
   browse: () => ipcRenderer.invoke('browse'),
-  deliver: (name, format, data) => ipcRenderer.invoke('deliver', name, format, data),
+  modelFolders: () => ipcRenderer.invoke('modelFolders'),
+  pickModel: (folderId) => ipcRenderer.invoke('pickModel', folderId),
+  deliver: (name, format, data, copyOnly) => ipcRenderer.invoke('deliver', name, format, data, copyOnly),
   source: (url) => ipcRenderer.invoke('source', url),
 }
 contextBridge.exposeInMainWorld('studio', bridge)

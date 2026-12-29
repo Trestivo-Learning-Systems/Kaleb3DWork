@@ -1,12 +1,20 @@
-# Kaleb3DWork 0.5.1
+# Kaleb3DWork 0.6.0
 
 A login-free Windows 11 x64 studio for turning a picture into a small 3D design. This family pilot targets the Flashforge AD5X. Start with the purple name tag, then try the AI castle and a design of your own.
 
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
 
+## Open a download
+
+Choose **Open model** for ZIP, 3MF, STL or OBJ downloads. Try a color, mirror, hole or display base, then inspect the six views and save a new copy. Find it under **My builds → My model copies**. See the [marketplace guide](docs/Marketplace.md).
+
+## Windows updates
+
+Use the full Windows installer once to move from 0.5.1 or earlier. Then use **Settings → Check for updates**. The compact GitHub update retains the offline library from an existing installation. See [updating Kaleb3DWork](docs/Updates.md).
+
 ## Source checkout
 
-The private repository contains the app, build scripts, unit tests, lesson text and practice pictures. The family ZIP is distributed separately. It includes the Windows installer, quick start, practice projects and all five videos. The 0.5.1 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The family ZIP is distributed separately. It includes the Windows installer, quick start, practice projects and all five videos. The 0.6.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
 
 Use Node 22.23 or a compatible newer LTS. Run `npm ci`, `npm run check`, `npm test` and `npm run build`. Run `npm start` to open the app. The optional local image engine has [separate setup steps](docs/engine-runtime.md). No API key is required for local modeling.
 
@@ -30,7 +38,7 @@ The family ZIP includes the MP4 copies linked here. The app uses WebM. The two v
 
 ## Set up the PC with a grown-up
 
-1. Copy the installer to Kaleb's PC and run it while signed into his **Windows account**. Choose a folder he can write to. The installer is unsigned, so Windows may display an unknown-publisher warning. Check the source and SHA-256 file before running it. Leave Windows protections on. The target PC needs graphics acceleration with WebGL 2.
+1. Run the full Setup installer and choose the current Windows account or everyone who uses the PC. A shared installation requires administrator approval. Keys and designs belong to individual Windows profiles. The installer is unsigned, so Windows may display an unknown-publisher warning. Check the source and SHA-256 file before running it. Leave Windows protections on. The target PC needs graphics acceleration with WebGL 2.
 2. Open **Kaleb3DWork** from the shortcut. Local mode works without creating an account, installing Python or entering a key. The local helper recognizes common shapes and edits and has a small set of answers.
 3. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Kaleb3DWork and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
 4. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.

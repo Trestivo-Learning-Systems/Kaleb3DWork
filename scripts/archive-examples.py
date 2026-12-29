@@ -22,7 +22,7 @@ with zipfile.ZipFile(Path('release')/transfer['archive']) as z:
         assert members(desktop/'desktop.3mf')==members(original/'model.3mf')
         assert digest((desktop/'desktop.stl').read_bytes())==spec['hashes']['stl']
         assert digest(z.read('Practice models/'+label+'.3mf'))==spec['hashes']['project']
-        stamp='Kaleb3DWork - Photo Sculpt V2 - '+label+' R6'
+        stamp='Kaleb3DWork - Photo Sculpt V2 - '+label+' R7'
         items[label]={'desktop':str(desktop/'result.json'),'verification':spec['evidence'],'shared3MF':spec['hashes']['project'],'desktop3MF':replay['hashes']['desktopProject'],'members':replay['contents'],'files':{}}
         for src,suffix,field in [('design.json',' - Design.json','design'),('model.stl','.stl','stl'),('model.3mf','.3mf','project'),('views.jpg',' - Six Views.jpg','sheet')]:
             data=(original/src).read_bytes()

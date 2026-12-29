@@ -19,7 +19,9 @@ function sceneFor(model: Model) {
     group = new T.Group()
   const size = Math.max(...model.dimensions)
   for (const part of model.parts) {
-    const g = toCreasedNormals(part.geometry.clone(), 0.58)
+    const dense = (part.geometry.index?.count ?? part.geometry.getAttribute('position').count) > 450000
+    const g = dense ? part.geometry.clone() : toCreasedNormals(part.geometry.clone(), 0.58)
+    if (dense) g.computeVertexNormals()
     const material = new T.MeshStandardMaterial({
       color: part.color,
       roughness: 0.53,

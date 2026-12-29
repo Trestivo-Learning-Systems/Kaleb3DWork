@@ -1,5 +1,7 @@
+import { updates } from './updates'
 import { inspectSpin } from './ai/spin'
 import { reviewSculpt } from './ai/refine'
+import { planRemix } from './ai/remix'
 import {
   app,
   nativeImage,
@@ -28,6 +30,14 @@ import { Vault } from './vault'
 import { detectFlash, browseFlash, launchFlash } from './flash'
 import { inspect, makePhoto, validPicture } from './vision'
 import { fileStem, sourceURL, verifyExport, validateQuestion } from './boundaries'
+import { createModelFileService, writeModelExport } from './modelFiles'
+import {
+  hasEngineFiles,
+  isRetainedVideoName,
+  readRetainedVideo,
+  readSharedVideo,
+  resolveEngineRoot,
+} from './retainedAssets'
 import type { Studio, Capture } from '../src/contracts'
 
 const origin = 'studio://local/index.html'
@@ -66,6 +76,20 @@ function installProtocol() {
         headers: { 'Content-Type': mime, 'X-Content-Type-Options': 'nosniff' },
       })
     } catch {
+      const basename = name.slice('/assets/'.length)
+      if (mime === 'video/webm' && isRetainedVideoName(basename)) {
+        try {
+          const marker = path.join(process.resourcesPath, 'all-users.flag')
+          const contents = existsSync(marker)
+            ? await readSharedVideo(process.env.ProgramW6432 || process.env.ProgramFiles, basename)
+            : await readRetainedVideo(app.getPath('userData'), basename)
+          return new Response(new Uint8Array(contents), {
+            headers: { 'Content-Type': mime, 'X-Content-Type-Options': 'nosniff' },
+          })
+        } catch {
+          return new Response(null, { status: 404 })
+        }
+      }
       return new Response(null, { status: 404 })
     }
   })
@@ -82,16 +106,35 @@ function setup(win: BrowserWindow, vault: Vault) {
     if (!key) throw Error('SubQ key needed.')
     return key
   }
-  const devMac = !app.isPackaged && process.platform === 'darwin'
-  const engine = new PhotoEngine(
-    devMac ? path.resolve('.local/native') : path.join(process.resourcesPath, 'picture-engine'),
-    devMac,
+  const modelFiles = createModelFileService(
+    { downloads: app.getPath('downloads'), documents: app.getPath('documents') },
+    win,
+    dialog,
   )
+  const devMac = !app.isPackaged && process.platform === 'darwin'
+  const bundledEngine = path.join(process.resourcesPath, 'picture-engine')
+  const allUsersMarker = existsSync(path.join(process.resourcesPath, 'all-users.flag'))
+  const engineRoot = resolveEngineRoot({
+    platform: process.platform,
+    isPackaged: app.isPackaged,
+    resourcesPath: process.resourcesPath,
+    userDataPath: app.getPath('userData'),
+    programFiles: process.env.ProgramW6432 || process.env.ProgramFiles,
+    hasAllUsersMarker: allUsersMarker,
+    bundledUsable: hasEngineFiles(bundledEngine),
+  })
+  const engine = new PhotoEngine(devMac ? path.resolve('.local/native') : engineRoot, devMac)
   win.once('closed', () => engine.cancel())
   let allowClose = false,
     flushing = false
-  const finishClose = () => {
+  const updater = updates(win)
+  const finishClose = async () => {
     if (win.isDestroyed()) return
+    clearTimeout(timeout)
+    if (!(await updater.beforeClose())) {
+      flushing = false
+      return
+    }
     allowClose = true
     win.close()
   }
@@ -108,7 +151,8 @@ function setup(win: BrowserWindow, vault: Vault) {
         defaultId: 0,
       }) === 1
     )
-      finishClose()
+      void finishClose()
+    else updater.cancelClose()
   }
   let timeout: NodeJS.Timeout | undefined
   win.on('close', (event) => {
@@ -133,6 +177,7 @@ function setup(win: BrowserWindow, vault: Vault) {
     else unsaved()
   })
   const handlers: Omit<Studio, 'onClosing'> = {
+    appUpdate: updater.request,
     runtimeReady: async () =>
       process.platform !== 'win32' ||
       [
@@ -148,6 +193,12 @@ function setup(win: BrowserWindow, vault: Vault) {
       )
     },
     direct: async (request) => directPicture(await visionKey(), visionModel(), request),
+    remixPlan: async (request) => {
+      const key = await visionKey()
+      const plan = await planRemix(key, visionModel(), request)
+      if (JSON.stringify(plan).includes(key)) throw Error('Unexpected remix plan.')
+      return plan
+    },
     renderPhoto: async (request) =>
       engine.draw(request, (png) => {
         const img = nativeImage.createFromBuffer(png)
@@ -263,6 +314,8 @@ function setup(win: BrowserWindow, vault: Vault) {
       if (choice.installed && choice.path) vault.flashPath = choice.path
       return detectFlash(vault.flashPath)
     },
+    modelFolders: async () => modelFiles.modelFolders(),
+    pickModel: async (folderId) => modelFiles.pickModel(folderId),
     pin: async (active) => {
       if (active === true && !normal) {
         wasMax = win.isMaximized()
@@ -297,7 +350,7 @@ function setup(win: BrowserWindow, vault: Vault) {
       })
       if (decision.response === 1) await shell.openExternal(target)
     },
-    deliver: async (name, format, data) => {
+    deliver: async (name, format, data, copyOnly = false) => {
       const extension = verifyExport(format, data),
         stem = fileStem(name)
       if (format === 'flash') {
@@ -312,12 +365,15 @@ function setup(win: BrowserWindow, vault: Vault) {
       }
       const result = await dialog.showSaveDialog(win, {
         title: 'Save a copy',
-        defaultPath: path.join(app.getPath('documents'), stem + '.' + extension),
+        defaultPath: path.join(
+          app.getPath('documents'),
+          stem + (copyOnly ? ' - Copy' : '') + '.' + extension,
+        ),
         filters: [{ name: extension.toUpperCase(), extensions: [extension] }],
       })
       if (result.canceled || !result.filePath) return false
       if (path.extname(result.filePath).toLowerCase() !== '.' + extension) throw Error('Wrong extension.')
-      await writeFile(result.filePath, data)
+      await writeModelExport(result.filePath, data, copyOnly)
       return true
     },
   }
@@ -335,6 +391,9 @@ function setup(win: BrowserWindow, vault: Vault) {
     review: 'Check your SubQ key or connection and try the views again.',
     photo: 'The photo could not be made. Check your OpenAI key and image access.',
     deliver: 'Could not save or open the file. Try saving a 3MF copy.',
+    modelFolders: 'Could not list the usual model folders. Choose Browse to find a model file.',
+    pickModel: 'Could not open the selected model. Choose a local 3MF, STL, OBJ, or ZIP under 64 MiB.',
+    remixPlan: 'The selected model could not be analyzed. Try a smaller model or a shorter change request.',
     ask: 'Check your AI settings and try again.',
   }
   const tasks = new Set<string>()
@@ -346,11 +405,16 @@ function setup(win: BrowserWindow, vault: Vault) {
         event.senderFrame.url !== origin
       )
         throw Error('Request denied.')
+      if (name === 'appUpdate') return updater.request(args[0])
       if (tasks.has(name)) throw Error('Please wait for the last action.')
       tasks.add(name)
       try {
         return await Reflect.apply(handlers[name], null, args)
       } catch (e) {
+        if (name === 'deliver' && typeof e === 'object' && e !== null && 'code' in e && e.code === 'EEXIST')
+          throw Error(
+            'A file with that name already exists. Choose a new filename. Your original file was not changed.',
+          )
         if ((name === 'sculpt' || name === 'refine') && e instanceof SculptError)
           throw Error(
             {

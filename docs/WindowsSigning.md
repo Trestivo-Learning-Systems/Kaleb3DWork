@@ -1,6 +1,8 @@
 # Signing the Windows installer
 
-Kaleb3DWork 0.5.1 is an unsigned Windows x64 NSIS build. Its SHA-256 checksums identify the tested files. A publisher signature requires a separate signing identity. Keep the original kit intact and use a new version for a signed build.
+Kaleb3DWork 0.6.0 is an unsigned Windows x64 NSIS build. Its SHA-256 checksums identify the tested files. A publisher signature requires a separate signing identity. Keep the original kit intact and use a new version for a signed build.
+
+The app verifies its [GitHub update manifest](Updates.md) with a separate Ed25519 public key. That signature applies inside Kaleb3DWork. Windows uses Authenticode to display a verified publisher. Apply Authenticode to the full and compact installers before generating the final update manifest.
 
 ## Choose the signing identity
 

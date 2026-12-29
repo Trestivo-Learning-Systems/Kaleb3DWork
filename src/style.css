@@ -1624,3 +1624,17 @@ dialog::backdrop {
   font-size: 14px;
   margin: 7px 0;
 }
+
+.updatePanel {
+  background: #f2f8fa;
+  border-radius: 13px;
+  padding: 14px 16px;
+  font-size: 14px;
+}
+.updatePanel .secondary {
+  font-size: 14px;
+  height: 37px;
+}
+.dialog .updatePanel p {
+  margin: 6px 0 12px;
+}

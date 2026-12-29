@@ -1,7 +1,7 @@
 {
   "name": "kaleb3dwork",
   "productName": "Kaleb3DWork",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "description": "A personal 3D design studio and Flashforge AD5X helper.",
   "author": "Kaleb3DWork",
@@ -18,7 +18,9 @@
     "qa:buddy": "node scripts/qabuddy.mjs",
     "verify:win": "node scripts/check-package.mjs",
     "test:library": "node --import tsx scripts/fixtures.ts",
-    "qa:art": "node scripts/art-check.mjs"
+    "qa:art": "node scripts/art-check.mjs",
+    "win:core": "node scripts/core-windows.mjs && node scripts/check-core.mjs",
+    "qa:remix": "node scripts/remix-check.mjs"
   },
   "build": {
     "appId": "family.kaleb3d.work",
@@ -41,11 +43,13 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowElevation": false,
+      "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "artifactName": "Kaleb3DWork-Setup-${version}-${arch}.${ext}",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "selectPerMachineByDefault": false,
+      "include": "build/family.nsh"
     },
     "npmRebuild": false,
     "electronFuses": {

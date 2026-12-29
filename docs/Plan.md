@@ -1,4 +1,4 @@
-# Kaleb3DWork 0.5.1 · Family pilot
+# Kaleb3DWork 0.6.0 · Family pilot
 
 **OBJ-001** A ten-year-old can open a local Windows app, try a model without an account or key, change it in his own words, inspect the result, and get as far as the filament preview with an adult. A first-use session succeeds when he can make and undo a change, explain how the design looks from two directions, save a build and identify the correct IFS channel. Observe that on the target PC before calling the pilot accepted.
 
@@ -37,7 +37,7 @@ Team limit four including coordinator, host capacity five. Three independent com
 
 Run npm run check, npm test, npm run build, npm run smoke and npm run win. Inspect the installer payload and record a checksum. Separate software QA, Windows install, native slicing and physical printing. Resolve critical defects before handoff. Uninstall via Windows Installed apps, keeping user data. Use a new revision for subsequent installers. No deployed system to roll back. Evaluate the first observed child session for confusing labels, wasted filament and repeat attempts before expanding modeling capability.
 
-The 0.5.1 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
+The 0.6.0 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
 
 
 ## 0.3.0 photo review milestone
@@ -79,3 +79,10 @@ The [video checks](../output/tutorials/results.json) exercise the packaged appli
 ## 0.5.1 submarine walkthrough
 
 Follow one design from the first prompt to the slicer. Show a real disconnected draft, ask for a specific repair, compare six views and check a display base. Let Kaleb pause, jump chapters and try the same project offline. Match the final practice project to the filmed geometry and process settings. Test Flash Studio with a fresh profile, capture the support trees, and stop before printing. Keep the paid provider actions separate from watching the replay.
+
+## 0.6.0 downloaded models and desktop updates
+
+- Read supported objects from local ZIP and 3MF projects. Keep original files untouched. Edit dimensions, colors, orientation and solid features in a worker. Store editable copies per Windows user.
+- Offer an explicit SubQ suggestion from six rendered views and numeric controls. Validate the reply before presenting a proposed change. Require user review.
+- Write a new AD5X profile and show the Flash Studio guide. Verify local saves, a restart and a native slicer import.
+- Support per-user and shared installation. Keep GitHub updates small by retaining verified offline resources. Version 0.5.1 users need one full setup. See [updates](Updates.md) and [marketplace editing](Marketplace.md).

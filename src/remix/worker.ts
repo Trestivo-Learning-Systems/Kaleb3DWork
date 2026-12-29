@@ -1,0 +1,29 @@
+import { readFile } from './readFile'
+import { originalSize, editMesh } from './mesh'
+import { initialEdit } from './edits'
+import { pack, unpack, type Job } from './transport'
+import { ad5xProject } from '../ad5x'
+import { exportStl } from '../geometry'
+async function run(job: Job) {
+  if (job.kind === 'read') return readFile(job.file, job.trail)
+  if (job.kind === 'write') {
+    const model = unpack(job.model)
+    return job.format === 'stl' ? exportStl(model) : ad5xProject(model, job.single)
+  }
+  const original = originalSize(job.object)
+  const edit = job.edit || initialEdit(job.object, original)
+  const model = await editMesh(job.object, edit)
+  const longest = Math.max(...original)
+  if (longest > 210 || longest < 1)
+    model.warnings.unshift('I adjusted this model to fit. Check the size before you print it.')
+  if (new Set(job.object.parts.map((p) => p.color.toLowerCase())).size > 4)
+    model.warnings.unshift('This model uses more than four colors. Extra colors started as the first color.')
+  return { original, edit, model: pack(model) }
+}
+self.onmessage = async ({ data }: MessageEvent<Job>) => {
+  try {
+    self.postMessage({ result: await run(data) })
+  } catch (e) {
+    self.postMessage({ error: e instanceof Error ? e.message.slice(0, 350) : 'Try a different model.' })
+  }
+}

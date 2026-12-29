@@ -20,6 +20,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FolderOpen,
   Globe2,
   Image as ImageIcon,
   Images,
@@ -73,12 +74,18 @@ import {
 } from './Dialogs'
 import Guide from './print/Guide'
 import './style.css'
+import { RemixStudio, type RemixSession } from './remix/RemixStudio'
+import { sendCopy } from './remix/client'
 
 type Popup =
   | 'videos'
   | 'dino'
   | 'settings'
   | 'saved'
+  | 'imports'
+  | 'importGuide'
+  | 'importScreen'
+  | 'importSettings'
   | 'guide'
   | 'photos'
   | 'illustrate'
@@ -130,6 +137,12 @@ const placeholder: Preferences = {
   flash: { installed: false },
 }
 function App() {
+  const [remixSession, setRemixSession] = useState<RemixSession>()
+  const [showCopies, setShowCopies] = useState(false)
+  const openModels = (copies = false) => {
+    setShowCopies(copies)
+    open('imports')
+  }
   const pendingDraft = useRef<Promise<void>>(Promise.resolve())
   const saveWorking = (item: Project) => {
     const next = pendingDraft.current
@@ -232,7 +245,7 @@ function App() {
     modal(undefined)
   }
   const open = (id: Popup) => {
-    if (pinned && id !== 'guide' && id !== 'screen') void setPinned(false)
+    if (pinned && !['guide', 'screen', 'importGuide', 'importScreen'].includes(id)) void setPinned(false)
     modal(id)
   }
   const guide = (which: GuideTab) => {
@@ -482,6 +495,59 @@ function App() {
     case 'dino':
       content = <DinoPractice back={() => open('photos')} keep={keepScan} />
       break
+    case 'imports':
+      content = (
+        <RemixStudio
+          session={remixSession}
+          update={setRemixSession}
+          prefs={prefs}
+          settings={() => open('importSettings')}
+          guide={() => {
+            guideTab('flash')
+            open('importGuide')
+          }}
+          showCopies={showCopies}
+        />
+      )
+      break
+    case 'importGuide': {
+      if (!remixSession) break
+      const model = remixSession.model
+      content = (
+        <Guide
+          tab={tab}
+          onTab={guideTab}
+          onPin={setPinned}
+          pinned={pinned}
+          onClose={() => openModels()}
+          onLaunch={(single) => sendCopy(model, 'flash', single)}
+          colors={[...new Set(model.parts.map((p) => p.color))]}
+          design={model.design}
+          dimensions={model.dimensions}
+          flash={prefs.flash}
+          onBrowse={browse}
+          onAsk={(q) => compose(q, 'ask')}
+          canLaunch
+          onScreen={() => open('importScreen')}
+        />
+      )
+      break
+    }
+    case 'importScreen':
+      content = <ScreenHelp prefs={prefs} settings={() => open('importSettings')} />
+      break
+    case 'importSettings':
+      content = (
+        <Settings
+          prefs={prefs}
+          done={(p) => {
+            setPrefs(p)
+            openModels()
+          }}
+          browse={browse}
+        />
+      )
+      break
     case 'guide':
       content = (
         <Guide
@@ -522,6 +588,7 @@ function App() {
     case 'saved':
       content = (
         <Saved
+          onCopies={() => openModels(true)}
           clear={() => {
             reset(starterProject)
             history([])
@@ -882,6 +949,10 @@ function App() {
               >
                 <Box />
                 Studio
+              </button>
+              <button onClick={() => openModels()}>
+                <FolderOpen />
+                Open model
               </button>
               <button onClick={() => open('saved')}>
                 <Layers />
@@ -1430,19 +1501,24 @@ function App() {
         <Modal
           key={popup}
           close={
-            popup === 'screen'
-              ? () => open('guide')
-              : popup === 'settings' && photoResume
-                ? () => open('reference')
-                : () => {
-                    resumePhoto(undefined)
-                    close()
-                  }
+            popup === 'importScreen'
+              ? () => open('importGuide')
+              : popup === 'importGuide' || popup === 'importSettings'
+                ? () => openModels()
+                : popup === 'screen'
+                  ? () => open('guide')
+                  : popup === 'settings' && photoResume
+                    ? () => open('reference')
+                    : () => {
+                        resumePhoto(undefined)
+                        close()
+                      }
           }
           wide={
             popup === 'videos' ||
             popup === 'dino' ||
             popup === 'saved' ||
+            popup === 'imports' ||
             popup === 'check' ||
             popup === 'compare' ||
             popup === 'renderPhoto' ||
@@ -1452,7 +1528,7 @@ function App() {
             popup === 'reference' ||
             popup === 'parts'
           }
-          raw={popup === 'guide'}
+          raw={popup === 'guide' || popup === 'importGuide'}
         >
           {content}
         </Modal>
