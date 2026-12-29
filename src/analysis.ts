@@ -128,7 +128,7 @@ export function measureMesh(model: Model) {
         : 'Look for a solid first layer under the whole base.',
       overhang > 10
         ? 'Some surfaces face down. Check for islands and supports in the sliced preview.'
-        : 'Step through the layers in Flash Studio and look for unsupported starts.',
+        : 'Step through the layers in the slicer and look for unsupported starts.',
       upgrades[model.design.kind][1],
       ...model.warnings,
     ],

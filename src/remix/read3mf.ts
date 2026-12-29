@@ -550,7 +550,9 @@ export function read3mf(entries: Record<string, Uint8Array>): ImportedObject[] {
           if (!palette || !props) return fallbackColor
           const picked = [0, 1, 2].map((corner) => {
             const index = props[triangleIndex * 3 + corner]
-            const propertyIndex = index < 0 ? defaultIndex : index
+            // 3MF Core, triangle properties: a lone p1 colors the entire triangle.
+            const propertyIndex =
+              index >= 0 ? index : props[triangleIndex * 3] >= 0 ? props[triangleIndex * 3] : defaultIndex
             if (!Number.isInteger(propertyIndex) || propertyIndex < 0 || propertyIndex >= palette.length)
               fail(`object ${objectId} has an invalid material index`)
             return palette[propertyIndex]

@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
+execFileSync(process.execPath, ['scripts/sample-assets.mjs', 'dist'], { stdio: 'inherit' })
 const require = createRequire(import.meta.url)
 const version = require('electron/package.json').version
 const file = 'electron-v' + version + '-win32-x64.zip'

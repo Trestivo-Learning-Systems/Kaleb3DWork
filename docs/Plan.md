@@ -1,4 +1,4 @@
-# Kaleb3DWork 0.6.0 · Family pilot
+# Kaleb’s 3D Workbench 0.7.0 · Family pilot
 
 **OBJ-001** A ten-year-old can open a local Windows app, try a model without an account or key, change it in his own words, inspect the result, and get as far as the filament preview with an adult. A first-use session succeeds when he can make and undo a change, explain how the design looks from two directions, save a build and identify the correct IFS channel. Observe that on the target PC before calling the pilot accepted.
 
@@ -37,7 +37,7 @@ Team limit four including coordinator, host capacity five. Three independent com
 
 Run npm run check, npm test, npm run build, npm run smoke and npm run win. Inspect the installer payload and record a checksum. Separate software QA, Windows install, native slicing and physical printing. Resolve critical defects before handoff. Uninstall via Windows Installed apps, keeping user data. Use a new revision for subsequent installers. No deployed system to roll back. Evaluate the first observed child session for confusing labels, wasted filament and repeat attempts before expanding modeling capability.
 
-The 0.6.0 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
+The 0.7.0 packaging and Mac evidence is recorded in [Verification](Verification.md). The remaining family acceptance session covers the target Windows machine and physical AD5X.
 
 
 ## 0.3.0 photo review milestone
@@ -86,3 +86,18 @@ Follow one design from the first prompt to the slicer. Show a real disconnected 
 - Offer an explicit SubQ suggestion from six rendered views and numeric controls. Validate the reply before presenting a proposed change. Require user review.
 - Write a new AD5X profile and show the Flash Studio guide. Verify local saves, a restart and a native slicer import.
 - Support per-user and shared installation. Keep GitHub updates small by retaining verified offline resources. Version 0.5.1 users need one full setup. See [updates](Updates.md) and [marketplace editing](Marketplace.md).
+
+
+## 0.7.0 printer profiles and model library
+
+The owner authorized the public update, refreshed Drive installer, new display name and distribution of the family’s original tops and arena. Third-party donor meshes, original work files, credentials, videos and generated archives stay out of Git history.
+
+- **Printer profiles** cover creation, copying, switching, validation, editing, removal, separate spool notes and oversize warnings. The built-in AD5X retains machine settings. Portable 3MFs serve other printers.
+- **Samples** use independent working copies, measured joint clearances, a ring adjustment, wall and mech heights, saved part counters and an optional six-view SubQ question. Verify the STL round trip and slice each included project.
+- **Windows continuity** checks application identity, retained lessons, existing preferences and installer contents. Follow the [0.6.0 Windows note](Kaleb3DWork-0.6.0-release-notes.md) for an interactive all-users upgrade and a second account check.
+
+## Draw with SubQ follow-up
+
+- Use a short style description for a single battle top. Workbench draws the vanes, ring, badge and tip locally. Keep a free starter, individual colors and freeform drawing available.
+- Reduce the complexity of the general drawing prompt and allow room for reasoning. Preserve the text after failure. Report a limit, timeout or invalid drawing separately from rejected credentials. Cancel and release the previous request when leaving the screen.
+- Keep live drawing tests separate from the offline test suite. The [Mac build helper](../scripts/macos/README.md) has a dedicated Keychain entry. Windows uses the current Windows account's key.

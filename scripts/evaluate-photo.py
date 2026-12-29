@@ -3,6 +3,7 @@
 Only the synthetic cameras are calibrated for this diagnostic. Do not score a
 perspective photo with these projections. Millimeter geometry stays isotropic.
 """
+import os
 from pathlib import Path
 from datetime import datetime, timezone
 import json, sys, hashlib, subprocess, re, zipfile
@@ -46,7 +47,7 @@ def mask(mesh, camera, width, height):
     return result
 
 def native(project,folder,colors):
-    cli = Path('/Applications/Flash Studio.app/Contents/MacOS/Flash Studio')
+    cli = Path(os.environ.get('KALEB_FLASH_CLI', '/Applications/Flash Studio.app/Contents/MacOS/Flash Studio'))
     with (folder/'slice.log').open('wb') as log:
         p = subprocess.run([str(cli),'--datadir',str(folder/'ff'),'--debug','2','--outputdir',str(folder),'--slice','0',str(project)],cwd=folder,stdout=log,stderr=subprocess.STDOUT,timeout=150)
     gcode=folder/'plate_1.gcode'

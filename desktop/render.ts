@@ -1,7 +1,7 @@
 import engine from './engine.json'
 import { createHash, randomInt } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync } from 'node:fs'
 import { lstat, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
@@ -70,6 +70,22 @@ async function verify(dir: string, entry: Entry) {
   for await (const chunk of createReadStream(file)) digest.update(chunk)
   if (digest.digest('hex') !== entry.sha256) throw Error('Local engine file mismatch')
 }
+export function hasVisualRuntime() {
+  return (
+    process.platform !== 'win32' ||
+    [
+      'msvcp140.dll',
+      'msvcp140_codecvt_ids.dll',
+      'vcruntime140.dll',
+      'vcruntime140_1.dll',
+      'vcomp140.dll',
+    ].every((file) => existsSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', file)))
+  )
+}
+
+export class PhotoEngineError extends Error {}
+const renderTimeoutMs = 15 * 60_000
+
 export class PhotoEngine {
   private controller?: AbortController
   private checked = false
@@ -82,6 +98,10 @@ export class PhotoEngine {
   }
   async draw(r: LocalRequest, encode: (png: Buffer) => string): Promise<LocalResult> {
     if (this.controller) throw Error('Busy')
+    if (!hasVisualRuntime())
+      throw new PhotoEngineError(
+        'Offline pictures require the Microsoft Visual C++ v14 Redistributable for x64. Ask an adult to install it and try again.',
+      )
     const ctrl = (this.controller = new AbortController())
     const dir = this.devMac ? path.join(this.root, 'tooling') : this.root
     const weights = this.devMac ? path.join(this.root, 'weights') : this.root
@@ -149,7 +169,11 @@ export class PhotoEngine {
           child.kill()
         }
         ctrl.signal.addEventListener('abort', stop, { once: true })
-        const timeout = setTimeout(() => ctrl.abort(), 480000)
+        let timedOut = false
+        const timeout = setTimeout(() => {
+          timedOut = true
+          ctrl.abort()
+        }, renderTimeoutMs)
         let failed = false
         child.once('error', () => {
           failed = true
@@ -158,6 +182,12 @@ export class PhotoEngine {
           clearTimeout(timeout)
           ctrl.signal.removeEventListener('abort', stop)
           if (!failed && code === 0 && !ctrl.signal.aborted) resolve()
+          else if (timedOut)
+            reject(
+              new PhotoEngineError(
+                'Your PC was still drawing after 15 minutes. Close other large apps and try again.',
+              ),
+            )
           else reject(Error('The local engine did not complete.'))
         })
       })

@@ -2,6 +2,8 @@
 
 ## Family setup
 
+Kaleb3DWork is named **Kaleb’s 3D Workbench** starting in 0.7.0. The Windows shortcut changes. The application ID, executable, per-account data path and shared asset path stay the same. From 0.6.0, use the steps below. Keep the 0.6.0 kit for recovery until you have checked your files. [Windows findings from 0.6.0](Kaleb3DWork-0.6.0-release-notes.md#windows-11-installation-check) describe the two-window installation and the x64 Visual C++ requirement.
+
 Use the [full Windows x64 setup](../README.md#install-on-windows-11) for a new PC, to repair missing media, or to upgrade 0.5.1 and earlier. Version 0.6.0 adds the updater. The small GitHub **Update** executable is for an existing compatible installation. It refuses a normal double-click.
 
 Choose the current Windows account or all users in Setup. The all-users choice requests administrator approval. Leave the default install location for a shared PC. Other Windows accounts have their own encrypted keys, spool notes, project libraries, model copies and settings. No credentials are copied between accounts. Install Flash Studio separately.
@@ -11,7 +13,7 @@ Choose the current Windows account or all users in Setup. The all-users choice r
 3. When verification finishes, choose **Restart and install**, then **Close and update**. Setup keeps the original scope. Have a grown-up approve a shared-PC update and review any Windows warnings.
 4. Reopen the app and confirm the version under Settings. Check a saved project, play a video and test the picture engine. If setup is canceled, open the current app and try again. For repairs use the full installer.
 
-An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.6.0 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
+An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.7.0 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
 
 ## Versions and cleanup
 
@@ -42,6 +44,12 @@ The existing signing identity is in the build Mac’s login Keychain. The signer
 - The original signing helper was compiled from scripts/macos/SignUpdate.swift with swiftc. Check the installed public identity with `.local/signing/kaleb-release public`. Run `node --import tsx scripts/sign-update.mts` after the final Windows signing or build step and package checks.
 - Publish a stable release tagged vMAJOR.MINOR.PATCH at the reviewed commit. The only updater assets are the versioned Update executable and kaleb-update.json from release/core. Never upload a full family kit, recordings, cached weights, signing credentials or private test projects to the GitHub release.
 - Check the public manifest, download its referenced asset through the same client and verify its digest against the package record. Retain the prior full installer and evidence. Publish a higher fixed version to supersede a defective release.
+
+## Keeping the sample library small
+
+- The app includes the built-in samples for offline editing. Keep the catalog and tuning controls in Git. Store the matching meshes and previews in one versioned ZIP on the GitHub release. The updater ignores this separate source-build asset.
+- For a source checkout, download the matching `Workbench-Samples` archive, then follow the [restore instructions](../README.md). With the reviewed assets in place, run `node scripts/sample-assets.mjs pack` to check their hashes and prepare the archive. Run `node scripts/sample-assets.mjs dist` after building. Check both Windows archives against the catalog before publishing.
+- Put Flash Studio project packs and videos in the [Drive collection](https://drive.google.com/drive/folders/1iBH4NaD1UzzkZmyMnMOIZi8u8WlNmJnE). Use a new versioned filename for each project pack. Verify the uploaded SHA-256 and viewer permissions, then link the collection from the release notes. Only publish projects cleared for redistribution.
 
 ## Keeping tutorials current
 

@@ -1,6 +1,13 @@
-# Adversarial QA · Kaleb3DWork 0.6.0
+# Adversarial QA · Kaleb’s 3D Workbench 0.7.0
 
 The release candidate ran in isolated Electron profiles on the development Mac using the application archive extracted from the Windows build. Tests used temporary synthetic files and mocked provider responses. No personal projects, real credentials, printer operations or paid requests were needed for adversarial QA.
+
+## Drawing and printer checks in 0.7.0
+
+- The old drawing alert suggested checking the key for any error. Simulated length stops, malformed replies, denied access, missing credits, timeouts and transient failures now have separate messages. Only a fixed explanation crosses the application boundary. No automatic paid retry occurs.
+- [Drawing recovery](../scripts/drawing-check.mjs) simulates a delayed reply that ignores cancellation. Taking a free sketch aborts the request and allows an immediate edit. A later result cannot replace the current picture. A second test stops a pet drawing and reuses its original text in the local generator. A supplied validated illustration also exercises the step into the 3D drafting tool.
+- [Profile tests](../scripts/printer-check.mjs) check invalid sizes and names, per-printer notes, recovery after corrupt data, a narrow window, deletion and portable color projects. [Sample tests](../scripts/sample-check.mjs) open and edit offline parts, export a 204 mm center, save a copy and verify six-view handoff.
+- [Live comparisons](Verification.md#drawing-recovery) were separate from these isolated tests. Their success does not guarantee that a future response will complete.
 
 ## What broke and how it was retested
 

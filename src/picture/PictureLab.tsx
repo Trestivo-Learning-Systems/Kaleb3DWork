@@ -3,11 +3,13 @@ import { Brush, Check, LoaderCircle, Palette, ArrowRight } from 'lucide-react'
 import { enabled, message } from '../Dialogs'
 import type { Preferences } from '../contracts'
 import { paint, square } from './canvas'
+import { drawTop, mentionsTop, starterTop, simpleTop } from './top'
 import type { Art } from './types'
 import './lab.css'
 
 export function PictureLab({
   local,
+  tryLocal,
   prefs,
   initial,
   image,
@@ -16,6 +18,7 @@ export function PictureLab({
   settings,
 }: {
   local: () => void
+  tryLocal: (text: string) => void
   prefs: Preferences
   initial: string
   image?: string
@@ -32,23 +35,49 @@ export function PictureLab({
     [layers, change] = useState(drawing)
   const [idea, remember] = useState(initial)
   const [revision, mark] = useState(0)
+  const [seconds, tick] = useState(0)
+  const [sketch, markSketch] = useState(false)
+  const [freeform, useFullDrawing] = useState(false)
   const mounted = useRef(true)
-  useEffect(
-    () => () => {
+  const attempt = useRef(0)
+  const pending = useRef(false)
+  const cancel = () => {
+    ++attempt.current
+    if (pending.current) void window.studio.cancelArt().catch(() => {})
+    pending.current = false
+  }
+  useEffect(() => {
+    if (!busy) return
+    const start = Date.now()
+    const timer = setInterval(() => tick(Math.floor((Date.now() - start) / 1000)), 1000)
+    return () => clearInterval(timer)
+  }, [busy])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
       mounted.current = false
-    },
-    [],
-  )
-  const request = async () => {
-    if (!prompt.trim() || busy) return
+      cancel()
+    }
+  }, [])
+  const request = async (free = false) => {
+    if (!prompt.trim() || (busy && !free)) return
+    if (free) cancel()
+    const id = ++attempt.current
+    tick(0)
     work(true)
     fail('')
     try {
       const photo = preview ? await square(preview) : undefined
-      if (!mounted.current) return
-      const plan = await window.studio.art({ brief: prompt.trim(), image: photo, drawing: layers })
+      if (!mounted.current || attempt.current !== id) return
+      pending.current = !free
+      const plan = free
+        ? drawTop(starterTop)
+        : await window.studio.art({ brief: prompt.trim(), image: photo, drawing: layers, freeform })
+      if (!mounted.current || attempt.current !== id) return
+      pending.current = false
       const pixels = await paint(plan, plan.background === 'photo' ? photo : undefined)
-      if (!mounted.current) return
+      if (!mounted.current || attempt.current !== id) return
+      markSketch(free)
       original(preview)
       set(pixels)
       change(plan.background === 'photo' ? undefined : plan)
@@ -57,9 +86,12 @@ export function PictureLab({
       compare(false)
       mark((n) => n + 1)
     } catch (e) {
-      fail(message(e))
+      if (mounted.current && attempt.current === id) fail(message(e))
     } finally {
-      work(false)
+      if (mounted.current && attempt.current === id) {
+        pending.current = false
+        work(false)
+      }
     }
   }
   const colors = layers
@@ -152,7 +184,10 @@ export function PictureLab({
               aria-label="Picture instructions"
               disabled={busy}
               value={prompt}
-              onChange={(e) => write(e.target.value)}
+              onChange={(e) => {
+                write(e.target.value)
+                fail('')
+              }}
               placeholder={
                 preview
                   ? 'Make the blue parts purple and add yellow stars.'
@@ -175,6 +210,27 @@ export function PictureLab({
               : 'Only your description goes to SubQ.'}{' '}
             Each request uses credits.
           </p>
+          {!preview && simpleTop(prompt) && enabled(prefs, 'subq') && (
+            <label className="hintText">
+              <input
+                type="checkbox"
+                disabled={busy}
+                checked={!freeform}
+                onChange={(e) => useFullDrawing(!e.target.checked)}
+              />{' '}
+              Quick top design
+              <p>
+                {freeform
+                  ? 'SubQ will draw each shape. This takes longer.'
+                  : 'SubQ picks colors, fins and a badge. Your PC draws the top.'}
+              </p>
+            </label>
+          )}
+          {sketch && (
+            <p className="hintText" role="status">
+              This is your free starter sketch. Pick a paint color to make it yours.
+            </p>
+          )}
           {showOld && <p className="hintText">Choose After to keep editing the new version.</p>}
           {error && (
             <p className="error" role="alert">
@@ -182,11 +238,15 @@ export function PictureLab({
             </p>
           )}
           {enabled(prefs, 'subq') ? (
-            <button className="secondary full" disabled={busy || showOld || !prompt.trim()} onClick={request}>
+            <button
+              className="secondary full"
+              disabled={busy || showOld || !prompt.trim()}
+              onClick={() => void request()}
+            >
               {busy ? (
                 <>
                   <LoaderCircle className="spin" />
-                  Drawing…
+                  Drawing… {seconds}s
                 </>
               ) : preview ? (
                 <>
@@ -204,9 +264,31 @@ export function PictureLab({
             </button>
           )}
           {busy && (
-            <p className="hintText">
-              This can take a couple of minutes. Closing discards the reply and may still use credits.
-            </p>
+            <>
+              <p className="hintText">
+                This can take a few minutes. Leaving this request discards the reply and may still use
+                credits.
+              </p>
+              <button
+                className="secondary full"
+                onClick={() => {
+                  cancel()
+                  work(false)
+                }}
+              >
+                Stop drawing
+              </button>
+            </>
+          )}
+          {!preview && mentionsTop(prompt) && (
+            <button className="secondary full" onClick={() => void request(true)}>
+              {busy ? 'Use free top sketch instead' : 'Try a free top sketch'}
+            </button>
+          )}
+          {!preview && error && prompt.trim() && (
+            <button className="secondary full" onClick={() => tryLocal(prompt)}>
+              Try this idea on my PC{prompt.length > 800 ? ' (first 800 letters)' : ''}
+            </button>
           )}
           {revision > 0 && preview && (
             <button

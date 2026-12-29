@@ -43,7 +43,7 @@ export function UpdatePanel() {
   const busy = stage === 'downloading' || stage === 'preserving'
   return (
     <section className="updatePanel">
-      <strong>Kaleb3DWork {version}</strong>
+      <strong>Kaleb’s 3D Workbench {version}</strong>
       {supported && (machine ? ' · All users' : ' · Just me')}
       <p role="status" className="hintText">
         {words}

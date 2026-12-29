@@ -1,3 +1,4 @@
+import type { Printer } from '../print/profiles'
 import type { Model } from '../geometry'
 import { pack, type Job, type Result } from './transport'
 export function processJob<J extends Job>(job: J, signal?: AbortSignal): Promise<Result<J>> {
@@ -32,11 +33,20 @@ export function processJob<J extends Job>(job: J, signal?: AbortSignal): Promise
 export async function sendCopy(
   model: Model,
   format: '3mf' | 'stl' | 'flash',
+  printer: Printer,
   single = false,
   signal?: AbortSignal,
+  sampleMaterial?: import('../ad5x').TopMaterial,
 ) {
   const data = await processJob(
-    { kind: 'write', model: pack(model), format: format === 'stl' ? 'stl' : '3mf', single },
+    {
+      kind: 'write',
+      model: pack(model),
+      format: format === 'stl' ? 'stl' : '3mf',
+      single,
+      printer,
+      sampleMaterial,
+    },
     signal,
   )
   if (signal?.aborted) return false

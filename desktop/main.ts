@@ -16,13 +16,13 @@ import {
   session,
   shell,
 } from 'electron'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
-import { PhotoEngine } from './render'
+import { hasVisualRuntime, PhotoEngine, PhotoEngineError } from './render'
 import { directPicture } from './ai/direct'
-import { planArt } from './ai/art'
+import { DrawingError, planArt } from './ai/art'
 import { planSculpt, SculptError } from './ai/sculpt'
 import { answer } from './ai'
 import { models } from './ai/models'
@@ -56,6 +56,7 @@ const mimes: Record<string, string> = {
   '.js': 'application/javascript',
   '.css': 'text/css',
   '.woff2': 'font/woff2',
+  '.gz': 'application/gzip',
   '.wasm': 'application/wasm',
 }
 function installProtocol() {
@@ -176,17 +177,15 @@ function setup(win: BrowserWindow, vault: Vault) {
     if (saved === true) finishClose()
     else unsaved()
   })
+  let drawing: AbortController | undefined
+  const stopDrawing = () => {
+    drawing?.abort()
+    drawing = undefined
+  }
+  win.webContents.once('destroyed', stopDrawing)
   const handlers: Omit<Studio, 'onClosing'> = {
     appUpdate: updater.request,
-    runtimeReady: async () =>
-      process.platform !== 'win32' ||
-      [
-        'msvcp140.dll',
-        'msvcp140_codecvt_ids.dll',
-        'vcruntime140.dll',
-        'vcruntime140_1.dll',
-        'vcomp140.dll',
-      ].every((file) => existsSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', file))),
+    runtimeReady: async () => hasVisualRuntime(),
     openRuntimeHelp: async () => {
       await shell.openExternal(
         'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170',
@@ -230,9 +229,22 @@ function setup(win: BrowserWindow, vault: Vault) {
         (request.image !== undefined && !validPicture(request.image)) ||
         (request.drawing !== undefined && JSON.stringify(request.drawing).length > 26000)
       )
-        throw Error('Invalid picture request.')
-      return planArt(await visionKey(), visionModel(), request)
+        throw new DrawingError('input')
+      if (vault.preferences().offline) throw new DrawingError('offline')
+      if (drawing) throw new DrawingError('busy')
+      const current = new AbortController()
+      drawing = current
+      try {
+        const key = await visionKey().catch(() => {
+          throw new DrawingError('key')
+        })
+        current.signal.throwIfAborted()
+        return await planArt(key, visionModel(), request, fetch, current.signal)
+      } finally {
+        if (drawing === current) drawing = undefined
+      }
     },
+    cancelArt: async () => stopDrawing(),
     inspectSpin: async (request) => {
       if (vault.preferences().offline) throw Error('Offline')
       return inspectSpin(await visionKey(), visionModel(), request)
@@ -381,7 +393,7 @@ function setup(win: BrowserWindow, vault: Vault) {
     direct: 'I couldn’t get a description from SubQ. You can still draw locally.',
     renderPhoto:
       'The PC couldn’t finish. Close other big apps and try again. Ask an adult to check the full installation if this continues.',
-    art: 'SubQ couldn’t finish that picture. Check your key or try asking for just one change.',
+    art: 'I couldn’t draw that picture. Your idea is still here.',
     refine: 'SubQ couldn’t finish the check. Your previous model is safe.',
     sculpt: 'I couldn’t get a usable shape. Check the SubQ key or try a single object on a plain background.',
     update: 'Could not save securely. Check your key and Windows account, then try again.',
@@ -407,7 +419,8 @@ function setup(win: BrowserWindow, vault: Vault) {
         throw Error('Request denied.')
       if (name === 'appUpdate') return updater.request(args[0])
       if (tasks.has(name)) throw Error('Please wait for the last action.')
-      tasks.add(name)
+      // A canceled drawing can finish after the next one starts. Its controller owns that lock.
+      if (name !== 'art') tasks.add(name)
       try {
         return await Reflect.apply(handlers[name], null, args)
       } catch (e) {
@@ -415,6 +428,8 @@ function setup(win: BrowserWindow, vault: Vault) {
           throw Error(
             'A file with that name already exists. Choose a new filename. Your original file was not changed.',
           )
+        if (name === 'art' && e instanceof DrawingError) throw Error(e.message)
+        if (name === 'renderPhoto' && e instanceof PhotoEngineError) throw Error(e.message)
         if ((name === 'sculpt' || name === 'refine') && e instanceof SculptError)
           throw Error(
             {
@@ -443,7 +458,7 @@ async function main() {
   Menu.setApplicationMenu(null)
   const area = screen.getPrimaryDisplay().workArea
   const win = new BrowserWindow({
-    title: 'Kaleb3DWork',
+    title: app.getName(),
     width: Math.min(area.width, 1440),
     height: Math.min(area.height, 930),
     minWidth: 950,
@@ -469,8 +484,22 @@ async function main() {
   win.once('ready-to-show', () => win.show())
   await win.loadURL(origin)
 }
-if (!app.requestSingleInstanceLock()) app.quit()
-else {
+async function start() {
+  // Keep the profile in its original per-account location when the display name changes.
+  const profileOverride = app.commandLine.getSwitchValue('user-data-dir')
+  if (profileOverride || app.isPackaged) {
+    const profile = profileOverride
+      ? path.resolve(profileOverride)
+      : path.join(app.getPath('appData'), 'Kaleb3DWork')
+    mkdirSync(profile, { recursive: true })
+    app.setPath('userData', profile)
+    app.setPath('sessionData', profile)
+  }
+  if (process.platform === 'win32') app.setAppUserModelId('family.kaleb3d.work')
+  if (!app.requestSingleInstanceLock()) {
+    app.quit()
+    return
+  }
   app.on('second-instance', () => {
     const win = BrowserWindow.getAllWindows()[0]
     if (win) {
@@ -479,11 +508,12 @@ else {
     }
   })
   app.on('window-all-closed', () => app.quit())
-  main().catch(() => {
-    dialog.showErrorBox(
-      'Kaleb3DWork',
-      'Could not open your studio. Check that your user folder and studio-settings.json are readable. Your saved data has been left in place.',
-    )
-    app.quit()
-  })
+  await main()
 }
+start().catch(() => {
+  dialog.showErrorBox(
+    app.getName(),
+    'Could not open your studio. Check that your user folder and studio-settings.json are readable. Your saved data has been left in place.',
+  )
+  app.quit()
+})

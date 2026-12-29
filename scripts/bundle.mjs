@@ -34,6 +34,6 @@ for (const name of [
   licenses.push([name, '='.repeat(name.length), text].join('\n'))
 }
 licenses.push(
-  'AD5X printer preset data\nFlashforge Flash Studio Desktop 1.7.26. The included preset snapshot uses Flashforge AD5X 0.4 nozzle, Flashforge PLA Basic and the 0.20 mm Standard process. The slicer is installed separately. This application is an independent family project.',
+  'AD5X printer preset data\nFlashforge Flash Studio Desktop 1.7.26. The included preset snapshot uses Flashforge AD5X 0.4 nozzle, Flashforge PLA Basic, PETG Pro, TPU 95A and the 0.20 mm Standard process. The slicer is installed separately. This application is an independent family project.',
 )
 await fs.writeFile('build/THIRD-PARTY-NOTICES.txt', licenses.join('\n\n'))

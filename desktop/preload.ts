@@ -17,6 +17,7 @@ const bridge: Studio = {
       )
     })
   },
+  cancelArt: () => ipcRenderer.invoke('cancelArt'),
   art: (request) => ipcRenderer.invoke('art', request),
   inspectSpin: (request) => ipcRenderer.invoke('inspectSpin', request),
   refine: (request) => ipcRenderer.invoke('refine', request),

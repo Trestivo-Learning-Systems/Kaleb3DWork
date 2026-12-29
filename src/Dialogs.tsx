@@ -1,3 +1,5 @@
+import { PrinterFit, Printers, usePrinter } from './print/Printers'
+import { isStock, printerSpecs } from './print/profiles'
 import { UpdatePanel } from './UpdatePanel'
 import { canAddBase, addBase } from './sculpt/base'
 import { practice } from './sculpt/examples'
@@ -94,6 +96,7 @@ export function Settings({
   done: (p: Preferences) => void
   browse: () => void
 }) {
+  const { printer } = usePrinter()
   const [provider, setProvider] = useState(prefs.provider),
     [model, setModel] = useState(prefs.model)
   const [offline, setOffline] = useState(prefs.offline),
@@ -248,6 +251,14 @@ export function Settings({
         work offline. SubQ can plan drawings and review shared images. OpenAI photos are optional.
       </p>
       <hr />
+      <details className="printerSettings">
+        <summary>
+          <Printer />
+          Printer profiles · {printer.name}
+          <ChevronRight />
+        </summary>
+        <Printers />
+      </details>
       <button className="rowLink" onClick={browse}>
         <Printer /> {prefs.flash.installed ? 'Change Flash Studio location' : 'Find Flash Studio'}
         <ChevronRight />
@@ -397,6 +408,7 @@ export function Photos({
   )
 }
 export function ScreenHelp({ prefs, settings }: { prefs: Preferences; settings: () => void }) {
+  const { printer } = usePrinter()
   const [pic, show] = useState<Capture>(),
     [text, write] = useState('What should I click next?'),
     [reply, setReply] = useState(''),
@@ -416,7 +428,12 @@ export function ScreenHelp({ prefs, settings }: { prefs: Preferences; settings: 
     if (!pic) return
     setBusy(true)
     try {
-      setReply(await window.studio.guide(pic.id, text))
+      setReply(
+        await window.studio.guide(
+          pic.id,
+          (isStock(printer) ? 'AD5X. ' : 'Custom printer, ' + printerSpecs(printer) + '. ') + text,
+        ),
+      )
     } catch (e) {
       setReply(message(e))
     } finally {
@@ -431,7 +448,7 @@ export function ScreenHelp({ prefs, settings }: { prefs: Preferences; settings: 
       </h2>
       <p>
         Open Flash Studio and close anything private there. Preview one window, check it, then choose whether
-        to share that picture with SubQ.
+        to share the picture, your question and printer specifications with SubQ.
       </p>
       {pic && (
         <>
@@ -539,6 +556,7 @@ export function Checkup({
   start: () => void
   reference?: string
 }) {
+  const { printer } = usePrinter()
   const [candidate, preview] = useState<Awaited<ReturnType<typeof addBase>>>()
   const [building, build] = useState(false)
   const suggest = async () => {
@@ -571,7 +589,9 @@ export function Checkup({
     setBusy(true)
     try {
       const prompt =
-        'Model: ' +
+        'Printer specifications: ' +
+        printerSpecs(printer) +
+        '. Model: ' +
         model.design.name +
         '. Overall width, depth, height in mm: ' +
         model.dimensions.map((n) => n.toFixed(1)).join(', ') +
@@ -610,6 +630,7 @@ export function Checkup({
               <br />
               {data.stats.count.toLocaleString()} triangles
             </p>
+            <PrinterFit dimensions={model.dimensions} />
             <h3>Will it hold up?</h3>
             {data.stats.summary.map((s, i) => (
               <div key={i} className="point">
@@ -675,7 +696,7 @@ export function Checkup({
           {busy ? 'Looking…' : enabled(prefs, 'subq') ? 'Share views with SubQ' : 'Set up SubQ review'}
         </button>
         <button disabled={!data || !!candidate || building} className="primary" onClick={start}>
-          Flash Studio guide <ChevronRight />
+          {printer.slicer === 'flash' ? 'Flash Studio guide' : 'Print guide'} <ChevronRight />
         </button>
       </div>
     </>
@@ -791,9 +812,10 @@ export function Export({
   built,
   deliver,
 }: {
-  built: boolean
+  built?: Model
   deliver: (format: '3mf' | 'stl' | 'picture', single?: boolean) => void
 }) {
+  const { printer, damaged } = usePrinter()
   return (
     <>
       <h2>
@@ -801,11 +823,12 @@ export function Export({
       </h2>
       {built && (
         <>
-          <button className="rowLink" onClick={() => deliver('3mf')}>
+          <PrinterFit dimensions={built.dimensions} />
+          <button className="rowLink" disabled={damaged} onClick={() => deliver('3mf')}>
             <Layers /> 3MF model with color parts <ChevronRight />
           </button>
-          <button className="rowLink" onClick={() => deliver('3mf', true)}>
-            <Printer /> One-color AD5X test project <ChevronRight />
+          <button className="rowLink" disabled={damaged} onClick={() => deliver('3mf', true)}>
+            <Printer /> {isStock(printer) ? 'One-color AD5X test project' : 'One-color 3MF'} <ChevronRight />
           </button>
           <button className="rowLink" onClick={() => deliver('stl')}>
             <Box /> STL model in one color <ChevronRight />
@@ -817,7 +840,9 @@ export function Export({
       </button>
       <p>
         {built
-          ? 'The 3MF starts with AD5X, 0.4 mm nozzle and PLA settings. Check the actual plate and spool before slicing. Use STL for geometry alone.'
+          ? !isStock(printer)
+            ? 'Portable 3MF keeps the geometry. Pick the matching printer and material in your slicer. Choose one color if there are more colors than spool slots.'
+            : 'The 3MF starts with AD5X, 0.4 mm nozzle and PLA settings. Check the actual plate and spool before slicing. Use STL for geometry alone.'
           : 'Build in 3D to save a 3MF or STL too.'}
       </p>
     </>

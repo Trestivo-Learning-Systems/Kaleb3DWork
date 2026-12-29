@@ -1,0 +1,1168 @@
+[
+  {
+    "id": "character-rings-v1-fire-drake-v1",
+    "name": "Fire Drake V1",
+    "family": "Character Rings V1",
+    "note": "Attack ring. Snap it onto the Graphite Snap Base V1.",
+    "material": "PETG",
+    "color": "#971b29",
+    "dimensions": [
+      55.56,
+      54.67,
+      8.52
+    ],
+    "bytes": 607184,
+    "sha256": "243acddc345a5ec540b58b9e064cbfbc56c3af7af037f8f5cf4b059a4797a25d",
+    "previewHash": "9585a0b7c2026ef67bdb198da24015758f569af02b5859bd388d6faafced9a0c"
+  },
+  {
+    "id": "character-rings-v1-sea-turtle-v1",
+    "name": "Sea Turtle V1",
+    "family": "Character Rings V1",
+    "note": "Defense ring. Snap it onto the Graphite Snap Base V1.",
+    "material": "PETG",
+    "color": "#285682",
+    "dimensions": [
+      56.76,
+      56.04,
+      8.47
+    ],
+    "bytes": 539184,
+    "sha256": "2acba0a04bc1586f098e78a8afd779b567c2af96a9767661dfa21d12bda7762f",
+    "previewHash": "b64205ac3a531e618bdda6e16d24869920e92346c466b6300d653432588d3a0b"
+  },
+  {
+    "id": "character-rings-v2-fire-drake-v2",
+    "name": "Fire Drake V2",
+    "family": "Character Rings V2",
+    "note": "Attack ring. Snap it onto the Graphite Snap Base V2.",
+    "material": "PETG",
+    "color": "#b82032",
+    "dimensions": [
+      58.34,
+      56.92,
+      10.49
+    ],
+    "bytes": 723684,
+    "sha256": "a01dab2e2719a4664cc6cc7486012539e42e497400b9fff3105fb822b1f5657d",
+    "previewHash": "934924f979436b4d79132d614fb89ac28e23e6d5690a1e78d771839f85eb1e58"
+  },
+  {
+    "id": "character-rings-v2-sea-turtle-v2",
+    "name": "Sea Turtle V2",
+    "family": "Character Rings V2",
+    "note": "Defense ring. Snap it onto the Graphite Snap Base V2.",
+    "material": "PETG",
+    "color": "#377eb1",
+    "dimensions": [
+      58.72,
+      58,
+      10.41
+    ],
+    "bytes": 591084,
+    "sha256": "d1608faa87f5868852c6ecc477884f0b88d9a4858efea9555e24050e9d3fd92b",
+    "previewHash": "9ed63d6d1140492bc4b5c2febba635e45e9528a1f0f9f0b1ee6a9f4003c97f59"
+  },
+  {
+    "id": "character-rings-v3-fire-drake-v3",
+    "name": "Fire Drake V3",
+    "family": "Character Rings V3",
+    "note": "Attack ring. Snap it onto the Graphite Snap Base.",
+    "material": "PETG",
+    "color": "#ad4dec",
+    "dimensions": [
+      58.34,
+      56.92,
+      11.04
+    ],
+    "bytes": 4313984,
+    "sha256": "90b4c375e076b76f0052fad50261e3c41292e0875a41a35ab7d80b2a6bfbd434",
+    "previewHash": "53d0c96d1ead974c8928f63abb20220696d42fd30aa6cca55a9c52aa865ec02d"
+  },
+  {
+    "id": "character-rings-v3-sea-turtle-v3",
+    "name": "Sea Turtle V3",
+    "family": "Character Rings V3",
+    "note": "Defense ring. Snap it onto the Graphite Snap Base.",
+    "material": "PETG",
+    "color": "#377eb1",
+    "dimensions": [
+      58.72,
+      58,
+      10.88
+    ],
+    "bytes": 3777684,
+    "sha256": "0f2d7f754f5717864185100bb2c2e0ccb790e6127b01bd903df83053e3077950",
+    "previewHash": "17bcc8ff2b0260cf7d8cff93f17639018aaed046debf9991f8be53b433ed8d14"
+  },
+  {
+    "id": "character-rings-v4-fire-drake-v4",
+    "name": "Fire Drake V4",
+    "family": "Character Rings V4",
+    "note": "Attack ring. Snap it onto the Graphite Snap Base.",
+    "material": "PETG",
+    "color": "#ad4dec",
+    "dimensions": [
+      67.85,
+      67.18,
+      11.57
+    ],
+    "bytes": 2285784,
+    "sha256": "7a71ec08207128fca37aa2caf50a6ac4c78c494ac0d48c3cf330c20e1becad36",
+    "previewHash": "da26e4ddc24230dcb193313256ef0f1a53ec200a3ef33ae6a54032b1ec71a9b7"
+  },
+  {
+    "id": "character-rings-v4-sea-turtle-v4",
+    "name": "Sea Turtle V4",
+    "family": "Character Rings V4",
+    "note": "Defense ring. Snap it onto the Graphite Snap Base.",
+    "material": "PETG",
+    "color": "#377eb1",
+    "dimensions": [
+      67.78,
+      67.71,
+      11.52
+    ],
+    "bytes": 3330884,
+    "sha256": "a93eefd8c3201a875ed436a51bfa3358aa88ba3ae032581b2119e3d779476351",
+    "previewHash": "f475b7f46e38c3f33d9d5af71d0d1d13e887b11e75700d3ca4f0fcd811fadba3"
+  },
+  {
+    "id": "character-and-mythology-graphite-snap-base-independent",
+    "name": "Graphite Snap Base",
+    "family": "Character and Mythology",
+    "note": "Push a Fire Drake, Sea Turtle or Mythology ring onto the three keys. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#34373e",
+    "dimensions": [
+      40.48,
+      40.48,
+      36.42
+    ],
+    "bytes": 519284,
+    "sha256": "219980b706979a7bd1a4a3dda655e0fb31d5970890fc0fdf0239d5c6dc01f643",
+    "previewHash": "2c88b7e2f9e67824d46a40210e3c422169425572df7bddc189655348726aada2"
+  },
+  {
+    "id": "character-and-mythology-graphite-snap-base-v1-independent",
+    "name": "Graphite Snap Base V1",
+    "family": "Character and Mythology",
+    "note": "Push a Fire Drake, Sea Turtle or Mythology ring onto the three keys. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#34373e",
+    "dimensions": [
+      40.48,
+      40.48,
+      33.59
+    ],
+    "bytes": 519284,
+    "sha256": "23f7d1e194c6c44d49e17cfe60fa10cae137d390f92147052a42d79c02659444",
+    "previewHash": "997c17f625537626d5338be61b40c6d3a7872e32f0cf9937e3b0de6cfcfc4280"
+  },
+  {
+    "id": "character-and-mythology-graphite-snap-base-v2-independent",
+    "name": "Graphite Snap Base V2",
+    "family": "Character and Mythology",
+    "note": "Push a Fire Drake, Sea Turtle or Mythology ring onto the three keys. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#34373e",
+    "dimensions": [
+      40.48,
+      40.48,
+      35.55
+    ],
+    "bytes": 519284,
+    "sha256": "0e7bd79234bcded1df7c4d495913db64e954ffb227b297d67422cc40daad13c9",
+    "previewHash": "9d5c6cd6b63e44e2e54659cd8c1b8e9e072dfd748d2faadf337a3b600975d78f"
+  },
+  {
+    "id": "classic-and-mech-mech-battle-disc",
+    "name": "Mech Battle Disc",
+    "family": "Classic and Mech",
+    "note": "Sandwich a Classic or Mech disc between the caps and join them with the Reinforced Screw.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      70.92,
+      68.71,
+      4.94
+    ],
+    "bytes": 457284,
+    "sha256": "3712fb2226b40042f4a210ecaea4d83cfba6a6c1a3e3577ca05fde97e2ebe08e",
+    "previewHash": "f6d4ba06ab35c049d62669ab84c12289b8b527e48057efea1b999f1cfc7992e1"
+  },
+  {
+    "id": "classic-and-mech-reinforced-screw",
+    "name": "Reinforced Screw",
+    "family": "Classic and Mech",
+    "note": "Joins the Classic top and bottom caps through the disc.",
+    "material": "PLA",
+    "color": "#4c515f",
+    "dimensions": [
+      14.72,
+      16,
+      16.05
+    ],
+    "bytes": 2684484,
+    "sha256": "df4256470c4592d635ac65b2791f846c7a2e8f4737553e1cf7adc44d98421219",
+    "previewHash": "582fa0a1d4d3802eb5c7042aca41c6227125836e55c0711ef235912ce9c26c27"
+  },
+  {
+    "id": "classic-and-mech-tapered-replacement-screw",
+    "name": "Tapered Replacement Screw",
+    "family": "Classic and Mech",
+    "note": "Mech fit trial. Thread the short tapered end counterclockwise into the bottom cap.",
+    "material": "PLA",
+    "color": "#3e2028",
+    "dimensions": [
+      14.72,
+      16,
+      16.25
+    ],
+    "bytes": 748484,
+    "sha256": "df009fa3da6b5b463c6a487ee0f3044e8660350914b2be6e6ffa6eab881ab21d",
+    "previewHash": "849306eb7f03b4b8d5e12e3181acfde433b4b29ece7d425b3f0e39775f1eeb3d"
+  },
+  {
+    "id": "contour-burst-v1-contour-three-lobe-ring",
+    "name": "Contour Three-Lobe Ring",
+    "family": "Contour Burst V1",
+    "note": "Twist onto the Reinforced Core. Use the Wide-Drive Gear and a 15 × 1.5 mm O-ring.",
+    "material": "PETG",
+    "color": "#f57922",
+    "dimensions": [
+      53.1,
+      53.75,
+      10
+    ],
+    "bytes": 1468184,
+    "sha256": "2e51b8742dbbb95d6478296680748dd8aae5065ae95792297e68d4e63914fcb3",
+    "previewHash": "1e9b8dedf944968f83d15001a0b9886775663f6ec00b6e93c8497038eae714e3"
+  },
+  {
+    "id": "contour-burst-v1-smooth-circular-ring",
+    "name": "Smooth Circular Ring",
+    "family": "Contour Burst V1",
+    "note": "Twist onto the Reinforced Core. Use the Wide-Drive Gear and a 15 × 1.5 mm O-ring.",
+    "material": "PETG",
+    "color": "#f57922",
+    "dimensions": [
+      53.1,
+      53.1,
+      10
+    ],
+    "bytes": 1350184,
+    "sha256": "052e59a1b3a54c7a0d2350c7f0bc294b9ef93ea0737f479cae18d598c78fc211",
+    "previewHash": "df0b097e9aaa4e47b35942f262cca2c207dea73c9f9915d0187f24f2a82b467b"
+  },
+  {
+    "id": "contour-burst-v2-contour-three-lobe-ring",
+    "name": "Contour Three-Lobe Ring",
+    "family": "Contour Burst V2",
+    "note": "Twist onto the Reinforced Core. Use the Wide-Drive Gear and a 15 × 1.5 mm O-ring.",
+    "material": "PETG",
+    "color": "#f57922",
+    "dimensions": [
+      53.2,
+      53.81,
+      10
+    ],
+    "bytes": 1525884,
+    "sha256": "be5d57d666316d491341d929228a21bfc2548a8e8bb98c26f80b0fe788bec29e",
+    "previewHash": "4fe358d85250bde543661c2c15ad0dd081094f7d8a990e2ad2bb4522a9854e4c"
+  },
+  {
+    "id": "contour-burst-v2-smooth-circular-ring",
+    "name": "Smooth Circular Ring",
+    "family": "Contour Burst V2",
+    "note": "Twist onto the Reinforced Core. Use the Wide-Drive Gear and a 15 × 1.5 mm O-ring.",
+    "material": "PETG",
+    "color": "#f57922",
+    "dimensions": [
+      54.7,
+      54.7,
+      10
+    ],
+    "bytes": 1407284,
+    "sha256": "6c46ab7ea4c313263cb4b89d8bf0bb38184438cfa50e252a16c8fe9c9aba633b",
+    "previewHash": "978f2ec11c493dec7088f9bf171cb56600edab46ab3b1404a13ef16769ce1f93"
+  },
+  {
+    "id": "contour-snap-early-dome-round-turbine-crown-independent",
+    "name": "Round Turbine Crown",
+    "family": "Contour Snap Early Dome",
+    "note": "Defense crown. Line up its three keys with the Early Dome snap base. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#ed761f",
+    "dimensions": [
+      54.8,
+      54.8,
+      26.62
+    ],
+    "bytes": 593684,
+    "sha256": "d0c1810da8b9ddeae07f50a533afc7d026ea8f527028b0439f018a243a1db85c",
+    "previewHash": "ea592524d9b10c5ed544225f379ed73ecc0d3b3935ebaa2cb113cd7857533f8d"
+  },
+  {
+    "id": "contour-snap-early-dome-rounded-snap-base",
+    "name": "Rounded Snap Base",
+    "family": "Contour Snap Early Dome",
+    "note": "Push an attack or defense crown from Contour Snap Early Dome onto this base.",
+    "material": "PETG",
+    "color": "#42464e",
+    "dimensions": [
+      37.44,
+      37.44,
+      15.19
+    ],
+    "bytes": 214284,
+    "sha256": "e3b7a55fa65f2d18b995f4ce9d9e6ed2e39a29aa9ee574657a341bfdfb0edbe4",
+    "previewHash": "bdb3ceed12705dd2675b42dbbf32606ccaad497370d42d302954d80226f9c964"
+  },
+  {
+    "id": "contour-snap-early-dome-swept-three-lobe-crown-independent",
+    "name": "Swept Three-Lobe Crown",
+    "family": "Contour Snap Early Dome",
+    "note": "Attack crown. Line up its three keys with the Early Dome snap base. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#ed761f",
+    "dimensions": [
+      52.82,
+      54.4,
+      26.62
+    ],
+    "bytes": 554684,
+    "sha256": "a4fec2202c70cda940dda3f6a1da0e2be60f0acb095d951f5acfd79b3ce0201c",
+    "previewHash": "a2a6a4100392a55a5c6f83cdc63ccdd68480d62dfc7750ee4f9aafbc6d07f161"
+  },
+  {
+    "id": "contour-snap-v1-round-turbine-crown-independent",
+    "name": "Round Turbine Crown",
+    "family": "Contour Snap V1",
+    "note": "Defense crown. Line up its three keys with the V1 snap base. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#ed761f",
+    "dimensions": [
+      54.8,
+      54.8,
+      21.67
+    ],
+    "bytes": 520884,
+    "sha256": "7edb65b4cf9c8ee220ba7afcdae9ab1e07804fa97e9a60a432e8d44d181aa4e9",
+    "previewHash": "e2c696d542cc68c0c6cf24bb413bae5399deccee54586a556c9a843cfe3a9a34"
+  },
+  {
+    "id": "contour-snap-v1-rounded-snap-base",
+    "name": "Rounded Snap Base",
+    "family": "Contour Snap V1",
+    "note": "Push an attack or defense crown from Contour Snap V1 onto this base.",
+    "material": "PETG",
+    "color": "#42464e",
+    "dimensions": [
+      37.44,
+      37.44,
+      15.19
+    ],
+    "bytes": 216384,
+    "sha256": "ef8b0f3aa897824587b3d3ec7f8a63debbdf8493c8fde627f090c038790e269c",
+    "previewHash": "bdb3ceed12705dd2675b42dbbf32606ccaad497370d42d302954d80226f9c964"
+  },
+  {
+    "id": "contour-snap-v1-swept-three-lobe-crown-independent",
+    "name": "Swept Three-Lobe Crown",
+    "family": "Contour Snap V1",
+    "note": "Attack crown. Line up its three keys with the V1 snap base. Use the new seven-tooth post to spin it by hand.",
+    "material": "PETG",
+    "color": "#ed761f",
+    "dimensions": [
+      52.82,
+      54.4,
+      21.67
+    ],
+    "bytes": 483684,
+    "sha256": "c05b842ba243a4099abf8bcb1846c2aca2f1b7dc4bdc6202a89ff6d65aa34c9a",
+    "previewHash": "8f96c56c4c4a1751acc97444586115626d6c4158d6b3785cadc60cf9ea3bbdde"
+  },
+  {
+    "id": "kj-burst-blades-arc-talon",
+    "name": "Arc Talon",
+    "family": "KJ Burst Blades",
+    "note": "Attack ring. Pair it with the Reinforced Core and Wide-Drive Gear.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      64.05,
+      68.55,
+      10
+    ],
+    "bytes": 1443284,
+    "sha256": "eccab2e60cdc8b04d5cfba207e9c449947eb49b334eefedfb894c445505b73e3",
+    "previewHash": "66207c15abf379affb0d51ef0837e48a131ffb51597ffcbe0eb4edc9a4111eb0"
+  },
+  {
+    "id": "kj-burst-blades-bulwark",
+    "name": "Bulwark",
+    "family": "KJ Burst Blades",
+    "note": "Defense ring. Pair it with the Reinforced Core and Wide-Drive Gear.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      68.15,
+      66.12,
+      10
+    ],
+    "bytes": 1501284,
+    "sha256": "c5b6c990d5e825520f10bba02cb72dfe9dee99492315d636ffecfd52764a8eb2",
+    "previewHash": "3ae1ee60a529b8e9e09d593366ea7cea0e277c8437b93ef5017648a5dd3b3ced"
+  },
+  {
+    "id": "kj-burst-blades-mech-armor",
+    "name": "Mech Armor",
+    "family": "KJ Burst Blades",
+    "note": "Defense ring. Pair it with the Reinforced Core and Wide-Drive Gear.",
+    "material": "PLA",
+    "color": "#ad4dec",
+    "dimensions": [
+      70.92,
+      68.71,
+      10
+    ],
+    "bytes": 1547584,
+    "sha256": "a3b82f2ca63eb513cfa4218d2518b3cb01e1da938598ae7e046e56cb33c5dd77",
+    "previewHash": "f798d7d4c4457b062ea4f38a89fc39acdcd2895404c34e8982c53ec2eb43e3bc"
+  },
+  {
+    "id": "kj-burst-blades-vector-fang",
+    "name": "Vector Fang",
+    "family": "KJ Burst Blades",
+    "note": "Attack ring. Pair it with the Reinforced Core and Wide-Drive Gear.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      72.19,
+      72.19,
+      10
+    ],
+    "bytes": 1467484,
+    "sha256": "b69d9213e2b0b539de9ecca5d40ab0b165de7fbe4f6517bc8e7dd20ea0988515",
+    "previewHash": "dfed588232ac7e3ac3e46a5ad6569154870b9c633cad051944a8da72070c0b3b"
+  },
+  {
+    "id": "modular-burst-v1-captive-burst-ring",
+    "name": "Captive Burst Ring",
+    "family": "Modular Burst V1",
+    "note": "Use the V1 bench hub, captive ring, Right-Hand Screw Collar and a V1 tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      62.43,
+      62.2,
+      5.4
+    ],
+    "bytes": 130884,
+    "sha256": "c2bb6bafc9664972b7ec6b816fce1074a9b720b11f7a4518ab3df89a32933ec8",
+    "previewHash": "8c5cc5fc6396f743ee324166d2b85adfaf4832687dc36deba78e8d2e9a73b180"
+  },
+  {
+    "id": "modular-burst-v1-flat-right-hand-tip",
+    "name": "Flat Right-Hand Tip",
+    "family": "Modular Burst V1",
+    "note": "Twist clockwise into the V1 Right-Hand Screw Collar.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      10.8,
+      10.8,
+      7.96
+    ],
+    "bytes": 1276584,
+    "sha256": "c1c9976f5dcf705e90daa406e0beee16b7c7f226e98dfafd727cfafda5d84c62",
+    "previewHash": "628ad3b744473a116beb1d1cff0faf45d0d11fa1dc88a9a3a77fe686bd59f9e4"
+  },
+  {
+    "id": "modular-burst-v1-hub-and-hand-spin-grip",
+    "name": "Hub And Hand-spin Grip",
+    "family": "Modular Burst V1",
+    "note": "Use the V1 bench hub, captive ring, Right-Hand Screw Collar and a V1 tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      41.2,
+      41.2,
+      23.1
+    ],
+    "bytes": 1500484,
+    "sha256": "033c3ed4ac50a13fd6e800d0df391584e82d8636d51e086ffbc9d08db5011051",
+    "previewHash": "eb664748341b4fafb61cf2234400378995f8d85626d1c922a3b5439f7612f76a"
+  },
+  {
+    "id": "modular-burst-v1-right-hand-screw-collar",
+    "name": "Right-Hand Screw Collar",
+    "family": "Modular Burst V1",
+    "note": "Twist clockwise onto the V1 bench hub. Add either V1 tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      37.5,
+      37.5,
+      9
+    ],
+    "bytes": 2563284,
+    "sha256": "d2edd647eff7dd8d0b4b40a7665d12ead3c473be367b65753615a7c33f9634de",
+    "previewHash": "d15fd8561c49ed85562aab78134cd82fc01c2517e9483699f529d339310e2504"
+  },
+  {
+    "id": "modular-burst-v1-rounded-right-hand-tip",
+    "name": "Rounded Right-Hand Tip",
+    "family": "Modular Burst V1",
+    "note": "Twist clockwise into the V1 Right-Hand Screw Collar.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      10.8,
+      10.8,
+      7.96
+    ],
+    "bytes": 1276584,
+    "sha256": "8615c4f941122ad294adcce8cf085b01cc8e60231f3a38dd46b0ced0ba632b43",
+    "previewHash": "628ad3b744473a116beb1d1cff0faf45d0d11fa1dc88a9a3a77fe686bd59f9e4"
+  },
+  {
+    "id": "modular-burst-v2-six-scallop-burst-ring",
+    "name": "Six-scallop Burst Ring",
+    "family": "Modular Burst V2",
+    "note": "Slide a V2 ring onto its spindle. Add the shared collar, gear and a screw-in tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      58.24,
+      63.66,
+      10
+    ],
+    "bytes": 1304084,
+    "sha256": "8d27b3ebcfb05c6cebf35ddaa194d839d09166e7c633cbb65995763fe6c3b63b",
+    "previewHash": "80455c6dfd92df4edf6fdb1bfe9ba6ac1bdda3d5726dbb2cbe84bfe519ba010f",
+    "axis": [
+      0,
+      0
+    ],
+    "tuneRadius": 31.83
+  },
+  {
+    "id": "modular-burst-v2-smooth-burst-ring",
+    "name": "Smooth Burst Ring",
+    "family": "Modular Burst V2",
+    "note": "Slide a V2 ring onto its spindle. Add the shared collar, gear and a screw-in tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      61.4,
+      61.4,
+      10
+    ],
+    "bytes": 1304084,
+    "sha256": "606941b676b061864e6079aff2e8d06f0d302f57c29a9d75a3e81f1ae3580784",
+    "previewHash": "96b05a7347d3787b9f97f3797c349c93031c5551cb57e3598b5306619d5303c7",
+    "axis": [
+      0,
+      0
+    ],
+    "tuneRadius": 30.7
+  },
+  {
+    "id": "modular-burst-v2-spindle-with-burst-tabs",
+    "name": "Spindle With Burst Tabs",
+    "family": "Modular Burst V2",
+    "note": "Slide a V2 ring onto its spindle. Add the shared collar, gear and a screw-in tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      32.3,
+      31.7,
+      10.12
+    ],
+    "bytes": 1272384,
+    "sha256": "acdde21d58265f73e843f2d1a0c6ab8d43b0571aa3e9ca05f88d6c5a556a7c80",
+    "previewHash": "c2b2ee744756e843e0b5df9dc67e8efe1340beebd53a2f2352c0e5fac5a17398"
+  },
+  {
+    "id": "modular-burst-v2-three-lobe-burst-ring",
+    "name": "Three-lobe Burst Ring",
+    "family": "Modular Burst V2",
+    "note": "Slide a V2 ring onto its spindle. Add the shared collar, gear and a screw-in tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      61.31,
+      60.2,
+      10
+    ],
+    "bytes": 1304084,
+    "sha256": "95d3b5c694f2e5aec01e6d42966e9e8a6c5c93a491838ef3b5c62161f20a6392",
+    "previewHash": "606d06944a16b8f68ba76601a04ea5271499fa91fa5dbdb9f2f3bfd8e6602f52",
+    "axis": [
+      0,
+      2.06
+    ],
+    "tuneRadius": 32.16
+  },
+  {
+    "id": "modular-burst-v3-full-release-core",
+    "name": "Full-Release Core",
+    "family": "Modular Burst V3",
+    "note": "Click on a V3, Talon, Fang or Saw ring. Add the V2 and V3 gear, collar and tip.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      33.32,
+      33.76,
+      9.34
+    ],
+    "bytes": 1168084,
+    "sha256": "82094c41baef1cbf5c43b3714ca07fe3541a5eac7fbf7e493b35178c110f1424",
+    "previewHash": "99750c55ed1346b1aa425fd5f7159282c11f22984eda4b1057378f81aaa06ff3"
+  },
+  {
+    "id": "modular-burst-v3-six-scallop-full-release-ring",
+    "name": "Six-scallop Full-release Ring",
+    "family": "Modular Burst V3",
+    "note": "Push and twist onto the V3 Full-Release Core until the tabs click.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      58.24,
+      63.66,
+      12.34
+    ],
+    "bytes": 1109784,
+    "sha256": "472bb9cdd413a7e4495f3deb1efc1db361fa24a87fcc5b70208b42c39515d5d7",
+    "previewHash": "b6eef22721de3dd1df745123ab1e40a574340646131c251e3654d77551ad3bb7",
+    "axis": [
+      0,
+      0
+    ],
+    "tuneRadius": 31.83
+  },
+  {
+    "id": "modular-burst-v3-smooth-full-release-ring",
+    "name": "Smooth Full-release Ring",
+    "family": "Modular Burst V3",
+    "note": "Push and twist onto the V3 Full-Release Core until the tabs click.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      61.4,
+      61.4,
+      12.34
+    ],
+    "bytes": 1109884,
+    "sha256": "c86781030566c2cc68a1df74f57cf07ba479c0924c6b2845c2d1e2c5424bb5c2",
+    "previewHash": "aef399f7060da0c2fc2f950a4f30395cd995d5ca5c2e505d53ba1a970230332a",
+    "axis": [
+      0,
+      0
+    ],
+    "tuneRadius": 30.7
+  },
+  {
+    "id": "modular-burst-v3-three-lobe-full-release-ring",
+    "name": "Three-lobe Full-release Ring",
+    "family": "Modular Burst V3",
+    "note": "Push and twist onto the V3 Full-Release Core until the tabs click.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      61.31,
+      60.2,
+      12.34
+    ],
+    "bytes": 1109284,
+    "sha256": "db333c4c10b60ea6360a45c3d60bfc7c60074a153ff8a65f8394c210d272a3bb",
+    "previewHash": "bbc91806ad3cc275453c0a8ac52e1d6f974ce895009e6f8d23ad52599beaa64f",
+    "axis": [
+      0,
+      2.06
+    ],
+    "tuneRadius": 32.16
+  },
+  {
+    "id": "mythology-rings-anansi",
+    "name": "Anansi",
+    "family": "Mythology Rings",
+    "note": "Align the three ring keys with the Graphite Snap Base and press.",
+    "material": "PETG",
+    "color": "#4a2356",
+    "dimensions": [
+      70.76,
+      70.76,
+      10.83
+    ],
+    "bytes": 2645984,
+    "sha256": "db1b5e6a9c3d09295d221ed37150564a94df24d30e955791dc3a8f6fdc0437c6",
+    "previewHash": "7499aadf478902ededb585ef97829f331efa2eb34c7caf2bac526e93fcc568a4"
+  },
+  {
+    "id": "mythology-rings-athena-s-aegis",
+    "name": "Athena's Aegis",
+    "family": "Mythology Rings",
+    "note": "Align the three ring keys with the Graphite Snap Base and press.",
+    "material": "PETG",
+    "color": "#20375d",
+    "dimensions": [
+      69.81,
+      69.8,
+      10.76
+    ],
+    "bytes": 2082884,
+    "sha256": "995385e82026e74662f0c22a5c533eae0b6b6220d35f512baeef4c0929c7aa26",
+    "previewHash": "4a3ac1c4cbd58cee4d2fbeec9f0fd8ed3dd0a27d750d5b3739956b825ad6b16b"
+  },
+  {
+    "id": "mythology-rings-fenrir",
+    "name": "Fenrir",
+    "family": "Mythology Rings",
+    "note": "Align the three ring keys with the Graphite Snap Base and press.",
+    "material": "PETG",
+    "color": "#192b50",
+    "dimensions": [
+      67.56,
+      66.96,
+      10.99
+    ],
+    "bytes": 2816584,
+    "sha256": "d96e3e791d7b8a92a015809aec16abe2e5a23872b781134aff608c2ba9226899",
+    "previewHash": "1a0a07c6078d595dc7213e1e269e3081dcb82af134a52afb0eba441df537f8f6"
+  },
+  {
+    "id": "mythology-rings-phoenix",
+    "name": "Phoenix",
+    "family": "Mythology Rings",
+    "note": "Align the three ring keys with the Graphite Snap Base and press.",
+    "material": "PETG",
+    "color": "#8e1837",
+    "dimensions": [
+      67.77,
+      67.4,
+      10.11
+    ],
+    "bytes": 3061384,
+    "sha256": "44e32ba9e7c4b4ad44ae2bf535b735bdab5ad985827c7c99e2fe4e1e9fd5eb73",
+    "previewHash": "14abfe00e170f3f5ef72989d88611260292def9514634f900eec0f4c2814a107"
+  },
+  {
+    "id": "reinforced-burst-latch-fit-receiver",
+    "name": "Latch Fit Receiver",
+    "family": "Reinforced Burst",
+    "note": "Try the Reinforced Core's lugs here. Line up the slots and twist by hand.",
+    "material": "PLA",
+    "color": "#1997c1",
+    "dimensions": [
+      48.24,
+      48.24,
+      5.42
+    ],
+    "bytes": 410084,
+    "sha256": "1dad1541699c68fd579c627f6c624a2bb327043f7e464fdaf7505ee1f9940bbc",
+    "previewHash": "8efdaa86d7df50eec4e9cd9627668585ea2eb9fcb6d77903c87bc4ed8c7b8e09"
+  },
+  {
+    "id": "reinforced-burst-raked-saw-reinforced-ring",
+    "name": "Raked Saw Reinforced Ring",
+    "family": "Reinforced Burst",
+    "note": "Twist this onto the Reinforced Core. The original V3 core uses smaller lugs.",
+    "material": "PLA",
+    "color": "#ad4dec",
+    "dimensions": [
+      67.47,
+      68.2,
+      10
+    ],
+    "bytes": 1272684,
+    "sha256": "59d62ab4bd9f6a91a2f2ed6e4477188a3dc33d885a92b60876808fd24474d74f",
+    "previewHash": "c7e3cd3927bdc63a93d9fce253cc52dc2b920126bf0e4af1839710485e8174c2"
+  },
+  {
+    "id": "reinforced-burst-six-point-star-ring",
+    "name": "Six-Point Star Ring",
+    "family": "Reinforced Burst",
+    "note": "Uses the Reinforced Core and 9.7 mm Wide-Drive Gear.",
+    "material": "PLA",
+    "color": "#ad4dec",
+    "dimensions": [
+      67.47,
+      68.2,
+      10
+    ],
+    "bytes": 1401484,
+    "sha256": "d4cf0b4792fde9ad2fbf1eac70aeb7673e47dbe579cff73b66e143cb69fd0f24",
+    "previewHash": "33a6954948de3ee300d0e9e73b16dbefdbe67db40f7b14ba26d0a211d42f8857"
+  },
+  {
+    "id": "reinforced-burst-swept-talon-reinforced-ring",
+    "name": "Swept Talon Reinforced Ring",
+    "family": "Reinforced Burst",
+    "note": "Twist this onto the Reinforced Core. The original V3 core uses smaller lugs.",
+    "material": "PLA",
+    "color": "#ad4dec",
+    "dimensions": [
+      62.74,
+      63.79,
+      10
+    ],
+    "bytes": 1248084,
+    "sha256": "156fe305a648cb1f263739ce8f968e729de32c98c6f0f9e9496256afd0d3d0f8",
+    "previewHash": "d526ed64e38d099cd8e9ef6b1f72dda5e59bd742d510641e08cd151cf770010e"
+  },
+  {
+    "id": "shared-burst-hardware-flat-screw-in-tip",
+    "name": "Flat Screw-In Tip",
+    "family": "Shared Burst Hardware",
+    "note": "Screws counterclockwise into the shared burst collar.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      10.8,
+      10.8,
+      7.96
+    ],
+    "bytes": 1276584,
+    "sha256": "1f3c1dd7f9240c4a83913ca270c98324d29d73b7bbd8b5444c62ba99f3429421",
+    "previewHash": "b9df219b3f1743eb8ef6c473413d8cac80715e8bb5838809290a9f30c7fdf36d"
+  },
+  {
+    "id": "shared-burst-hardware-left-hand-screw-collar",
+    "name": "Left-Hand Screw Collar",
+    "family": "Shared Burst Hardware",
+    "note": "Connects the core and either tip. Turn counterclockwise to tighten.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      37.5,
+      37.5,
+      9
+    ],
+    "bytes": 2563284,
+    "sha256": "1d93d81d62243e8ce160764c55e2559c98d833cf4572d2afae1d3aacad912f2d",
+    "previewHash": "fcd8a8ff1ea65d5ddd9fbf53fe37dac33961d0e2f292cd1a006de4b0c525ab41"
+  },
+  {
+    "id": "shared-burst-hardware-reinforced-core",
+    "name": "Reinforced Core",
+    "family": "Shared Burst Hardware",
+    "note": "Twist on the reinforced rings, then add the collar, tip and Wide-Drive Gear.",
+    "material": "PETG",
+    "color": "#e67f23",
+    "dimensions": [
+      39.71,
+      43.03,
+      10.68
+    ],
+    "bytes": 883584,
+    "sha256": "0d407d78aadb41062886570ea3283cc003fc84940a52f2cebdc9cb13c13e3de1",
+    "previewHash": "f8a90abdf600e8e6a1b707a884b34c488afa856a84732c9e27fc3d77a2a2a217"
+  },
+  {
+    "id": "shared-burst-hardware-rounded-screw-in-tip",
+    "name": "Rounded Screw-In Tip",
+    "family": "Shared Burst Hardware",
+    "note": "Screws counterclockwise into the shared burst collar.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      10.8,
+      10.8,
+      7.96
+    ],
+    "bytes": 1276584,
+    "sha256": "dfb2429f84177326b8f2bbf957fddc83771c06acecbed996a1aa9a602e0546df",
+    "previewHash": "b9df219b3f1743eb8ef6c473413d8cac80715e8bb5838809290a9f30c7fdf36d"
+  },
+  {
+    "id": "shared-burst-hardware-standalone-seven-tooth-gear",
+    "name": "Standalone Seven-Tooth Gear",
+    "family": "Shared Burst Hardware",
+    "note": "Alternate gear from the Talon and Saw starter kit. Fits its Full-Release Core.",
+    "material": "PLA",
+    "color": "#e67f23",
+    "dimensions": [
+      13.44,
+      13.44,
+      18.01
+    ],
+    "bytes": 1305384,
+    "sha256": "58f1fc6bea282b190921df6ae27be8c41abc7920ad815a6a8c7200a3ab6115d2",
+    "previewHash": "7cf572016949aa8d615a441d8510178cf6249c184d9de6608aeae6cad0b3b712"
+  },
+  {
+    "id": "shared-burst-hardware-standalone-wide-drive-gear",
+    "name": "Standalone Wide-Drive Gear",
+    "family": "Shared Burst Hardware",
+    "note": "Turn counterclockwise into reinforced star, blade and Contour Burst rings. The 9.7 mm screw root fits their large socket.",
+    "material": "PETG",
+    "color": "#1997c1",
+    "dimensions": [
+      13.44,
+      13.44,
+      18.56
+    ],
+    "bytes": 1167284,
+    "sha256": "831f83706e78b203a07898fca66a1620b1515ce0a80f38edf79e0ef268844f73",
+    "previewHash": "624653e1ab96fb30c0b19ee72445f5056f867e8aedb794c1648d819c2da638c5"
+  },
+  {
+    "id": "snap-fit-trials-1-dot-original-catch",
+    "name": "1 Dot - Original Catch",
+    "family": "Snap Fit Trials",
+    "note": "Try this catch on the Graphite Snap Base before printing a whole ring.",
+    "material": "PLA",
+    "color": "#8e1837",
+    "dimensions": [
+      58.72,
+      58,
+      6.13
+    ],
+    "bytes": 292584,
+    "sha256": "1c3a4ee1d79a52f28e057d4560bc94e70115c16410f63a538b27cb7546fe5c85",
+    "previewHash": "62ffe80fd4d038419d4830f17065286dd2132618102dc5de20de7f855a3cc6fc"
+  },
+  {
+    "id": "snap-fit-trials-2-dots-medium-catch",
+    "name": "2 Dots - Medium Catch",
+    "family": "Snap Fit Trials",
+    "note": "Try this catch on the Graphite Snap Base before printing a whole ring.",
+    "material": "PLA",
+    "color": "#8e1837",
+    "dimensions": [
+      58.72,
+      58,
+      6.13
+    ],
+    "bytes": 463284,
+    "sha256": "971f85007099b34c26514422f5d2d6e7172917c97ef9e17b87d69c651f5aae41",
+    "previewHash": "cb06d902ca91d77d32ef5973c4da6d611ad8c6e8a0478b00a58826f87aba64f8"
+  },
+  {
+    "id": "snap-fit-trials-3-dots-firm-catch",
+    "name": "3 Dots - Firm Catch",
+    "family": "Snap Fit Trials",
+    "note": "Try this catch on the Graphite Snap Base before printing a whole ring.",
+    "material": "PLA",
+    "color": "#8e1837",
+    "dimensions": [
+      58.72,
+      58,
+      6.13
+    ],
+    "bytes": 549684,
+    "sha256": "1330407264ef6cccd626939ce01b3b50ca6764e6cfe0a186a9882c59fe5a2f6a",
+    "previewHash": "7824aec11d1befb101d17b3f85a866bffa6bbb81d10ef33e4305ac16d55fbfcb"
+  },
+  {
+    "id": "snap-fit-trials-phoenix-with-medium-catch",
+    "name": "Phoenix With Medium Catch",
+    "family": "Snap Fit Trials",
+    "note": "Phoenix ring with the two-dot catch. Snap it onto the Graphite Snap Base.",
+    "material": "PLA",
+    "color": "#8e1837",
+    "dimensions": [
+      67.77,
+      67.4,
+      10.11
+    ],
+    "bytes": 3181984,
+    "sha256": "e4a4843d8104a0db9d2c4c14cc75f387c12ba7b4245831be0ee2da9b930fb195",
+    "previewHash": "65439af09ce76d18cdb872385833d61599e66f090bb58a5824f92ad17ed43e7c"
+  },
+  {
+    "id": "talon-fang-and-saw-raked-saw-burst-ring",
+    "name": "Raked Saw Burst Ring",
+    "family": "Talon, Fang and Saw",
+    "note": "Push and twist onto the V3 Full-Release Core until the tabs click.",
+    "material": "PLA",
+    "color": "#ad4dec",
+    "dimensions": [
+      67.47,
+      68.2,
+      12.34
+    ],
+    "bytes": 1190084,
+    "sha256": "831e852396fcf7bf9d772c46f6930190afaa9e5f44acf4726e7b76fe9630d61d",
+    "previewHash": "4b39eaaed0f2bef26f245be91f0da07d944fce33bb1e0ed5082969ee3684d170"
+  },
+  {
+    "id": "talon-fang-and-saw-six-fang-burst-ring",
+    "name": "Six Fang Burst Ring",
+    "family": "Talon, Fang and Saw",
+    "note": "Push and twist onto the V3 Full-Release Core until the tabs click.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      64.24,
+      67.4,
+      12.34
+    ],
+    "bytes": 1197484,
+    "sha256": "9883fddc2f3373f33ebd858ed184be428a957e32d3a619243a999179fb0079d0",
+    "previewHash": "384cc7bf0581b0d08706a9561d7dbc60014de4bc35424719997fe9f297c4f5af"
+  },
+  {
+    "id": "talon-fang-and-saw-swept-talon-burst-ring",
+    "name": "Swept Talon Burst Ring",
+    "family": "Talon, Fang and Saw",
+    "note": "Push and twist onto the V3 Full-Release Core until the tabs click.",
+    "material": "PLA",
+    "color": "#9f77b7",
+    "dimensions": [
+      62.74,
+      63.79,
+      12.34
+    ],
+    "bytes": 1166084,
+    "sha256": "01861366dfcd898356fc8b96d874aa7007f7f89acfea62dec2ca93ba9cf43575",
+    "previewHash": "ec61993c4e3eeeb88c107a8e67848cbcf53d0372ce475b706a31aec13cdba17a"
+  },
+  {
+    "id": "arena-bowl",
+    "name": "Center bowl",
+    "family": "Arena · Bowl & tiles",
+    "note": "Make one. Use the matching 204 mm tiles below. This bowl has a gentle slope toward the middle.",
+    "material": "PLA",
+    "color": "#289D98",
+    "dimensions": [
+      204,
+      204,
+      7.63
+    ],
+    "bytes": 2700084,
+    "sha256": "afc71f22a00eccfe62353ad69a0fdde5b4bb0b4a8bb0bb69c1c87a0ce6190959",
+    "previewHash": "6241d778437fa79225f24af047f015b9784da5790f2e90c0524e341c90ebb148"
+  },
+  {
+    "id": "arena-tile",
+    "name": "Floor tile",
+    "family": "Arena · Bowl & tiles",
+    "note": "Make six around the bowl, or just two if you add four mech docks. Keep the puzzle tabs the same size.",
+    "material": "PLA",
+    "color": "#3984C2",
+    "dimensions": [
+      172.64,
+      85.09,
+      16
+    ],
+    "bytes": 410484,
+    "sha256": "fabc2fb88490fcaaba41d41f6e8ce44829fb530628c9ae0399477b04fe0593d1",
+    "previewHash": "3a1a898f4d3f1a86181d121e0eebe60c42a210e1b1385e58e45968f970f028bb"
+  },
+  {
+    "id": "arena-left",
+    "name": "Left dock tile",
+    "family": "Arena · Mech docks",
+    "note": "Make two. Each dock replaces one floor tile. Slide a mech in from the outside.",
+    "material": "PLA",
+    "color": "#5C65C5",
+    "dimensions": [
+      172.64,
+      112.61,
+      16
+    ],
+    "bytes": 410284,
+    "sha256": "542884e94478da0774edf360fe19e40b161bdd6a3ffc800f3a8a4a252cc7ade8",
+    "previewHash": "ce8c6a29589ae689749f8e60f7b517919a840041d9a40e1f285be5e5800e8ff6"
+  },
+  {
+    "id": "arena-right",
+    "name": "Right dock tile",
+    "family": "Arena · Mech docks",
+    "note": "Make two. Follow the order in the build guide to space your four mechs evenly.",
+    "material": "PLA",
+    "color": "#AD5CC8",
+    "dimensions": [
+      172.64,
+      112.61,
+      16
+    ],
+    "bytes": 410284,
+    "sha256": "a2ab1036f9b0df9dc3d6eba6e114acd0ed92bfe87f470704e42cea3d8d057a9b",
+    "previewHash": "e7f5374e877701314c4797894ee147128226ed4f1f086438e30a9f53e2825928"
+  },
+  {
+    "id": "arena-mech",
+    "name": "Guardian mech",
+    "family": "Arena · Mech docks",
+    "note": "Make four, one per dock. Slide the foot in from the outside. Press the rear tab to release it.",
+    "material": "PLA",
+    "color": "#EA8028",
+    "dimensions": [
+      40.2,
+      34.55,
+      69.13
+    ],
+    "bytes": 52184,
+    "sha256": "70970f2665e98e0a2fb7b68ecc252c197a1519ee92722fd70c1deaa8bb34bcff",
+    "previewHash": "e302af8998c944cfba6315e8c73706cb37bdd41a33423457fc45a4b37a0cd83e"
+  },
+  {
+    "id": "arena-plain",
+    "name": "Classic wall",
+    "family": "Arena · Walls",
+    "note": "Mix any six wall pieces. Turn the wall joints halfway between floor joints before seating the ring.",
+    "material": "PLA",
+    "color": "#718E9D",
+    "dimensions": [
+      168.38,
+      33.02,
+      31.75
+    ],
+    "bytes": 169284,
+    "sha256": "010754c59945703da477872d3b53f8f0a42c1d7248d161d1a2205cba8bfad557",
+    "previewHash": "88ae86d331f210cfdda5371afef6aa452ee9e44b8155c25eabb53334f1c90b2d"
+  },
+  {
+    "id": "arena-play",
+    "name": "Play nice",
+    "family": "Arena · Walls",
+    "note": "Try three of these and three Have fun walls in alternating colors.",
+    "material": "PLA",
+    "color": "#2B9F75",
+    "dimensions": [
+      168.38,
+      33.02,
+      32.4
+    ],
+    "bytes": 274084,
+    "sha256": "2eb0ac1f7b28b2c45056d57221e34fc1ede9916e2d1685d3dd877a2f07ebeacd",
+    "previewHash": "b88dc848b327ad8ce0e235f22cf86bd3d19aeaaa97a0d669c27970bbae461411"
+  },
+  {
+    "id": "arena-fun",
+    "name": "Have fun",
+    "family": "Arena · Walls",
+    "note": "Mix any six walls to finish your 12-inch ring. Check that the inside edge is smooth.",
+    "material": "PLA",
+    "color": "#E16643",
+    "dimensions": [
+      168.38,
+      33.02,
+      32.4
+    ],
+    "bytes": 261284,
+    "sha256": "9a12630e176650609e0ebac28b096929df399500b75ef81a3011e89a23968a68",
+    "previewHash": "1240779f811175a8bc8bf716b2b85ddcd588e25532edc78807cd29a2df8148d4"
+  },
+  {
+    "id": "arena-kj",
+    "name": "KJ wall",
+    "family": "Arena · Walls",
+    "note": "Use one as your starting line. Pick any five other walls to finish the ring.",
+    "material": "PLA",
+    "color": "#6871CA",
+    "dimensions": [
+      168.38,
+      33.02,
+      32.4
+    ],
+    "bytes": 281284,
+    "sha256": "159223cad21974a569dda34e9ff79b9ba8be248f54b42c3389cd8154010efd06",
+    "previewHash": "80a27a3977b13bd62f4cd2024def71d3ba6ef8597162ca5eabc8428845ce317e"
+  }
+]

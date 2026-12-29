@@ -18,7 +18,7 @@ assert read(out/'parity.json')['archive']==transfer['sha256']
 assert read('output/real/result.json')['cancel']['stoppedBeforeNextReview']
 assert read('output/qabuddy/results.json')['status']=='passed'
 assert digest(out/'real-photos.html')==study['reportSHA256']
-for f in ['README.md','docs/Tutorials.md','docs/Updates.md','docs/RealPhotos.md','docs/PhotoSpin.md','docs/AdversarialQA.md','docs/Verification.md','docs/Plan.md']:
+for f in ['README.md','docs/Printers.md','docs/Samples.md','docs/Tutorials.md','docs/Updates.md','docs/RealPhotos.md','docs/PhotoSpin.md','docs/AdversarialQA.md','docs/Verification.md','docs/Plan.md']:
     p=Path(f)
     for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
         if link.startswith(('https://','http://','#')):continue
@@ -119,4 +119,48 @@ with zipfile.ZipFile(Path('release')/transfer['archive']) as z:
     for item in study['cases'].values():
         assert hashlib.sha256(z.read('Real photo studies/'+item['label']+'.3mf')).hexdigest()==item['final']['hashes']['project']
     print(len(z.namelist()),'expected files, no machine code for printing, no developer profiles or raw provider replies in transfer')
+core=read(out/'core.json')
+preserve=read(out/'retained.json')
+upgrade=read(out/'profile-upgrade.json')
+assert win['version']==core['version']==v
+assert core['sha256']==digest(Path('release/core')/core['artifact'])
+assert preserve['status']==upgrade['status']=='passed'
+assert preserve['core']==upgrade['after']==core['appSha256']
+assert preserve['full']==win['appSha256'] and preserve['existingProfile']
+assert preserve['sharedAndPrivate'] and preserve['coreVideo'] and preserve['settings']
+assert upgrade['project'] and upgrade['spool'] and upgrade['separateProfile']
+for name, minimum in [('samples',5), ('printers',6), ('remix',9)]:
+    result=read('output/'+name+('/remix.json' if name=='remix' else '/results.json'))
+    assert result['status']=='passed' and result['asar']==win['appSha256']
+    assert len(result['checks'])>=minimum and not result['errors']
+slices=read('output/remix/slices.json')
+assert slices['status']=='passed' and slices['asar']==win['appSha256'] and len(slices['slices'])==3
+drawing=read('output/drawing/results.json')
+assert drawing['status']=='passed' and drawing['asar']==win['appSha256'] and not drawing['errors']
+assert len(drawing['checks'])>=6 and drawing['fixtureHash']
+assert drawing['files']['battle-top']==drawing['files']['restored']
+assert drawing['files']['free']==drawing['files']['after-late']
+for name,sha in drawing['files'].items():
+    assert digest(Path('output/drawing')/(name+'.jpg'))==sha
+kit=read(out/'sample-kit.json')
+catalog=read('src/samples/catalog.json')
+assert kit['catalog']==digest(Path('src/samples/catalog.json'))
+assert kit['version']==v and kit['sha256']==digest(Path('release')/kit['archive'])
+assert kit['models']==len(catalog)==read('output/samples/results.json')['count']
+assert kit['slices']==len(catalog)+2*sum(s['id'] in ('arena-mech','arena-kj','arena-fun','arena-plain','arena-play') or 'tuneRadius' in s for s in catalog)
+record=Path(kit['directory'])/'results.json'
+assert kit['record']==digest(record)
+models=read(record)
+assert len(models)==kit['slices'] and all(x.get('gcode') for x in models)
+assets={x['id']:x['source'] for x in models if not x['tune']}
+assert len(assets)==len(catalog)
+with zipfile.ZipFile('release/Workbench-Samples-'+v+'.zip') as z:
+    assert len(z.namelist())==len(catalog)*2 and not z.testzip()
+    for item in catalog:
+        for ext,sha in [('.gz',assets[item['id']]),('.png',item['previewHash'])]:
+            name='sample-'+item['id']+ext
+            assert hashlib.sha256(z.read(name)).hexdigest()==sha
+            full='dist/ui/assets/'+name
+            assert core['asarFiles'][full]==win['files'][full]==sha
+print('Profile migration, retention, portable 3MF, samples and',kit['slices'],'Flash Studio slices verified.')
 print('All release checks passed.')

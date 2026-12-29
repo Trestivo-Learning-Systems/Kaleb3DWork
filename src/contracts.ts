@@ -50,14 +50,15 @@ export type Answer = {
   origin: 'offline' | 'web' | Provider
 }
 export type FlashInfo = { installed: boolean; path?: string }
-export type GuideTab = 'spools' | 'trouble' | 'flash'
+export type GuideTab = 'printers' | 'spools' | 'trouble' | 'flash'
 export type GuideProps = {
+  sampleMaterial?: import('./ad5x').TopMaterial
   onScreen: () => void
   canLaunch: boolean
   tab: GuideTab
   onTab: (tab: GuideTab) => void
   onClose: () => void
-  onLaunch: (single: boolean) => Promise<boolean>
+  onLaunch: (single: boolean, format: 'flash' | '3mf') => Promise<boolean>
   colors: string[]
   onPin: (pin: boolean) => void
   pinned: boolean
@@ -121,6 +122,7 @@ export interface Studio {
     request: import('./picture/types').LocalRequest,
   ) => Promise<import('./picture/types').LocalResult>
   cancelRender: () => Promise<void>
+  cancelArt: () => Promise<void>
   onClosing: (ready: () => Promise<void>) => void
   art: (request: import('./picture/types').PictureRequest) => Promise<import('./picture/types').Art>
   refine: (request: SculptRequest) => Promise<{ design: Design; observation: string; change: string }>

@@ -1,3 +1,4 @@
+import { isStock, type Printer } from './print/profiles'
 import stock from './ad5x-profile.json'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import { export3mf, type Model } from './geometry'
@@ -8,23 +9,12 @@ const xml = (text: string) =>
   )
 const meta = (k: string, v: string | number) => '<metadata key="' + k + '" value="' + xml(String(v)) + '"/>'
 
+export type TopMaterial = keyof typeof stock.topMaterials
+
 // Flash Studio reads logical filament IDs from the part metadata. The standard
 // 3MF material colors alone are insufficient. Physical IFS slots stay unassigned.
-export function ad5xProject(model: Model, single = false) {
-  if (single) {
-    if (!model.stlSolid)
-      model = {
-        ...model,
-        parts: model.parts.map((p) => ({ ...p, color: model.design.color as `#${string}` })),
-      }
-    else
-      model = {
-        ...model,
-        parts: [
-          { geometry: model.stlSolid, name: 'One-color test', color: model.design.color as `#${string}` },
-        ],
-      }
-  }
+export function ad5xProject(model: Model, single = false, topMaterial?: TopMaterial) {
+  if (single || topMaterial) model = oneColor(model, topMaterial ? model.design.name : undefined)
   const files = unzipSync(export3mf(model))
   const colors = [...new Set(model.parts.map((p) => p.color.toUpperCase()))]
   if (colors.length > 4 || !colors.length) throw Error('Choose one to four colors for an AD5X project.')
@@ -46,7 +36,7 @@ export function ad5xProject(model: Model, single = false) {
   const parts = model.parts
     .map((p, i) => {
       const slot = colors.indexOf(p.color.toUpperCase())
-      const label = 'Color ' + (slot + 1) + ' · ' + colors[slot]
+      const label = topMaterial ? p.name : 'Color ' + (slot + 1) + ' · ' + colors[slot]
       return (
         '<part id="' +
         (i + 2) +
@@ -79,25 +69,43 @@ export function ad5xProject(model: Model, single = false) {
   // Preserve the manufacturer's stock printer and material macros as preset data.
   // This editable file contains no sliced plate, device address or print job.
   const count = colors.length
+  const material = topMaterial ? stock.topMaterials[topMaterial] : stock.topMaterials.PLA
+  const filament = material.settings ?? stock.filament
   const stockMaterials = Object.fromEntries(
-    Object.entries(stock.filament).map(([k, v]) => [
+    Object.entries(filament).map(([k, v]) => [
       k,
       Array.isArray(v) && v.length === 1 ? colors.map(() => v[0]) : v,
     ]),
   )
+  const processChanges = {
+    brim_type: ['top', 'robot'].includes(model.design.kind) ? 'outer_only' : 'auto_brim',
+    enable_prime_tower: colors.length > 1 ? '1' : '0',
+    enable_support: ['robot', 'custom', 'rocket'].includes(model.design.kind) ? '1' : '0',
+    support_type: 'tree(auto)',
+    ...(topMaterial && {
+      brim_type: topMaterial === 'TPU' ? 'auto_brim' : 'outer_only',
+      brim_width: '3',
+      enable_support: topMaterial === 'TPU' ? '0' : '1',
+      only_one_wall_top: '0',
+      outer_wall_speed: '60',
+      sparse_infill_density: '40%',
+      sparse_infill_pattern: 'gyroid',
+      support_on_build_plate_only: '1',
+      wall_loops: '4',
+    }),
+  }
   const profile = {
     ...stock.machine,
     ...stock.process,
     ...stockMaterials,
-    enable_support: ['robot', 'custom', 'rocket'].includes(model.design.kind) ? '1' : '0',
-    support_type: 'tree(auto)',
-    brim_type: ['top', 'robot'].includes(model.design.kind) ? 'outer_only' : 'auto_brim',
+    ...processChanges,
+    ...(topMaterial && { curr_bed_type: 'Textured PEI Plate' }),
     inherits_group: Array(count + 2).fill(''),
     // Flash Studio's desktop importer restores unlisted process fields from the
     // stock preset. The first entry contains overrides, followed by one entry
     // per filament and a printer entry. An empty list loses support on import.
     different_settings_to_system: [
-      'brim_type;enable_prime_tower;enable_support;support_type',
+      Object.keys(processChanges).join(';'),
       ...Array(count + 1).fill(''),
     ],
     printer_extruder_id: ['1'],
@@ -107,7 +115,7 @@ export function ad5xProject(model: Model, single = false) {
     print_extruder_variant: ['Direct Drive Standard'],
     default_filament_colour: colors,
     extruder_colour: colors,
-    filament_ids: colors.map(() => 'GFL99'),
+    filament_ids: colors.map(() => material.id),
     filament_diameter: colors.map(() => '1.75'),
     filament_map_mode: 'Auto For Flush',
     single_extruder_multi_material: '1',
@@ -121,15 +129,30 @@ export function ad5xProject(model: Model, single = false) {
     print_settings_id: '0.20mm Standard @FF AD5X',
     printer_variant: '0.4',
     nozzle_diameter: ['0.4'],
-    filament_settings_id: colors.map(() => 'Flashforge PLA Basic @FF AD5X'),
+    filament_settings_id: colors.map(() => filament.filament_settings_id[0]),
     filament_colour: colors,
-    filament_type: colors.map(() => 'PLA'),
+    filament_type: colors.map(() => filament.filament_type[0]),
     filament_map: colors.map(() => '1'),
     filament_self_index: colors.map((_, i) => String(i + 1)),
-    enable_prime_tower: colors.length > 1 ? '1' : '0',
     printable_area: ['0x0', '220x0', '220x220', '0x220'],
     printable_height: '220',
   }
   files['Metadata/project_settings.config'] = strToU8(JSON.stringify(profile))
   return zipSync(files, { level: 5 })
+}
+
+function oneColor(model: Model, name = 'One-color test'): Model {
+  const color = model.design.color as `#${string}`
+  return {
+    ...model,
+    parts: model.stlSolid
+      ? [{ geometry: model.stlSolid, name, color }]
+      : model.parts.map((p) => ({ ...p, color })),
+  }
+}
+
+export function printerProject(model: Model, printer: Printer, single = false, topMaterial?: TopMaterial) {
+  return isStock(printer)
+    ? ad5xProject(model, single, topMaterial)
+    : export3mf(single ? oneColor(model) : model, true)
 }

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 // Build the compact public Windows updater from the existing dist tree.
 // Staging outside the repository isolates this build from package.json's full
 // extraResources, so no picture-engine files can leak into the updater.
@@ -7,6 +8,7 @@ import os from 'node:os'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 
+execFileSync(process.execPath, ['scripts/sample-assets.mjs', 'dist'], { stdio: 'inherit' })
 const require = createRequire(import.meta.url)
 const project = process.cwd()
 const metadata = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'))
@@ -43,6 +45,7 @@ try {
   const artifactName = 'Kaleb3DWork-Update-${version}-x64.exe'
   const config = {
     appId: sourceBuild.appId,
+    executableName: sourceBuild.executableName,
     productName: metadata.productName,
     directories: {
       buildResources: 'build',
@@ -62,8 +65,8 @@ try {
       oneClick: sourceBuild.nsis.oneClick,
       perMachine: sourceBuild.nsis.perMachine,
       allowElevation: sourceBuild.nsis.allowElevation,
-      allowToChangeInstallationDirectory: sourceBuild.nsis.allowToChangeInstallationDirectory,
       createDesktopShortcut: sourceBuild.nsis.createDesktopShortcut,
+      shortcutName: sourceBuild.nsis.shortcutName,
       deleteAppDataOnUninstall: sourceBuild.nsis.deleteAppDataOnUninstall,
       artifactName,
       include: 'build/core.nsh',

@@ -115,7 +115,10 @@ try {
       v.muted = true
       return v.play()
     })
-    await p.waitForFunction(() => document.querySelector('video').currentTime > 0.4)
+    await p.waitForFunction((title) => {
+      const player = document.querySelector('dialog[open] .videoFrame video')
+      return player?.ariaLabel === title && player.currentTime > 0.4
+    }, lesson.title)
     await video.evaluate((v) => v.pause())
     await steps.nth(4).click()
     await ready()
@@ -170,36 +173,56 @@ try {
         assert.equal(await button.innerText(), chapter.title)
         await button.click()
         await ready()
-        assert(Math.abs(await video.evaluate((v) => v.currentTime) - chapter.at) < .2)
+        assert(Math.abs((await video.evaluate((v) => v.currentTime)) - chapter.at) < 0.2)
         assert.equal(await button.getAttribute('aria-current'), 'step')
-        assert.equal(await p.locator('.videoPlayerCaption p').innerText(), lesson.steps.find(s=>s.at===chapter.at).text)
+        assert.equal(
+          await p.locator('.videoPlayerCaption p').innerText(),
+          lesson.steps.find((s) => s.at === chapter.at).text,
+        )
       }
       await size(950, 640)
       await steps.last().click()
       await ready()
       assert.equal(await p.locator('.videoPlayerCaption p').innerText(), lesson.steps.at(-1).text)
-      const lastVisible = await steps.last().evaluate(el=>{
-        const r=el.getBoundingClientRect(),list=el.closest('ol'),box=list.getBoundingClientRect()
-        return list.scrollTop>0 && r.top>=box.top-1 && r.bottom<=box.bottom+1
+      const lastVisible = await steps.last().evaluate((el) => {
+        const r = el.getBoundingClientRect(),
+          list = el.closest('ol'),
+          box = list.getBoundingClientRect()
+        return list.scrollTop > 0 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1
       })
       assert(lastVisible)
       await shot('subq-small')
       const layout = await p.evaluate(() => {
-        const selectors = ['.videoPlayerBody','.videoPlayerTitleRow','.videoFrame','.videoTranscript','.videoChapters','.videoPlayerResume','.videoLessonChoiceText b','.videoPlayerCaption']
-        return [...document.querySelectorAll(selectors.join(','))].map(el => {
+        const selectors = [
+          '.videoPlayerBody',
+          '.videoPlayerTitleRow',
+          '.videoFrame',
+          '.videoTranscript',
+          '.videoChapters',
+          '.videoPlayerResume',
+          '.videoLessonChoiceText b',
+          '.videoPlayerCaption',
+        ]
+        return [...document.querySelectorAll(selectors.join(','))].map((el) => {
           const r = el.getBoundingClientRect()
-          return [el.className,el.scrollWidth-el.clientWidth,r.bottom-innerHeight,r.top,el.scrollHeight-el.clientHeight]
+          return [
+            el.className,
+            el.scrollWidth - el.clientWidth,
+            r.bottom - innerHeight,
+            r.top,
+            el.scrollHeight - el.clientHeight,
+          ]
         })
       })
-      assert(!layout.some(([,x,b,t,y])=>x>2||b>1||t<0||y>2), JSON.stringify(layout))
-      await size(1366,768)
+      assert(!layout.some(([, x, b, t, y]) => x > 2 || b > 1 || t < 0 || y > 2), JSON.stringify(layout))
+      await size(1366, 768)
       await steps.nth(29).click()
       await ready()
-      await p.mouse.move(12,12)
-      await video.evaluate(v=>v.play())
+      await p.mouse.move(12, 12)
+      await video.evaluate((v) => v.play())
       await p.waitForTimeout(3200)
       await shot('subq-preview')
-      await video.evaluate(v=>v.pause())
+      await video.evaluate((v) => v.pause())
       pass('six chapters, captions, last of 31 steps and compact submarine layout')
     }
     await btn('Restart lesson').click()
@@ -210,7 +233,10 @@ try {
       v.currentTime = v.duration - 0.45
       return v.play()
     })
-    await p.waitForFunction(() => document.querySelector('video').ended)
+    await p.waitForFunction((title) => {
+      const player = document.querySelector('dialog[open] .videoFrame video')
+      return player?.ariaLabel === title && player.ended
+    }, lesson.title)
     const quality = await video.evaluate((v) => ({
       frames: v.getVideoPlaybackQuality().totalVideoFrames,
       audio: v.webkitAudioDecodedByteCount,

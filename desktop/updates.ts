@@ -85,8 +85,8 @@ export function updates(win: BrowserWindow) {
     set('installing')
     const answer = await dialog.showMessageBox(win, {
       type: 'question',
-      title: 'Update Kaleb3DWork',
-      message: 'Close Kaleb3DWork and open the verified ' + pending.release.version + ' update?',
+      title: `Update ${app.getName()}`,
+      message: `Close ${app.getName()} and open the verified ${pending.release.version} update?`,
       detail:
         'Save any model copies first. ' +
         (machine

@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { mkdtemp, writeFile, readFile, rm, mkdir, cp } from 'node:fs/promises'
+import { mkdtemp, writeFile, readFile, rm, mkdir, realpath } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
@@ -56,24 +56,74 @@ try {
     encoding: 'utf8',
     timeout: 270000,
   })
-  if (r.status !== 0) throw Error(r.stderr.slice(-900) + ' ' + r.stdout.slice(-500))
+  if (r.error) throw r.error
+  if (r.status !== 0) throw Error((r.stderr ?? '').slice(-900) + ' ' + (r.stdout ?? '').slice(-500))
   manifest.sharedAndPrivate = true
   if (!process.env.KALEB_SKIP_CORE) {
     manifest.core = hash(await readFile(core))
+    const settings = path.join(user, 'studio-settings.json')
+    const priorSettings = JSON.stringify({
+      provider: 'subq',
+      model: 'subq-savant-1.4',
+      offline: true,
+      keys: {},
+    })
+    await writeFile(settings, priorSettings)
     app = await _electron.launch({ args: ['--user-data-dir=' + user, core], timeout: 25000 })
+    assert.equal(
+      await realpath(await app.evaluate(({ app }) => app.getPath('userData'))),
+      await realpath(user),
+    )
     const p = await app.firstWindow()
+    const prefs = await p.evaluate(() => window.studio.settings())
+    assert.equal(prefs.model, 'subq-savant-1.4')
+    assert.equal(prefs.offline, true)
+    assert.equal(await readFile(settings, 'utf8'), priorSettings)
+    manifest.existingProfile = true
+
+    let lessonResponse
+    p.on('response', (response) => {
+      if (response.url().endsWith('.webm')) lessonResponse = response.status()
+    })
     await p.getByRole('button', { name: 'Videos', exact: true }).click()
     const video = p.locator('video')
-    await p.waitForFunction(() => document.querySelector('video')?.readyState >= 2)
-    assert((await video.evaluate((v) => v.duration)) > 10)
+    try {
+      await video.waitFor({ timeout: 30000 })
+      await video.evaluate((element) => {
+        element.muted = true
+        // Playback requests decoding even if Chromium defers preload.
+        void element.play().catch(() => {})
+      })
+      await p.waitForFunction(() => document.querySelector('video')?.currentTime > 0.1, undefined, {
+        timeout: 30000,
+      })
+      assert((await video.evaluate((element) => element.duration)) > 10)
+      await video.evaluate((element) => element.pause())
+    } catch (error) {
+      const state = await video
+        .evaluate(
+          (element) => ({
+            readyState: element.readyState,
+            mediaError: element.error?.message,
+          }),
+          undefined,
+          { timeout: 1000 },
+        )
+        .catch(() => null)
+      throw Error(
+        `Retained lesson failed to play (HTTP ${lessonResponse ?? 'unavailable'}, media ${JSON.stringify(state)})`,
+        { cause: error },
+      )
+    }
     manifest.coreVideo = true
     await p.getByRole('button', { name: 'Close', exact: true }).click()
     await p.getByRole('button', { name: 'Settings', exact: true }).click()
-    await p.getByRole('button', { name: 'Check for updates' }).waitFor()
+    await p.getByRole('button', { name: 'Check for updates' }).waitFor({ timeout: 15000 })
     manifest.settings = true
   }
   manifest.status = 'passed'
   console.log(manifest)
+  await mkdir('output/verification', { recursive: true })
   await writeFile('output/verification/retained.json', JSON.stringify(manifest, null, 2))
 } finally {
   await app?.close().catch(() => {})

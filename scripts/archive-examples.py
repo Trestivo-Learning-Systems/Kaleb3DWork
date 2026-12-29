@@ -22,7 +22,11 @@ with zipfile.ZipFile(Path('release')/transfer['archive']) as z:
         assert members(desktop/'desktop.3mf')==members(original/'model.3mf')
         assert digest((desktop/'desktop.stl').read_bytes())==spec['hashes']['stl']
         assert digest(z.read('Practice models/'+label+'.3mf'))==spec['hashes']['project']
-        stamp='Kaleb3DWork - Photo Sculpt V2 - '+label+' R7'
+        rev=8
+        while True:
+            stamp='Kaleb3DWork - Photo Sculpt V2 - '+label+' R'+str(rev)
+            if all(not (variant/(stamp+suffix)).exists() or digest((variant/(stamp+suffix)).read_bytes())==spec['hashes'][field] for suffix,field in [(' - Design.json','design'),('.stl','stl'),('.3mf','project'),(' - Six Views.jpg','sheet')]):break
+            rev+=1
         items[label]={'desktop':str(desktop/'result.json'),'verification':spec['evidence'],'shared3MF':spec['hashes']['project'],'desktop3MF':replay['hashes']['desktopProject'],'members':replay['contents'],'files':{}}
         for src,suffix,field in [('design.json',' - Design.json','design'),('model.stl','.stl','stl'),('model.3mf','.3mf','project'),('views.jpg',' - Six Views.jpg','sheet')]:
             data=(original/src).read_bytes()
@@ -35,7 +39,11 @@ with zipfile.ZipFile(Path('release')/transfer['archive']) as z:
 report={'version':proof['version'],'asar':proof['asar'],'archive':transfer['sha256'],'directory':str(variant),'checks':'Desktop export matches every decompressed 3MF member, settings file, color, STL byte and transfer project. ZIP timestamps may differ.','items':items}
 data=json.dumps(report,indent=2)
 (out/'parity.json').write_text(data)
-path=variant/'Working'/('Hand-off '+proof['version']+' R1.json')
+rev=1
+while True:
+    path=variant/'Working'/('Hand-off '+proof['version']+' R'+str(rev)+'.json')
+    if not path.exists() or path.read_text()==data:break
+    rev+=1
 if not path.exists():
     with path.open('x') as f: f.write(data)
 assert path.read_text()==data

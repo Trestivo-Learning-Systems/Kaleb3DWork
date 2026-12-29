@@ -1,6 +1,14 @@
 !include "${BUILD_RESOURCES_DIR}\shared.nsh"
 
+!macro customPageAfterChangeDir
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW showFullSetupProgress
+  Function showFullSetupProgress
+    !insertmacro MUI_HEADER_TEXT "Installing ${PRODUCT_NAME}" "Offline picture files and lessons can take several minutes to unpack. Please leave setup open."
+  FunctionEnd
+!macroend
+
 !macro customInstall
+  !insertmacro migrateLegacyShortcuts
   ${If} $installMode == "all"
     ; Keep the shared model and lessons across small application-only upgrades.
     CreateDirectory "${K3D_MEDIA}\videos"

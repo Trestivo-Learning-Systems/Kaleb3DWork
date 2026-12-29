@@ -44,3 +44,7 @@ __pycache__/
 *.jks
 *.keystore
 .npmrc
+
+# Downloadable sample meshes and renders live with releases, outside source history.
+/public/assets/sample-*.gz
+/public/assets/sample-*.png

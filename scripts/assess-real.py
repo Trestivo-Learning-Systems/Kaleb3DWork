@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -197,7 +198,7 @@ def overlap_overlay(ref: Image.Image, pred: Image.Image) -> tuple[float, Image.I
 
 
 def run_native_slice(project: Path, out: Path, colors: list[str]) -> dict:
-    cli = Path('/Applications/Flash Studio.app/Contents/MacOS/Flash Studio')
+    cli = Path(os.environ.get('KALEB_FLASH_CLI', '/Applications/Flash Studio.app/Contents/MacOS/Flash Studio'))
     require(cli.is_file(), 'Flash Studio command-line application was not found at its standard macOS path.')
     log_path = out / 'slice.log'
     with log_path.open('wb') as log:

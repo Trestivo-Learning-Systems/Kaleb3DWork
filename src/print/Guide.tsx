@@ -24,26 +24,30 @@ import {
 } from 'lucide-react'
 import type { Design, FlashInfo, GuideProps, GuideTab } from '../contracts'
 import './guide.css'
+import { PrinterFit, Printers, usePrinter } from './Printers'
+import { checkSize, isStock, printerSpecs, slicerName, spoolKey } from './profiles'
 
 type Spool = { color: string; brand: string; material: string; diameter: string; nozzle: string; bed: string }
 const emptySpool: Spool = { color: '', brand: '', material: '', diameter: '', nozzle: '', bed: '' }
-const storageKey = 'kaleb3d.ad5x.spools.v1'
-const channels = [1, 2, 3, 4]
-
-function readSpools(): Spool[] {
+function readSpools(storageKey: string, count: number): Spool[] {
+  const channels = Array.from({ length: count })
   try {
     const raw = localStorage.getItem(storageKey)
     if (!raw) return channels.map(() => ({ ...emptySpool }))
     const parsed = JSON.parse(raw)
-    return channels.map((_, i) => {
-      const next = { ...emptySpool }
-      for (const key of Object.keys(next) as (keyof Spool)[]) {
-        const value = Array.isArray(parsed) ? parsed[i]?.[key] : undefined
-        if (typeof value === 'string') next[key] = value.slice(0, 48)
-        else if (key === 'diameter' && Number.isFinite(value)) next[key] = String(value)
-      }
-      return next
-    })
+    // Preserve any hidden slots if the owner temporarily lowers the spool count.
+    return Array.from(
+      { length: Math.max(count, Array.isArray(parsed) ? Math.min(16, parsed.length) : 0) },
+      (_, i) => {
+        const next = { ...emptySpool }
+        for (const key of Object.keys(next) as (keyof Spool)[]) {
+          const value = Array.isArray(parsed) ? parsed[i]?.[key] : undefined
+          if (typeof value === 'string') next[key] = value.slice(0, 48)
+          else if (key === 'diameter' && Number.isFinite(value)) next[key] = String(value)
+        }
+        return next
+      },
+    )
   } catch {
     return channels.map(() => ({ ...emptySpool }))
   }
@@ -64,22 +68,33 @@ export default function Guide({
   onAsk,
   onScreen,
   canLaunch,
+  sampleMaterial,
 }: GuideProps) {
-  const [spools, setSpools] = useState<Spool[]>(readSpools)
+  const { printer, damaged } = usePrinter()
+  const factory = isStock(printer)
+  const flashMode = printer.slicer === 'flash'
+  const slicer = slicerName(printer)
+  const channels = Array.from({ length: printer.slots }, (_, i) => i + 1)
+  const storageKey = spoolKey(printer)
+  const fit = checkSize(printer, dimensions)
+  const [spools, setSpools] = useState<Spool[]>(() => readSpools(storageKey, printer.slots))
   const [openChannel, setOpenChannel] = useState(0)
   const [saved, setSaved] = useState(false)
   const [writeFailed, failed] = useState(false)
   const [edited, dirty] = useState(false)
   const [flow, setFlow] = useState<'none' | 'change' | 'first-layer' | 'feed' | 'color'>('none')
   const [launching, setLaunching] = useState(false)
-  const [single, setSingle] = useState(false)
+  const tooMany = colors.length > printer.slots
+  const [single, setSingle] = useState(tooMany)
   const [slots, assign] = useState<string[]>([])
   const planned = single ? [design.color] : colors
   const chosen = planned.map((_, i) => slots[i]).filter(Boolean)
   const duplicate = chosen.length !== new Set(chosen).size
   const checkMaterial = chosen.some((slot) => {
     const note = spools[Number(slot) - 1]
-    return note.material !== 'PLA' || Number(note.diameter.trim().replace(',', '.')) !== 1.75
+    return (
+      note.material !== (sampleMaterial || 'PLA') || Number(note.diameter.trim().replace(',', '.')) !== 1.75
+    )
   })
   const [launchMessage, setLaunchMessage] = useState('')
 
@@ -96,7 +111,7 @@ export default function Guide({
     setSaved(true)
     const t = window.setTimeout(() => setSaved(false), 1300)
     return () => window.clearTimeout(t)
-  }, [spools, edited])
+  }, [spools, edited, storageKey])
   const title = useMemo(() => design?.name || 'your model', [design])
   const updateSpool = (index: number, key: keyof Spool, value: string) => {
     assign([])
@@ -111,21 +126,29 @@ export default function Guide({
     setLaunching(true)
     setLaunchMessage('')
     try {
-      const ok = await onLaunch(single)
+      const ok = await onLaunch(single, flashMode ? 'flash' : '3mf')
+      if (!flashMode) {
+        setLaunchMessage(ok ? 'Saved. Import the 3MF into your slicer as a model.' : 'No file was saved.')
+        return
+      }
       setLaunchMessage(
         ok
           ? 'Sent to Flash Studio. Check that the whole model appears.'
           : 'Flash Studio could not be opened. Check the app location and try again.',
       )
     } catch {
-      setLaunchMessage('Flash Studio could not be opened. Check the app location and try again.')
+      setLaunchMessage(
+        flashMode
+          ? 'Flash Studio could not be opened. Check the app location and try again.'
+          : 'Could not save this model. Choose a new filename and try again.',
+      )
     } finally {
       setLaunching(false)
     }
   }
 
   return (
-    <section className={`guide ${pinned ? 'guide--pinned' : ''}`} aria-label="AD5X print helper">
+    <section className={`guide ${pinned ? 'guide--pinned' : ''}`} aria-label={printer.name + ' print helper'}>
       <header className="guide__header">
         <div className="guide__brand">
           <span className="guide__logo">
@@ -133,7 +156,7 @@ export default function Guide({
           </span>
           <div>
             <div className="guide__eyebrow">KALEB'S PRINT HELPER</div>
-            <h1>AD5X guide</h1>
+            <h1>{printer.name} guide</h1>
           </div>
         </div>
         <div className="guide__head-actions">
@@ -153,9 +176,10 @@ export default function Guide({
       <nav className="guide__tabs" aria-label="Guide sections">
         {(
           [
+            ['printers', 'Printers', Printer],
             ['spools', 'Spools', SpoolIcon],
             ['trouble', 'Help', LifeBuoy],
-            ['flash', 'Flash Studio', Layers],
+            ['flash', flashMode ? 'Flash Studio' : 'Print guide', Layers],
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -169,13 +193,17 @@ export default function Guide({
         ))}
       </nav>
       <main key={tab} className="guide__body">
+        {tab === 'printers' && <Printers />}
         {tab === 'spools' && (
           <>
             <div className="guide__intro">
               <div>
                 <p className="guide__kicker">READY, SET, PRINT</p>
                 <h2>Know what’s in each slot</h2>
-                <p>Read the spool label together, then save the details here. This stays on this computer.</p>
+                <p>Read each spool label. These notes stay with this printer on this PC.</p>
+                <button className="guide__text-button" onClick={() => onTab('printers')}>
+                  Add or switch printer <ArrowRight size={15} />
+                </button>
               </div>
               <div className="guide__orb">
                 <SpoolIcon size={25} />
@@ -269,8 +297,8 @@ export default function Guide({
                         />
                       </label>
                       <p className="guide__micro">
-                        <ShieldCheck size={14} /> In Flash Studio, choose the matching filament preset and
-                        check its temperatures before slicing.
+                        <ShieldCheck size={14} /> In {slicer}, choose the matching filament preset and check
+                        its temperatures before slicing.
                       </p>
                     </div>
                   )}
@@ -301,13 +329,22 @@ export default function Guide({
               {flow === 'change' && (
                 <ol className="guide__steps">
                   <li>Ask an adult to help and check the spool is the right material.</li>
-                  <li>On the printer screen, choose the channel you are changing and tap unload.</li>
-                  <li>Wait while the printer heats, cuts, and pulls the old filament back.</li>
-                  <li>Put on the new spool. Keep the strand tidy and feed it into that IFS channel.</li>
-                  <li>
-                    Set the right material and color on screen, then choose load and wait for the purge to
-                    finish.
-                  </li>
+                  {factory ? (
+                    <>
+                      <li>On the printer screen, choose the channel you are changing and tap unload.</li>
+                      <li>Wait while the printer heats, cuts, and pulls the old filament back.</li>
+                      <li>Put on the new spool. Keep the strand tidy and feed it into that IFS channel.</li>
+                      <li>
+                        Set the right material and color on screen, then choose load and wait for the purge to
+                        finish.
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>Follow the load and unload instructions for {printer.name} with a grown-up.</li>
+                      <li>Match the spool label to the filament preset in {slicer}.</li>
+                    </>
+                  )}
                 </ol>
               )}
             </div>
@@ -409,9 +446,13 @@ export default function Guide({
                     <p className="guide__kicker">COLOR CHECK</p>
                     <h3>Match the preview to the printer</h3>
                     <ol className="guide__steps">
-                      <li>In Flash Studio, open the editable 3MF and slice it there.</li>
-                      <li>Look at Preview by filament and compare each color to the four channel notes.</li>
-                      <li>Check every color-to-channel mapping, then confirm IFS is enabled.</li>
+                      <li>In {slicer}, open the 3MF and slice it there.</li>
+                      <li>Look at Preview by filament and compare each color to your spool notes.</li>
+                      <li>
+                        {factory
+                          ? 'Check every color-to-channel mapping, then confirm IFS is enabled.'
+                          : 'Check the filament selected for each part.'}
+                      </li>
                       <li>
                         If the preview and spools disagree, fix the mapping before printing. Ask an adult to
                         check.
@@ -432,7 +473,11 @@ export default function Guide({
               className="guide__ask"
               onClick={() =>
                 onAsk(
-                  'Help me safely troubleshoot my Flashforge AD5X. Ask what I see and give one simple step at a time.',
+                  'Help me troubleshoot ' +
+                    (factory ? 'my Flashforge AD5X' : printer.name) +
+                    ' (' +
+                    printerSpecs(printer) +
+                    '). Ask what I see and give one simple step at a time.',
                 )
               }
             >
@@ -446,7 +491,7 @@ export default function Guide({
             <div className="guide__intro">
               <div>
                 <p className="guide__kicker">LAST CHECK BEFORE PRINT</p>
-                <h2>Flash Studio handoff</h2>
+                <h2>{flashMode ? 'Flash Studio handoff' : 'Save for your slicer'}</h2>
                 <p>Review your model and the printer settings together before sending anything.</p>
               </div>
               <div className="guide__orb">
@@ -468,16 +513,30 @@ export default function Guide({
                 </span>
               </div>
             </div>
+            {canLaunch && <PrinterFit dimensions={dimensions} />}
             {canLaunch && (
               <div className="guide__card">
                 <h3>Choose a print</h3>
                 <p>
-                  Starts with AD5X, a 0.4 mm nozzle, PLA and 0.20 mm layers. Check these against your printer
-                  and the spool label.
+                  {factory
+                    ? sampleMaterial
+                      ? 'AD5X · 0.4 mm nozzle · ' +
+                        sampleMaterial +
+                        ' · 0.20 mm layers · 4 walls · 40% gyroid. Confirm the material preset and textured PEI surface before slicing.'
+                      : 'Starts with AD5X, a 0.4 mm nozzle, PLA and 0.20 mm layers. Check these against your printer and the spool label.'
+                    : 'This 3MF contains the model only. Choose your own machine preset, nozzle and material after importing.'}
                 </p>
+                {tooMany && (
+                  <p role="status">
+                    This design has {colors.length} colors and the printer has {printer.slots} spool{' '}
+                    {printer.slots === 1 ? 'slot' : 'slots'}. We selected one color for printing. The saved
+                    design keeps all its colors.
+                  </p>
+                )}
                 {colors.length > 1 && (
                   <div className="printModes">
                     <button
+                      disabled={tooMany}
                       className={!single ? 'picked' : ''}
                       onClick={() => {
                         setSingle(false)
@@ -499,7 +558,7 @@ export default function Guide({
                 )}
                 <p>
                   {single
-                    ? 'One color skips the color changes. Choose the matching PLA spool.'
+                    ? 'One color skips the color changes. Choose the matching spool.'
                     : 'Which spool will you use for each color? Color 1 can go in any slot.'}
                 </p>
                 <div className="guideColors">
@@ -521,7 +580,8 @@ export default function Guide({
                         <option value="">Pick a slot</option>
                         {channels.map((n, j) => (
                           <option key={n} value={n}>
-                            IFS {n} · {spools[j].color || 'No notes'} {spools[j].material}
+                            {factory ? 'IFS' : 'Slot'} {n} · {spools[j].color || 'No notes'}{' '}
+                            {spools[j].material}
                           </option>
                         ))}
                       </select>
@@ -534,75 +594,94 @@ export default function Guide({
                     Two colors use the same slot. Give each color its own spool.
                   </div>
                 )}
-                {checkMaterial && (
+                {factory && checkMaterial && (
                   <div role="status" className="guide__notice guide__notice--amber">
                     <AlertTriangle size={16} />
-                    Check the label with an adult. This project starts with 1.75 mm PLA. Update the notes or
-                    choose a matching material profile before slicing.
+                    Check the label with an adult. This project starts with 1.75 mm {sampleMaterial || 'PLA'}.
+                    Update the notes or choose a matching material profile before slicing.
                   </div>
                 )}
                 <p>
-                  This is a practice match. Enable IFS and set the real slots in Flash Studio.{' '}
+                  {factory
+                    ? 'This is a practice match. Enable IFS and set the real slots in Flash Studio.'
+                    : 'These notes are for practice. Set your real spool choices in the slicer.'}{' '}
                   <button className="guide__text-button" onClick={() => onTab('spools')}>
                     Spool notes <ArrowRight size={14} />
                   </button>
                 </p>
-                {planned.length > 1 && (
+                {factory && planned.length > 1 && (
                   <p>
                     Use Arrange to leave room for the color-change tower. Check that it fits beside the model.
                   </p>
                 )}
-                {['robot', 'custom', 'rocket'].includes(design.kind) && (
-                  <p>Tree supports start on. Check the support preview before printing.</p>
-                )}
+                {factory &&
+                  sampleMaterial !== 'TPU' &&
+                  ['robot', 'custom', 'rocket'].includes(design.kind) && (
+                    <p>Tree supports start on. Check the support preview before printing.</p>
+                  )}
                 {['top', 'robot'].includes(design.kind) && (
                   <p>A brim helps the small base stick. Ask an adult to help remove it.</p>
                 )}
               </div>
             )}
-            {planned.length > 1 && (
+            {factory && planned.length > 1 && (
               <p>
                 <strong>Before you send it</strong> · Your practice slots stay here. In Flash Studio, turn on
                 IFS and match each color to the spool you loaded. Review the filament preview together.
               </p>
             )}
-            <div className="guide__flash-status">
-              <span className={`guide__status-dot ${flash?.installed ? 'is-ready' : ''}`} />
-              <div>
-                <b>{flash?.installed ? 'Flash Studio found' : 'Flash Studio location needed'}</b>
-                <small>{flash?.path || 'Find the installed Flash Studio app on this computer.'}</small>
+            {flashMode && (
+              <div className="guide__flash-status">
+                <span className={`guide__status-dot ${flash?.installed ? 'is-ready' : ''}`} />
+                <div>
+                  <b>{flash?.installed ? 'Flash Studio found' : 'Flash Studio location needed'}</b>
+                  <small>{flash?.path || 'Find the installed Flash Studio app on this computer.'}</small>
+                </div>
+                <button className="guide__small-btn" onClick={() => void onBrowse()}>
+                  {flash?.installed ? 'Change' : 'Browse'}
+                </button>
               </div>
-              <button className="guide__small-btn" onClick={() => void onBrowse()}>
-                {flash?.installed ? 'Change' : 'Browse'}
-              </button>
-            </div>
+            )}
             <button
               className="guide__launch"
-              disabled={!flash?.installed || !canLaunch || launching}
+              disabled={damaged || (flashMode && (!flash?.installed || !fit.fits)) || !canLaunch || launching}
               onClick={() => void launch()}
             >
               <ExternalLink size={17} />
-              {launching ? 'Opening…' : 'Open model in Flash Studio'}
+              {launching
+                ? 'Please wait…'
+                : flashMode
+                  ? 'Open model in Flash Studio'
+                  : 'Save 3MF for my slicer'}
             </button>
             {launchMessage && <p className="guide__launch-message">{launchMessage}</p>}
             {!canLaunch && (
               <p className="guide__launch-message">Build your 3D model first to enable this button.</p>
             )}
-            <button className="guide__screen-help" onClick={onScreen}>
-              <Crosshair size={16} />
-              Help with my screen
-            </button>
+            {flashMode && (
+              <button className="guide__screen-help" onClick={onScreen}>
+                <Crosshair size={16} />
+                Help with my screen
+              </button>
+            )}
             <div className="guide__card">
               <h3>
                 <ClipboardCheck size={17} /> Your 5-point check
               </h3>
               <ol className="guide__checklist">
                 <li>
-                  Choose <b>Flashforge AD5X</b> and the installed nozzle size.
+                  Choose <b>{factory ? 'Flashforge AD5X' : printer.name}</b> and check the {printer.nozzle} mm
+                  nozzle.
                 </li>
                 <li>Pick the plate and filament profiles that match the real printer and spools.</li>
                 <li>
-                  Slice, then inspect <b>Preview by filament</b> and every IFS channel assignment.
+                  {factory ? (
+                    <>
+                      Slice, then inspect <b>Preview by filament</b> and every IFS channel assignment.
+                    </>
+                  ) : (
+                    'Slice and check the colors, material and size in the layer preview.'
+                  )}
                 </li>
                 <li>
                   Check the first layer and supports. If a floating region is flagged, stop. Review Enable
@@ -611,13 +690,15 @@ export default function Guide({
                 <li>Only an adult should press Print. Stay nearby and follow the printer’s screen.</li>
               </ol>
             </div>
-            <div className="guide__note">
-              <Info size={15} />
-              <span>
-                For the saved flat PLA bookmark profile, 0.08 mm layers are a starting point. Other models
-                need their own settings. Temperatures and color-change layers depend on the actual job.
-              </span>
-            </div>
+            {factory && (
+              <div className="guide__note">
+                <Info size={15} />
+                <span>
+                  For the saved flat PLA bookmark profile, 0.08 mm layers are a starting point. Other models
+                  need their own settings. Temperatures and color-change layers depend on the actual job.
+                </span>
+              </div>
+            )}
             <button
               className="guide__text-button guide__sources"
               onClick={() => {

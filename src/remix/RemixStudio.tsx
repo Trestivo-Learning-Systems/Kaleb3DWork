@@ -1,3 +1,7 @@
+import { Samples, Tuning } from '../samples/Samples'
+import { findSample, sampleFile, sampleObject, type Sample } from '../samples/library'
+import { PrinterFit, usePrinter } from '../print/Printers'
+import { isStock } from '../print/profiles'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -35,6 +39,7 @@ type Props = {
   settings: () => void
   guide: () => void
   showCopies: boolean
+  showSamples: boolean
 }
 type Selection = { file: ModelFile; result: InputResult }
 const axes = ['X', 'Y', 'Z'] as const
@@ -81,8 +86,10 @@ function NumberBox({
     </label>
   )
 }
-export function RemixStudio({ session: s, update, prefs, settings, guide, showCopies }: Props) {
-  const [picker, choose] = useState(!s || showCopies),
+export function RemixStudio({ session: s, update, prefs, settings, guide, showCopies, showSamples }: Props) {
+  const [gallery, showGallery] = useState(showSamples)
+  const { printer, damaged } = usePrinter()
+  const [picker, choose] = useState(!s || showCopies || showSamples),
     [selection, select] = useState<Selection>()
   const [folders, setFolders] = useState([{ id: 'browse', label: 'Browse any folder…' }])
   const [copies, setCopies] = useState<Listing[]>([]),
@@ -155,6 +162,16 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
       await start(file.name, result.objects[0], signal)
       if (!result.trail.length) select(undefined)
     }
+  }
+  function pickSample(item: Sample) {
+    void run('Building your sample…', async (signal) => {
+      const file = await sampleFile(item, signal)
+      const result = await processJob({ kind: 'read', file, trail: [] }, signal)
+      if (!('objects' in result) || result.objects.length !== 1) throw Error('I couldn’t open this sample.')
+      await start(item.family, sampleObject(item, result.objects[0]), signal)
+      select(undefined)
+      showGallery(false)
+    })
   }
   const dirty = JSON.stringify(draft) !== JSON.stringify(s?.edit)
   function change(delta: Partial<MeshEdit>) {
@@ -233,6 +250,23 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
       )}
     </div>
   )
+  if (gallery)
+    return busy ? (
+      controls
+    ) : (
+      <>
+        {notice}
+        <Samples
+          pick={pickSample}
+          current={findSample(s?.object.sampleId)}
+          back={() => {
+            clear()
+            showGallery(false)
+            goPicker()
+          }}
+        />
+      </>
+    )
   if (picker || !s || !draft)
     return (
       <section className="rxPicker">
@@ -362,6 +396,15 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                     ))}
                   </div>
                 </div>
+                <button
+                  className="sampleLink"
+                  onClick={() => {
+                    clear()
+                    showGallery(true)
+                  }}
+                >
+                  Tops &amp; arena <ChevronRight />
+                </button>
                 <p className="rxTip">
                   <b>From the marketplace?</b> Download the original model or project in Flash Studio. Look in
                   Downloads or your Archives folder. You can leave ZIPs packed. A sliced print file only tells
@@ -420,15 +463,31 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
       </section>
     )
   const { model, edit, object, original } = s
+  const sample = findSample(object.sampleId)
   const hole = draft.hole
   const exportCopy = (format: 'stl' | '3mf') =>
     void run('Preparing a ' + format.toUpperCase() + ' copy…', async (signal) => {
-      if (await sendCopy(model, format, false, signal))
-        say(format.toUpperCase() + ' copy saved. Your download is unchanged.')
+      if (await sendCopy(model, format, printer, false, signal, sample?.material))
+        say(
+          format.toUpperCase() +
+            (sample ? ' copy saved. Your sample is unchanged.' : ' copy saved. Your download is unchanged.'),
+        )
     })
   return (
     <section className="rxEditor">
       <div className="rxHead">
+        {sample && (
+          <button
+            className="secondary"
+            disabled={!!busy || dirty}
+            onClick={() => {
+              clear()
+              showGallery(true)
+            }}
+          >
+            Samples
+          </button>
+        )}
         <button className="secondary" disabled={!!busy} onClick={goPicker}>
           <FolderOpen />
           Files
@@ -485,17 +544,24 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
           {review ? (
             <div className="rxScroll">
               <h3>Check all six views</h3>
+              <PrinterFit dimensions={model.dimensions} />
               <p>
                 Is the bottom flat? Check the size, holes and moving gaps. Look for thin parts that might
                 snap.
               </p>
               <p>
                 <b>
-                  {new Set(edit.colors).size} {new Set(edit.colors).size === 1 ? 'color' : 'colors'} · AD5X
+                  {new Set(edit.colors).size} {new Set(edit.colors).size === 1 ? 'color' : 'colors'} ·{' '}
+                  {printer.name}
                 </b>
                 <br />
-                The new project uses fresh PLA settings. Check supports and match each color to its spool in
-                Flash Studio.
+                {isStock(printer)
+                  ? sample
+                    ? 'AD5X · ' +
+                      sample.material +
+                      ' · 4 walls · 40% gyroid. Match your actual spool and inspect the supports in Flash Studio.'
+                    : 'The new project uses fresh PLA settings. Check supports and spools in Flash Studio.'
+                  : 'Choose your printer, nozzle, supports and spool colors in the slicer.'}
               </p>
               {model.warnings.map((w, i) => (
                 <p className="rxWarning" key={i}>
@@ -525,6 +591,19 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
               <fieldset className="rxScroll" disabled={!!busy}>
                 {tab === 'Shape' ? (
                   <>
+                    {sample && (
+                      <Tuning
+                        item={sample}
+                        draft={draft}
+                        original={original}
+                        change={change}
+                        ask={(question) => {
+                          write(question)
+                          suggest(undefined)
+                          viewTab('AI helper')
+                        }}
+                      />
+                    )}
                     <label>
                       My model name
                       <input
@@ -535,7 +614,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                       />
                     </label>
                     <NumberBox
-                      label="Longest side (mm)"
+                      label={draft.tune ? 'Starting size (mm)' : 'Longest side (mm)'}
                       value={draft.size}
                       min={1}
                       set={(size) => change({ size })}
@@ -753,7 +832,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
               ? 'Save a new file or continue to the print guide.'
               : 'Drag to rotate. Scroll to zoom.'}
         </span>
-        <button className="secondary" disabled={!!busy || dirty} onClick={() => exportCopy('3mf')}>
+        <button className="secondary" disabled={!!busy || dirty || damaged} onClick={() => exportCopy('3mf')}>
           Save 3MF
         </button>
         {model.stlSolid && (
@@ -772,7 +851,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
         >
           {review ? (
             <>
-              Flash Studio guide
+              {printer.slicer === 'flash' ? 'Flash Studio guide' : 'Print guide'}
               <ChevronRight />
             </>
           ) : (

@@ -129,6 +129,6 @@ html+="""<p class="tip">A balance estimate assumes solid plastic. Your actual pr
 <div class="wide"><table><thead><tr><th>Test</th><th>Front</th><th>Right</th><th>Back</th><th>Top</th></tr></thead><tbody>"""
 html+=table()
 html+="""</tbody></table></div><p>Notice how the fuller dinosaur gained a little at the front while losing detail from the top. The submarine came from an illustration, so there is no known hidden shape to score. The three color projects in the ZIP include the selected improvements. Stands change the outline and are excluded from the comparison.</p>
-<p>Flash Studio on macOS sliced the supplied projects for an AD5X with a 0.4 mm nozzle. These checks cover digital files and estimated balance. Windows execution, print quality, strength and real spool mapping still need checking on the family setup.</p></details><footer>Kaleb3DWork """+escape(manifest['version'])+""" · Local photo engine powered by Stability AI · This guide is offline.</footer></main></body></html>"""
+<p>Flash Studio on macOS sliced the supplied projects for an AD5X with a 0.4 mm nozzle. These checks cover digital files and estimated balance. Windows execution, print quality, strength and real spool mapping still need checking on the family setup.</p></details><footer>Kaleb’s 3D Workbench """+escape(manifest['version'])+""" · Local photo engine powered by Stability AI · This guide is offline.</footer></main></body></html>"""
 assert '/Users/' not in html and 'https://' not in html
 (out/'gallery.html').write_text(html,encoding='utf-8')

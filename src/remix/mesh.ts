@@ -1,3 +1,4 @@
+import { changedFit, tunePart } from '../samples/library'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import ManifoldModule from 'manifold-3d'
@@ -126,13 +127,14 @@ function transformedParts(object: ImportedObject, edit: MeshEdit, colors: Color[
   const rotatedSize = rotatedBounds.getSize(new THREE.Vector3())
   const longest = Math.max(rotatedSize.x, rotatedSize.y, rotatedSize.z)
   if (!finite(longest) || longest <= EPS) throw new Error('These turns collapse the imported model bounds.')
-  const scale = edit.size / longest
+  const scale = edit.size / (edit.tune ? Math.max(...originalSize(object)) : longest)
   const stretch = new THREE.Vector3(...edit.stretch)
   const center = rotatedBounds.getCenter(new THREE.Vector3())
   const transformed: Part[] = []
   let transformedBounds = new THREE.Box3()
 
-  object.parts.forEach((source, partIndex) => {
+  const adjusted = edit.tune ? tunePart(object, edit.tune) : object
+  adjusted.parts.forEach((source, partIndex) => {
     const position = new Float32Array(source.positions.length)
     for (let i = 0; i < source.positions.length; i += 3) {
       const v = turnPoint(
@@ -413,6 +415,10 @@ export async function editMesh(object: ImportedObject, edit: MeshEdit): Promise<
       'The finished model exceeds the 210 mm limit. Reduce size, stretch, or display base thickness.',
     )
   const warnings = [...(object.warnings || [])]
+  if (object.sampleId && changedFit(edit, originalSize(object)))
+    warnings.push('Changed joint sizes or threads may no longer fit. Try a single test piece first.')
+  if (edit.tune)
+    warnings.push('This is an experiment. Check the new shape, balance and fit with a grown-up before use.')
   if (parts.length > 1)
     warnings.push(
       'Imported mesh parts stay separate and keep their selected colors. Check that each piece is supported before printing.',

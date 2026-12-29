@@ -1,4 +1,5 @@
 """Local-only development check. Reads new library fixtures, never contacts a printer."""
+import os
 from pathlib import Path
 import argparse,sys,subprocess,hashlib,json,re,zipfile
 import numpy as np
@@ -8,7 +9,7 @@ lib=Path.home()/'Documents/3D Models'
 kit=lib/'Modeling Toolkit/Reference Guided V1/Working'
 sys.path.insert(0,str(kit))
 import modelkit
-cli='/Applications/Flash Studio.app/Contents/MacOS/Flash Studio'
+cli=os.environ.get('KALEB_FLASH_CLI', '/Applications/Flash Studio.app/Contents/MacOS/Flash Studio')
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     parser=argparse.ArgumentParser()

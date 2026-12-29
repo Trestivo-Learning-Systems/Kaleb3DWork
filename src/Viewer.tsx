@@ -1,3 +1,5 @@
+import { usePrinter } from './print/Printers'
+import { type Printer, checkSize } from './print/profiles'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -123,7 +125,48 @@ export function views(model: Model) {
     renderer.forceContextLoss()
   }
 }
+// Draw a centered 10 mm grid, clipping each line to the actual plate.
+function printerGrid(p: Printer, fits: boolean) {
+  const x = p.width / 2,
+    y = p.depth / 2,
+    round = p.shape === 'circle'
+  const points: number[] = []
+  const segment = (a: number, b: number, c: number, d: number) => {
+    points.push(a, b, 0, c, d, 0)
+  }
+  for (let i = -Math.floor(x / 10) * 10; i <= x; i += 10) {
+    const span = round ? Math.sqrt(Math.max(0, x * x - i * i)) : y
+    segment(i, -span, i, span)
+  }
+  for (let i = -Math.floor(y / 10) * 10; i <= y; i += 10) {
+    const span = round ? Math.sqrt(Math.max(0, y * y - i * i)) : x
+    segment(-span, i, span, i)
+  }
+  if (round) {
+    for (let i = 0; i < 128; i++) {
+      const t = (i * Math.PI) / 64,
+        u = ((i + 1) * Math.PI) / 64
+      segment(x * Math.cos(t), x * Math.sin(t), x * Math.cos(u), x * Math.sin(u))
+    }
+  } else {
+    segment(-x, -y, x, -y)
+    segment(-x, y, x, y)
+    segment(-x, -y, -x, y)
+    segment(x, -y, x, y)
+  }
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3))
+  return new T.LineSegments(
+    geometry,
+    new T.LineBasicMaterial({
+      color: fits ? 0x91b1bf : 0xd86023,
+      transparent: true,
+      opacity: fits ? 0.32 : 0.55,
+    }),
+  )
+}
 export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: View }) {
+  const { printer } = usePrinter()
   const host = useRef<HTMLDivElement>(null)
   const service = useRef<{ zoom: (n: number) => void; reset: (view: View) => void; grid: () => void } | null>(
     null,
@@ -151,11 +194,8 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
     plate.position.z = -center.z - 0.03
     plate.receiveShadow = true
     scene.add(plate)
-    const grid = new T.GridHelper(220, 22, 0x7399a7, 0x91b1bf)
-    grid.rotation.x = Math.PI / 2
+    const grid = printerGrid(printer, checkSize(printer, model.dimensions).fits)
     grid.position.z = -center.z - 0.04
-    grid.material.transparent = true
-    grid.material.opacity = 0.32
     scene.add(grid)
     const start = () => {
       aim('Angle', el.clientWidth / el.clientHeight, 1.47)
@@ -220,7 +260,7 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
-  }, [model, initial])
+  }, [model, initial, printer])
   return (
     <>
       <div className="viewCanvas" ref={host} aria-label="3D model. Drag to turn and scroll to zoom.">

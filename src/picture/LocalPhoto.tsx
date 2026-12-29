@@ -225,7 +225,8 @@ export function LocalPhoto({
             </button>
           )}
           <p className="hintText">
-            Local drawing uses your computer’s processor. It can take a few minutes and uses no API credits.
+            Local drawing uses your computer’s processor. It can take several minutes, especially on older
+            PCs. It uses no API credits.
           </p>
           {result && (
             <button className="primary full" disabled={!!working || original} onClick={() => keep(result)}>

@@ -6,12 +6,14 @@ export type ImportedPart = {
   indices: Uint32Array
 }
 export type ImportedObject = {
+  sampleId?: string
   name: string
   plate?: string
   parts: ImportedPart[]
   warnings: string[]
 }
 export type MeshEdit = {
+  tune?: number
   name: string
   size: number
   stretch: [number, number, number]

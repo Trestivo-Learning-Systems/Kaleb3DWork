@@ -9,7 +9,7 @@ export type Shape =
 export type Effect =
   ['replace', string, string, number] | ['brightness', number] | ['mirror'] | ['turn', number]
 export type Art = { background: string; layers: (Shape | Effect)[] }
-export type PictureRequest = { brief: string; image?: string; drawing?: Art }
+export type PictureRequest = { brief: string; image?: string; drawing?: Art; freeform?: boolean }
 export function checkArt(input: unknown, overlay: boolean): Art {
   const fail = (): never => {
     throw Error('The drawing instructions did not match the studio tools.')

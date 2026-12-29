@@ -1,0 +1,224 @@
+.wordmark > b {
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+.wordmark > b small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.03;
+  letter-spacing: -0.25px;
+}
+.starterTitle .sampleLink,
+.rxPicker .sampleLink {
+  background: #e2f3ee;
+  border: 1px solid #b3e4d9;
+  color: #046d65;
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 7px 11px;
+  gap: 6px;
+}
+.sampleLink:hover {
+  box-shadow: 0 2px 8px #08776727;
+}
+.dialog.wide:has(.samplePage) {
+  width: min(980px, 96vw);
+  padding: 22px 26px;
+}
+.samplePage {
+  display: flex;
+  flex-direction: column;
+  height: min(764px, 84vh);
+  align-items: stretch;
+}
+.samplePage .rxBack {
+  align-self: start;
+  margin: 0;
+}
+.samplePage h2 {
+  margin: 8px 0 0;
+}
+.samplePage p,
+.tuning p {
+  margin: 4px 0 10px;
+  line-height: 1.4;
+}
+.sampleTools {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 5px 0 12px;
+}
+.sampleTools button,
+.sampleTools label,
+.sampleTools select {
+  background: #f1f5fa;
+  padding: 8px 12px;
+  border-radius: 11px;
+  font-size: 15px;
+  border: 1px solid transparent;
+}
+.sampleTools button[aria-pressed='true'] {
+  background: #087c70;
+  color: white;
+}
+.sampleTools label,
+.sampleTools select {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-color: #d5e2e9;
+  background: white;
+}
+.sampleTools label {
+  flex: 1;
+}
+.sampleTools input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline-offset: 2px;
+}
+.sampleTools select {
+  max-width: 225px;
+}
+.samplePage .howBuild {
+  background: #eef6ff;
+  border-radius: 10px;
+  padding: 9px 15px;
+  font-size: 14px;
+  max-height: 32%;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.howBuild summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #275788;
+}
+.howBuild ol {
+  margin: 6px;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+.sampleResults {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 4px 7px 12px 0;
+}
+.sampleResults h3 {
+  margin: 14px 0 8px;
+  font-size: 17px;
+}
+.sampleCards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+}
+.sampleCards button {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 3px;
+  border-radius: 15px;
+  padding: 10px 13px 12px;
+  background: #f4f7fb;
+  border: 2px solid transparent;
+  font-size: 15px;
+}
+.sampleCards button:hover {
+  background: #eaf8f4;
+  border-color: #16a693;
+}
+.sampleCards img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px #2036471b);
+}
+.sampleCards strong {
+  flex: 1;
+}
+.sampleCards small {
+  color: #536b81;
+  font-size: 13px;
+}
+.tuning {
+  background: #eef7f7;
+  padding: 12px 14px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.tuning b {
+  float: right;
+  color: #05685d;
+}
+.tuning .fitNote {
+  color: #9d460a;
+  font-weight: bold;
+}
+.sampleSwatches {
+  display: flex;
+  gap: 9px;
+  margin: 10px 0;
+}
+.sampleSwatches button {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px #1e243644;
+}
+.tuning .rxBack {
+  font-size: 14px;
+}
+@media (max-height: 700px) {
+  .samplePage > p {
+    display: none;
+  }
+  .samplePage h2 {
+    font-size: 21px;
+  }
+  .samplePage {
+    height: 82vh;
+  }
+  .sampleCards img {
+    height: 90px;
+  }
+  .starterTitle .sampleLink {
+    padding: 4px 8px;
+  }
+}
+.buildList label {
+  margin-left: 18px;
+  cursor: pointer;
+}
+.buildList > div {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.buildList button {
+  border: 1px solid #cfdee8;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: white;
+  font-size: 13px;
+}
+.buildList button[aria-pressed='true'] {
+  background: #087c70;
+  color: white;
+}
+.buildList small {
+  color: #476077;
+  font-size: 13px;
+}
+.samplePage .howBuild[open] {
+  max-height: 48%;
+}

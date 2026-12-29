@@ -1,7 +1,7 @@
 {
   "name": "kaleb3dwork",
-  "productName": "Kaleb3DWork",
-  "version": "0.6.0",
+  "productName": "Kaleb’s 3D Workbench",
+  "version": "0.7.0",
   "private": true,
   "description": "A personal 3D design studio and Flashforge AD5X helper.",
   "author": "Kaleb3DWork",
@@ -23,6 +23,7 @@
     "qa:remix": "node scripts/remix-check.mjs"
   },
   "build": {
+    "executableName": "Kaleb3DWork",
     "appId": "family.kaleb3d.work",
     "directories": {
       "output": "release"
@@ -46,6 +47,7 @@
       "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
+      "shortcutName": "${productName}",
       "artifactName": "Kaleb3DWork-Setup-${version}-${arch}.${ext}",
       "deleteAppDataOnUninstall": false,
       "selectPerMachineByDefault": false,

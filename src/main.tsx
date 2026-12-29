@@ -7,7 +7,9 @@ import { PictureLab } from './picture/PictureLab'
 import { tracePhotos } from './geometry/outlineBody'
 import { CompareSculpt, PhotoDraft, PartEditor } from './sculpt/Workshop'
 import { buildPictureTile, tileDesign } from './geometry/tile'
-import { ad5xProject } from './ad5x'
+import { PrinterProvider, usePrinter } from './print/Printers'
+import { checkSize } from './print/profiles'
+import { printerProject } from './ad5x'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useRef, type ReactNode, type CSSProperties } from 'react'
 import {
@@ -75,6 +77,7 @@ import {
 import Guide from './print/Guide'
 import './style.css'
 import { RemixStudio, type RemixSession } from './remix/RemixStudio'
+import { findSample } from './samples/library'
 import { sendCopy } from './remix/client'
 
 type Popup =
@@ -137,9 +140,12 @@ const placeholder: Preferences = {
   flash: { installed: false },
 }
 function App() {
+  const { printer, damaged } = usePrinter()
   const [remixSession, setRemixSession] = useState<RemixSession>()
   const [showCopies, setShowCopies] = useState(false)
-  const openModels = (copies = false) => {
+  const [showSamples, setShowSamples] = useState(false)
+  const openModels = (copies = false, samples = false) => {
+    setShowSamples(samples)
     setShowCopies(copies)
     open('imports')
   }
@@ -437,6 +443,10 @@ function App() {
   const deliver = async (format: '3mf' | 'stl' | 'picture' | 'flash', single = false) => {
     try {
       if (!built && format !== 'picture') return false
+      if ((format === '3mf' || format === 'flash') && damaged)
+        throw Error('Check your printer profiles first.')
+      if (format === 'flash' && (printer.slicer !== 'flash' || !checkSize(printer, built!.dimensions).fits))
+        return false
       const data =
         format === 'picture'
           ? imageBytes(
@@ -444,7 +454,7 @@ function App() {
             )
           : format === 'stl'
             ? exportStl(built!)
-            : ad5xProject(built!, single)
+            : printerProject(built!, printer, single)
       const ok = await window.studio.deliver(d.name + (single ? ' - Test' : ''), format, data)
       if (format !== 'flash' && ok) {
         close()
@@ -507,20 +517,24 @@ function App() {
             open('importGuide')
           }}
           showCopies={showCopies}
+          showSamples={showSamples}
         />
       )
       break
     case 'importGuide': {
       if (!remixSession) break
       const model = remixSession.model
+      const sampleMaterial = findSample(remixSession.object.sampleId)?.material
       content = (
         <Guide
+          key={JSON.stringify(printer)}
           tab={tab}
           onTab={guideTab}
           onPin={setPinned}
           pinned={pinned}
           onClose={() => openModels()}
-          onLaunch={(single) => sendCopy(model, 'flash', single)}
+          sampleMaterial={sampleMaterial}
+          onLaunch={(single, format) => sendCopy(model, format, printer, single, undefined, sampleMaterial)}
           colors={[...new Set(model.parts.map((p) => p.color))]}
           design={model.design}
           dimensions={model.dimensions}
@@ -551,13 +565,14 @@ function App() {
     case 'guide':
       content = (
         <Guide
+          key={JSON.stringify(printer)}
           tab={tab}
           onTab={guideTab}
           onPin={setPinned}
           pinned={pinned}
           onClose={close}
-          onLaunch={(single) => deliver('flash', single)}
-          colors={built?.parts.map((p) => p.color) || []}
+          onLaunch={(single, format) => deliver(format, single)}
+          colors={[...new Set(built?.parts.map((p) => p.color))]}
           design={d}
           dimensions={built?.dimensions || []}
           flash={prefs.flash}
@@ -650,6 +665,10 @@ function App() {
     case 'paint':
       content = (
         <PictureLab
+          tryLocal={(text) => {
+            setPrompt(text)
+            open('renderPhoto')
+          }}
           local={() => open('remix')}
           prefs={prefs}
           initial={popup === 'paint' ? project.brief || '' : prompt}
@@ -693,7 +712,7 @@ function App() {
       )
       break
     case 'export':
-      content = <Export built={!!built} deliver={(f, single) => void deliver(f, single)} />
+      content = <Export built={built} deliver={(f, single) => void deliver(f, single)} />
       break
     case 'upgrade':
       content = (
@@ -937,7 +956,9 @@ function App() {
           <header className="topbar">
             <div className="wordmark">
               <img src={mark} alt="" />
-              Kaleb<span>3D</span>Work
+              <b>
+                Kaleb’s <span>3D</span> <small>Workbench</small>
+              </b>
             </div>
             <nav>
               <button
@@ -968,13 +989,19 @@ function App() {
               </button>
             </nav>
             <div className="topRight">
-              <button className="device" title="Set up spools" onClick={() => guide('spools')}>
+              <button
+                className="device"
+                title="Set up spools"
+                aria-label={'Printers and spools · ' + printer.name}
+                onClick={() => guide(damaged ? 'printers' : 'spools')}
+              >
                 <span className="spools">
-                  {['#34b8a2', '#f4bd59', '#f37f78', '#7496ef'].map((c) => (
+                  {['#34b8a2', '#f4bd59', '#f37f78', '#7496ef'].slice(0, printer.slots).map((c) => (
                     <i key={c} style={{ background: c }} />
                   ))}
                 </span>{' '}
-                AD5X <ChevronDown size={16} />
+                <span className="printerName">{damaged ? 'Check printer' : printer.name}</span>{' '}
+                <ChevronDown size={16} />
               </button>
               <button
                 className="round gear"
@@ -1165,7 +1192,9 @@ function App() {
                   <div className="starters">
                     <div className="starterTitle">
                       <h3>Pick a starter</h3>
-                      <span>6 models</span>
+                      <button className="sampleLink" onClick={() => openModels(false, true)}>
+                        Tops &amp; arena <ChevronRight size={16} />
+                      </button>
                     </div>
                     <div className="tiles">
                       {templateKeys.map((k) => (
@@ -1549,4 +1578,8 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <PrinterProvider>
+    <App />
+  </PrinterProvider>,
+)

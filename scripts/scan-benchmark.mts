@@ -177,6 +177,7 @@ async function makeSheetRenderer() {
     bundle: true,
     platform: 'browser',
     format: 'iife',
+    loader: { '.css': 'empty' },
     write: false,
   })
   const launchArgs = ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader']

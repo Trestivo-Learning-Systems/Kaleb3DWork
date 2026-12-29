@@ -2,13 +2,15 @@ import { readFile } from './readFile'
 import { originalSize, editMesh } from './mesh'
 import { initialEdit } from './edits'
 import { pack, unpack, type Job } from './transport'
-import { ad5xProject } from '../ad5x'
+import { printerProject } from '../ad5x'
 import { exportStl } from '../geometry'
 async function run(job: Job) {
   if (job.kind === 'read') return readFile(job.file, job.trail)
   if (job.kind === 'write') {
     const model = unpack(job.model)
-    return job.format === 'stl' ? exportStl(model) : ad5xProject(model, job.single)
+    return job.format === 'stl'
+      ? exportStl(model)
+      : printerProject(model, job.printer, job.single, job.sampleMaterial)
   }
   const original = originalSize(job.object)
   const edit = job.edit || initialEdit(job.object, original)

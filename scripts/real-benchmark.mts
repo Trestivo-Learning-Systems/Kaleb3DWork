@@ -55,6 +55,7 @@ async function display() {
     bundle: true,
     platform: 'browser',
     format: 'iife',
+    loader: { '.css': 'empty' },
     write: false,
   })
   const browser = await chromium.launch({

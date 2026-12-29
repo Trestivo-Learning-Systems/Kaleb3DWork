@@ -13,7 +13,7 @@ export async function inspect(
   const task =
     mode === 'model'
       ? 'You are a 3D design coach for a 10-year-old. Inspect these six actual mesh views in two rows: front, right, back, then left, top, angled. Check how the object matches its purpose and proportions from multiple views. Identify a likely weak point, small contact, overhang or snag risk when visible, and give ONE specific improvement with a reason. Use the dimensions given. Avoid unsupported measurements. Never claim to have tested strength, sliced or certified a print. Use at most 75 simple words.'
-      : 'You are helping a child navigate Flash Studio for the Flashforge AD5X. Describe what you can actually see and one short next step by its visible label. If unclear, say so. Never tell them to start a print, override warnings, touch hot parts, operate hardware or share private details. Ask for a grown-up for safety or final print decisions. Use at most 60 words.'
+      : 'You are helping a child navigate Flash Studio for the printer described by the user. Never assume a printer model or feeder. Describe what you can actually see and one short next step by its visible label. If unclear, say so. Never tell them to start a print, override warnings, touch hot parts, operate hardware or share private details. Ask for a grown-up for safety or final print decisions. Use at most 60 words.'
   const r = await fetch('https://api.subq.ai/v1/chat/completions', {
     method: 'POST',
     redirect: 'error',

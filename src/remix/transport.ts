@@ -4,7 +4,14 @@ import type { ImportedObject, MeshEdit, ModelFile } from './types'
 import type { InputResult } from './readFile'
 export type ReadJob = { kind: 'read'; file: ModelFile; trail: string[] }
 export type EditJob = { kind: 'edit'; object: ImportedObject; edit?: MeshEdit }
-export type WriteJob = { kind: 'write'; model: PackedModel; format: 'stl' | '3mf'; single: boolean }
+export type WriteJob = {
+  kind: 'write'
+  model: PackedModel
+  format: 'stl' | '3mf'
+  single: boolean
+  sampleMaterial?: import('../ad5x').TopMaterial
+  printer: import('../print/profiles').Printer
+}
 export type Job = ReadJob | EditJob | WriteJob
 export type Opened = { model: PackedModel; original: [number, number, number]; edit: MeshEdit }
 export type Result<J extends Job> = J extends ReadJob ? InputResult : J extends EditJob ? Opened : Uint8Array

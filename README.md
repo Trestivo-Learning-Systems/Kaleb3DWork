@@ -1,10 +1,23 @@
-# Kaleb3DWork 0.6.0
+# Kaleb’s 3D Workbench 0.7.0
 
-A login-free Windows 11 x64 studio for turning a picture into a small 3D design. This family pilot targets the Flashforge AD5X. Start with the purple name tag, then try the AI castle and a design of your own.
+A login-free Windows 11 x64 studio for turning a picture into a small 3D design. Start with the Flashforge AD5X or add another printer. Try a hand spinner, build a modular arena or design a model from a picture.
 
-**[Download Windows 11 x64 · 0.6.0 · 1.91 GB](https://drive.google.com/file/d/1JWnyWJvQYfNJf-lcwaU94-FF2p8XO421/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
+**[Download Windows 11 x64 · 0.7.0 · 1.95 GB](https://drive.google.com/file/d/1Dk2Tr37pggSC4-6vCaE02gAG9irfKWhx/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
 
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
+
+**Already have Kaleb3DWork 0.6.0?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
+
+## Try the new tools
+
+- **Tops & arena** opens the [spinning top and KJ arena library](docs/Samples.md). Pick a part, change a color or try a tuning slider, then check six views. Save a copy before experimenting. [Get extra AD5X projects and videos on Drive](https://drive.google.com/drive/folders/1iBH4NaD1UzzkZmyMnMOIZi8u8WlNmJnE).
+- **Printer help → Printers → Add printer** creates a [printer profile](docs/Printers.md) with its own bed size, nozzle, spool notes and handoff. New profiles use portable 3MFs. Select the matching machine and material presets in your slicer.
+
+## Draw a spinning top or a pet
+
+1. Open **Photo → Draw with SubQ**. Try “A blue battle spinning top with six fins and a gold star.” With **Quick top design** checked, SubQ chooses the style and your PC draws the parts. Uncheck it for a freeform illustration. For an offline starter, choose **Try a free top sketch**.
+2. Try “A cute little beagle dog” for a new picture. Select a paint color to change it locally. Choose **Keep picture → Draft from photo** when you like the drawing. For a working top with matched parts, start in **Tops & arena**.
+3. **Stop drawing** keeps your words. If a request runs out of drawing space, try **Try this idea on my PC** to carry the text into the local picture tool. Check the description before rendering. A stopped or incomplete request can use credits. The app waits for you to request another drawing.
 
 ## Watch a tutorial
 
@@ -26,15 +39,17 @@ The ZIP includes the five MP4s in `Tutorial videos`. Studio plays the same lesso
 
 ## Install on Windows 11
 
-1. [Download the full ZIP](https://drive.google.com/file/d/1JWnyWJvQYfNJf-lcwaU94-FF2p8XO421/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
+1. [Download the full ZIP](https://drive.google.com/file/d/1Dk2Tr37pggSC4-6vCaE02gAG9irfKWhx/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
 2. Check the [SHA-256 values](docs/Verification.md#sha-256). This installer is unsigned. Windows may show an unknown publisher. Keep Windows protections enabled. The PC needs WebGL 2.
-3. Run `Kaleb3DWork-Setup-0.6.0-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
-4. Open Kaleb3DWork from the child's Windows account. Each account has separate builds, settings and encrypted keys. Local mode needs no app login or API key.
-5. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Kaleb3DWork and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
+3. Run `Kaleb3DWork-Setup-0.7.0-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
+4. Open **Kaleb’s 3D Workbench** from the child's Windows account. Each account has separate builds, settings and encrypted keys. Local mode needs no app login or API key.
+5. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Workbench and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
 6. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.
 7. Set spending limits at the provider where available. A request may incur charges, including a second attempt to fix an invalid design. **Pause all paid AI calls** switches back to local tools. This is a user setting and anyone using the app can change it. Explore can still use the internet.
 
-**Local images are powered by Stability AI.** The installer includes the CPU engine and SD-Turbo model. No separate weights, cloud account or NVIDIA software are needed. If local image creation flags missing Windows libraries, use the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) and reopen the app. See [runtime and license](docs/engine-runtime.md).
+**If Setup looks idle**, look for a second window extracting the picture engine and lessons. Leave both windows open while it progresses. Use interactive setup. One silent installation on 0.6.0 returned code 2 and the cause remains unknown. [Read the Windows test notes](docs/Kaleb3DWork-0.6.0-release-notes.md#windows-11-installation-check).
+
+**Local images are powered by Stability AI.** The installer includes the CPU engine and SD-Turbo model. No separate weights, cloud account or NVIDIA software are needed. If local image creation flags missing Windows libraries, use the [Microsoft x64 Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170) and reopen the app. Allow several minutes for a CPU picture. See [runtime and license](docs/engine-runtime.md).
 
 ## Open a download
 
@@ -75,7 +90,7 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 - **Design** makes an idea picture. The 3D mesh is built only when requested. Try “A purple rocket for my desk, 85 mm tall, with gold fins.” Local pictures use a procedural render. A built-in shape has specific controls. New custom shapes use a limited set of solid boxes, cones, ellipsoids and cylinders. The app checks that the pieces join.
 - **Photo → Try dinosaur** loads a real two-picture SubQ draft offline. Choose **Build in 3D → Compare photo → Match my photos**. Preview the fit or keep the original. Try **Edit parts** to bend the tail. **Try biplane** and **Try submarine** demonstrate balance issues that can be improved under **Check my model → Try a display base**.
 - **Photo → Create on this PC** makes a 512 × 512 concept locally. **Edit picture → Remix on this PC** uses a picture as a starting point. The gentle option keeps more of the original. Check windows, lettering and small details before accepting. **Help me describe it with SubQ** explicitly sends the brief and any attached reference for prompt advice. Review the result before rendering. OpenAI generation is optional and separately billed.
-- **Draw with SubQ** makes a layered illustration. SubQ returns drawing commands. The app paints the pixels. Try editing the palette locally, requesting a change, or recoloring an imported picture. Keep the result only after comparing.
+- **Draw with SubQ** makes a layered illustration. SubQ returns drawing commands. The app paints the pixels. General drawings allow up to 24,000 generated tokens including reasoning. Quick tops allow 2,400. Try editing the palette locally, requesting a change, or recoloring an imported picture. Keep the result only after comparing.
 - **Draft from photo** offers a single-picture rounded solid with visible mask and chosen depth, a local two-photo solid for aligned front and right views, and a colored, editable sculpture planned by SubQ after explicit sharing. Use a white background, one complete object, and room around it. You can choose to fill enclosed highlights. Leave that option off for real holes. Hidden shape, dimensions and strength need review.
 - **Compare photo** shows the reference and the actual mesh. Try rotating, fitting locally, editing a shape or sending an explicit revision request with the six views. Failure notes let you correct a loose part on this PC or request help. Save versions to **My builds**. **Reopen picture** returns to the image tools.
 - **Make a picture tile** is a second option inside **Draft from photo**. It works offline. Try a high-contrast drawing with dark lines on white. Choose the size, color and base thickness, then build. Dark areas rise above the flat back. This makes a one-color relief.
@@ -94,9 +109,11 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 
 ### Source checkout
 
-The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.6.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 0.7.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
 
 Use Node 22.23 or a compatible newer LTS. No API key is required for local modeling.
+
+The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v0.7.0/Workbench-Samples-0.7.0.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-0.7.0.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
 
 The video files are intentionally excluded from Git. The player still shows the written steps when a recording is absent. To enable playback, restore `tag.webm`, `buddy.webm`, `spin.webm`, `print.webm` and `subq.webm` to `public/assets/` before building. The media QA scripts use the release workspace. See [publishing updated lessons](docs/Updates.md#keeping-tutorials-current).
 

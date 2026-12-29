@@ -51,9 +51,11 @@ try {
     assert.equal(digest(file), digest(path.join('release/win-unpacked', path.relative(temp, file))))
   const binary = fs.readFileSync(exe)
   assert.equal(binary.readUInt16LE(binary.readUInt32LE(60) + 4), 0x8664)
+  assert(binary.includes(Buffer.from(cfg.productName, 'utf16le')), 'Windows executable branding is missing')
   const packaged = JSON.parse(asar.extractFile(app, 'package.json'))
   assert.equal(packaged.version, cfg.version)
   assert.equal(packaged.main, cfg.main)
+  assert.equal(packaged.productName, cfg.productName)
   const files = asar.listPackage(app).map((p) => p.replaceAll('\\', '/').slice(1))
   const manifest = {}
   for (const file of files) {

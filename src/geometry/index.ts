@@ -484,7 +484,7 @@ export function exportSTL(model: Model): Uint8Array {
 }
 
 /** Minimal 3MF core package with separate per-color mesh objects and a build assembly. */
-export function export3MF(model: Model): Uint8Array {
+export function export3MF(model: Model, partColors = false): Uint8Array {
   const colors = [...new Set(model.parts.map((p) => matColor(p.color)))],
     colorIndex = new Map(colors.map((c, i) => [c, i]))
   const objects = model.parts
@@ -502,7 +502,9 @@ export function export3MF(model: Model): Uint8Array {
           `<triangle v1="${ids[0]}" v2="${ids[1]}" v3="${ids[2]}" pid="1" p1="${colorIndex.get(matColor(p.color))}"/>`,
         )
       }
-      return `<object id="${i + 2}" name="${xml(p.name)}" type="model"><mesh><vertices>${vertices.join('')}</vertices><triangles>${triangles.join('')}</triangles></mesh></object>`
+      // Some slicers only read part-level colors. Keep the verified AD5X payload unchanged.
+      const material = partColors ? ` pid="1" pindex="${colorIndex.get(matColor(p.color))}"` : ''
+      return `<object id="${i + 2}" name="${xml(p.name)}" type="model"${material}><mesh><vertices>${vertices.join('')}</vertices><triangles>${triangles.join('')}</triangles></mesh></object>`
     })
     .join('')
   const baseColors = colors
@@ -822,10 +824,10 @@ export function exportStl(model: Model): Uint8Array {
   validateStlRoundtrip(result)
   return result
 }
-export function export3mf(model: Model): Uint8Array {
+export function export3mf(model: Model, partColors = false): Uint8Array {
   const report = validateModel(model)
   if (!report.valid) throw new Error(`Cannot export invalid mesh: ${report.errors.join('; ')}`)
-  return export3MF(model)
+  return export3MF(model, partColors)
 }
 
 /** Counts connected triangle components after coordinate welding. */

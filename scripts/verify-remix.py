@@ -1,5 +1,6 @@
 """Slice the local exports in a separate Flash Studio profile. Never send a job."""
 import hashlib,json,sys,subprocess,re,zipfile
+import os, tempfile
 from pathlib import Path
 results=Path(sys.argv[1])
 run=json.loads(results.read_text())
@@ -19,10 +20,9 @@ for name in ['Edited','Imported','Nested']:
         conf=json.loads(archive.read('Metadata/project_settings.config'))
         assert conf['printer_model']=='Flashforge AD5X'
     if name=='Edited':assert digest(project)==run['export']
-    out=work/('slice-'+name)
-    out.mkdir()
+    out=Path(tempfile.mkdtemp(prefix='slice-'+name+'-',dir=work))
     with (out/'slice.log').open('wb') as log:
-        rc=subprocess.run(['/Applications/Flash Studio.app/Contents/MacOS/Flash Studio','--datadir',str(work/'ff'),'--debug','2','--outputdir',str(out),'--slice','0',str(project)],cwd=out,stdout=log,stderr=subprocess.STDOUT,timeout=300)
+        rc=subprocess.run([os.environ.get('KALEB_FLASH_CLI', '/Applications/Flash Studio.app/Contents/MacOS/Flash Studio'),'--datadir',str(work/'ff'),'--debug','2','--outputdir',str(out),'--slice','0',str(project)],cwd=out,stdout=log,stderr=subprocess.STDOUT,timeout=300)
     assert rc.returncode==0,(name,rc.returncode)
     gcode=out/'plate_1.gcode'
     code=gcode.read_text(errors='replace')

@@ -13,7 +13,7 @@ try {
   assert.equal(release.sha256, expected.sha256)
   assert.equal(release.file, expected.artifact)
   assert(!newer(release.version, expected.version))
-  assert(newer(release.version, '0.5.1'))
+  assert(newer(release.version, '0.6.0'))
   const { file } = await download(release, base, new AbortController().signal, () => {})
   await verifyDownload(release, file)
   const results = {
