@@ -1,10 +1,16 @@
 import { readFile } from './readFile'
 import { originalSize, editMesh } from './mesh'
 import { initialEdit } from './edits'
-import { pack, unpack, type Job } from './transport'
+import { finCoupon, finTrial } from '../print/fins'
+import { pack, unpack, unpackMesh, type Job } from './transport'
 import { printerProject } from '../ad5x'
 import { exportStl } from '../geometry'
 async function run(job: Job) {
+  if (job.kind === 'fins') {
+    const solid = job.solid === 'coupon' ? (await finCoupon()).stlSolid! : unpackMesh(job.solid)
+    const { model, ...result } = await finTrial(solid, job.pose, job.printer)
+    return { ...result, model: pack(model) }
+  }
   if (job.kind === 'read') return readFile(job.file, job.trail)
   if (job.kind === 'write') {
     const model = unpack(job.model)

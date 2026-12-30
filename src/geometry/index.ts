@@ -749,7 +749,7 @@ async function fuseColoredParts(parts: Part[]): Promise<{ parts: Part[]; stlSoli
       }
   }
 }
-function toManifold(
+export function toManifold(
   wasm: Awaited<ReturnType<typeof ManifoldModule>>,
   part: Part,
 ): InstanceType<typeof wasm.Manifold> {
@@ -786,7 +786,7 @@ function toManifold(
     }),
   )
 }
-function fromManifold(
+export function fromManifold(
   solid: InstanceType<Awaited<ReturnType<typeof ManifoldModule>>['Manifold']>,
   color: string,
   name: string,

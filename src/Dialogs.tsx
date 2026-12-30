@@ -33,6 +33,7 @@ import { jpeg, type Project, type Save } from './storage'
 import { measureMesh } from './analysis'
 import type { Model } from './geometry'
 import { views } from './Viewer'
+import { FinButton } from './print/FinLab'
 
 export const labels: Record<Provider | 'offline' | 'web', string> = {
   subq: 'SubQ',
@@ -603,6 +604,8 @@ export function Checkup({
         data.stats.footprint.toFixed(0) +
         ' square mm. Estimated uniform solid balance margin in mm (negative is outside base): ' +
         (data.stats.balance?.margin.toFixed(1) ?? 'unknown') +
+        '. Downward projected area (rough estimate in square mm): ' +
+        data.stats.overhang.toFixed(1) +
         '. Goal: ' +
         (reference || model.design.kind) +
         '. Tell me what to improve for durability.'
@@ -689,6 +692,7 @@ export function Checkup({
           </div>
         )}
       {data && <Balance stats={data.stats} width={model.dimensions[0]} depth={model.dimensions[1]} />}
+      {data && !candidate && <FinButton model={model} disabled={busy || building} />}
       {reply && <p className="note">{reply}</p>}
       <p className="hintText">
         These checks are estimates. Check the slice and test the printed part with a grown-up.

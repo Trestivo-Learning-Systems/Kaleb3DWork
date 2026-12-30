@@ -23,6 +23,7 @@ import {
 import type { Preferences } from '../contracts'
 import { enabled, message } from '../Dialogs'
 import type { Model } from '../geometry'
+import { FinButton } from '../print/FinLab'
 import { Viewer, views } from '../Viewer'
 import { initialEdit, mm, proposedEdit, type SavedRemix } from './edits'
 import { deleteCopy, loadCopy, saveCopy, listCopies, type Listing } from './library'
@@ -568,6 +569,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                     : 'The new project uses fresh PLA settings. Check supports and spools in Flash Studio.'
                   : 'Choose your printer, nozzle, supports and spool colors in the slicer.'}
               </p>
+              <FinButton model={model} disabled={!!busy || dirty} />
               {model.warnings.map((w, i) => (
                 <p className="rxWarning" key={i}>
                   {w}

@@ -12,16 +12,29 @@ export type WriteJob = {
   sampleMaterial?: import('../ad5x').TopMaterial
   printer: import('../print/profiles').Printer
 }
-export type Job = ReadJob | EditJob | WriteJob
+export type FinJob = {
+  kind: 'fins'
+  solid: ReturnType<typeof packMesh> | 'coupon'
+  pose: import('../print/fins').Pose
+  printer: import('../print/profiles').Printer
+}
+export type FinResult = Omit<import('../print/fins').FinTrial, 'model'> & { model: PackedModel }
+export type Job = ReadJob | EditJob | WriteJob | FinJob
 export type Opened = { model: PackedModel; original: [number, number, number]; edit: MeshEdit }
-export type Result<J extends Job> = J extends ReadJob ? InputResult : J extends EditJob ? Opened : Uint8Array
-function packMesh(g: BufferGeometry) {
+export type Result<J extends Job> = J extends ReadJob
+  ? InputResult
+  : J extends EditJob
+    ? Opened
+    : J extends FinJob
+      ? FinResult
+      : Uint8Array
+export function packMesh(g: BufferGeometry) {
   return {
     positions: g.getAttribute('position').array as Float32Array,
     indices: g.index!.array as Uint16Array | Uint32Array,
   }
 }
-function unpackMesh(m: ReturnType<typeof packMesh>) {
+export function unpackMesh(m: ReturnType<typeof packMesh>) {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(m.positions, 3))
   g.setIndex(new BufferAttribute(m.indices, 1))

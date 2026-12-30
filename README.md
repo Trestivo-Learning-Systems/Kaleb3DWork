@@ -1,4 +1,4 @@
-# Kaleb’s 3D Workbench 0.8.0
+# Kaleb’s 3D Workbench
 
 A login-free Windows 11 x64 studio for turning a picture into a small 3D design. Start with the Flashforge AD5X or add another printer. Try a hand spinner, build a modular arena or design a model from a picture.
 
@@ -7,6 +7,10 @@ A login-free Windows 11 x64 studio for turning a picture into a small 3D design.
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
 
 **Already running 0.6.0, 0.7.0 or 0.7.1?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
+
+## Try support fins in 0.9.0
+
+Choose **Check my model → Try support fins → Try a test piece**. For imported objects start at **Check six views**. Compare a plain copy and a copy with removable walls, broad feet and tiny teeth. The original stays editable. [See the experiment and AD5X and X2D slice results](docs/SupportFins.md).
 
 ## Make a model from a picture
 
