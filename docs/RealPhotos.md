@@ -1,6 +1,6 @@
 # From one or more pictures to a miniature
 
-Open **Real photos.html** in the extracted [Windows kit](../README.md#install-on-windows-11). The gallery works offline and includes both six-view sheets, all source photographs and overlays. Choose a photo or view to enlarge it. Press Escape to go back.
+In 1.0.0, start with **Photo → Draft from photo**. [See the four-view beagle test](Verification-1.0.0.md#photo-fit) or open **Design lab 1.0.0.html** in the extracted [Windows kit](../README.md#install-on-windows-11) for a guided first project.
 
 ## Start with one picture
 

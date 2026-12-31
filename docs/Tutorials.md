@@ -12,7 +12,7 @@
 
 [Watch SubQ to Flash Studio](https://drive.google.com/file/d/1eEmmUu2wT6A43h27waNorfwbsCL3aLXK/view?usp=drivesdk) · [Follow the six chapters](#subq-to-flash-studio)
 
-The lesson replays four saved AI answers. Watching uses no credits. To practice without an AI key, extract the Windows ZIP and open `Practice models/Submarine with base.3mf` as a project in Flash Studio. Try finding the support trees in **Preview**.
+The lesson replays four saved AI answers. Watching uses no credits. To practice without an AI key, extract the Windows ZIP and open `Design lab examples/Biscuit.3mf` as a project in Flash Studio. Try finding the support trees in **Preview**.
 
 To try the AI steps, have a grown-up connect Subquadratic in **Settings**. Live requests use credits and can produce different results. Try these prompts one at a time.
 

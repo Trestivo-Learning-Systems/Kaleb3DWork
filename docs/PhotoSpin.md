@@ -2,7 +2,7 @@
 
 [Watch Spin a dinosaur](https://drive.google.com/file/d/1c_PzXyExmbEHG0KpxC5lUKaKMukJWaNN/view?usp=drivesdk) · [Read the steps](Tutorials.md#spin-a-dinosaur)
 
-In Studio, choose **Photo → Dino spin**. The app loads twelve sample views in order at 95 mm. Close the exercise to leave your project alone, or use the scan and select Undo to go back. For manual practice, extract the entire [Windows ZIP](../README.md#install-on-windows-11) and open `Spin practice.html`. Keep the `Spin practice` folder beside the page so the twelve pictures load offline.
+In Studio, choose **Photo → Dino spin**. The app loads twelve sample views in order at 95 mm. Close the exercise to leave your project alone, or use the scan and select Undo to go back. To import the twelve pictures yourself, use `dino-01.png` through `dino-12.png` in [the sample image folder](../public/assets).
 
 ## Make a model of a toy
 

@@ -1,8 +1,12 @@
-# Workbench 1.0.0 · local Windows candidate
+# Kaleb’s 3D Workbench 1.0.0 for Windows 11 x64
 
-**December 31, 2026.** Built three Windows x64 candidates. The last one adds a local second pass for uneven multi-view fits. The public feed, GitHub and Drive were left unchanged. [Try Design lab](DesignLab.md).
+**December 31, 2026.** This release adds face-aligned details, a six-view Design coach and an extra local fitting pass for uneven multi-view matches. [Try Design lab](DesignLab.md).
+
+[Download the full Windows kit](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk) · [GitHub release](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/tag/v1.0.0) · [Previous public release](Verification-0.8.0.md)
 
 ## Install and try it
+
+If you have 0.6.0 or later, save your work and choose **Settings → Check for updates → Download update → Restart and install**. Keep the original installation scope. All-users updates need administrator approval. [Update instructions](Updates.md)
 
 1. For the family kit, choose **Extract All**, then open **Start Here.txt**. The ZIP includes the full installer, a standalone illustrated guide, five tutorial videos and four example designs in color 3MF and fused STL. To change the original individual parts of a sculpture, start it in **Design lab**. Files opened from the kit are editable mesh copies.
 2. On Windows, verify the file with `Get-FileHash -Algorithm SHA256` and compare the result with the matching value below. The executables are unsigned. Keep Windows protections on.
@@ -55,7 +59,7 @@ These exports came from the final packaged UI. Each fused STL had one watertight
 | `Kaleb3DWork-Setup-1.0.0-x64.exe` | `9bb1d3477da76da3e4707a18ac26c390cf6d827a68ad91a96022c5f8f0d17767` |
 | `Kaleb3DWork-Update-1.0.0-x64.exe` | `32f5a442516928ff39014fb4397c3dd74023b04e052a097f059b670d53831a4d` |
 
-The smaller update is for the updater only. No update manifest was signed or published.
+The smaller update is for the updater only. Workbench verifies the signed update manifest and checks the downloaded file against its SHA-256. The Windows executables have no Authenticode signature.
 
 ## Recheck the changes
 

@@ -1,57 +1,66 @@
-# Kaleb’s 3D Workbench 0.8.0 for Windows 11 x64
+# Kaleb’s 3D Workbench 1.0.0 for Windows 11 x64
 
-[Get the full Windows kit](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk) · [Installation](../README.md#install-on-windows-11) · [GitHub release](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/tag/v0.8.0) · [Previous release](Verification-0.7.1.md)
+**December 31, 2026.** This release adds face-aligned details, a six-view Design coach and an extra local fitting pass for uneven multi-view matches. [Try Design lab](DesignLab.md).
 
-## Try it
+[Download the full Windows kit](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk) · [GitHub release](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/tag/v1.0.0) · [Previous public release](Verification-0.8.0.md)
 
-Choose **Photo → Draft from photo → Draft and refine with SubQ**. Start with a picture of one object or a design you made in Workbench. Set the size and tell SubQ which details matter. Check the green outlines before spending credits. A right-side picture helps with depth. A rear photo and an extra front photo for an angled main view are optional.
+## Install and try it
 
-When a better fit passes the checks, compare **First shape** and **Closer fit**. Rotate the model and look for missing parts and tiny feet. Choose **Use this model** and save a copy. See the [illustrated workflow and evaluation](RealPhotos.md).
+If you have 0.6.0 or later, save your work and choose **Settings → Check for updates → Download update → Restart and install**. Keep the original installation scope. All-users updates need administrator approval. [Update instructions](Updates.md)
 
-For an existing editable photo sculpture choose **Revise with SubQ** or **Refine from photos**, then **Refine on this PC → Start local refinement**. Local refinement uses no key or credits. It works on the CPU and needs no separate tools. The optional extra front and rear references stay on the PC. SubQ can receive the main and right photos, your instructions, the parts and six renderings when you choose the online workflow.
+1. For the family kit, choose **Extract All**, then open **Start Here.txt**. The ZIP includes the full installer, a standalone illustrated guide, five tutorial videos and four example designs in color 3MF and fused STL. To change the original individual parts of a sculpture, start it in **Design lab**. Files opened from the kit are editable mesh copies.
+2. On Windows, verify the file with `Get-FileHash -Algorithm SHA256` and compare the result with the matching value below. The executables are unsigned. Keep Windows protections on.
+3. Use the full setup executable. For a shared PC, choose **All users** and have the administrator approve it. Open Workbench from the intended Windows account. Local tools work without a login. Configure optional AI services in that profile. Install Flash Studio separately.
+4. Try a badge, save a copy, close the app and reopen it. Verify the nozzle and printer, inspect the 3MF in Flash Studio, check IFS assignments and inspect the sliced layers before printing. Workbench does not send a job during this test.
 
-## What changed
+## Photo fit
 
-- A new photo fit adjusts one continuous surface to the confirmed outlines. It limits motion and rechecks the rebuilt solid, footprint, volume and balance before offering a change.
-- Parts remain editable. Recoloring, resizing and rotating preserve the fit. A shape edit clears the old adjustment. Refit after a change. Recovery can keep the underlying design when optional photo data is damaged.
-- SubQ can describe tapered forms and more complex subjects. A live response used a yes or no value for rounded box corners. The app now maps that form to a bounded radius and still rejects malformed sizes and unsupported fields.
+The same beagle plan and references were used in both runs. The second pass starts from the original editable shape. It runs locally for three or four sufficiently close references with an uneven fit. It uses a slightly finer deformation grid and gives more weight to the weakest view. The hard displacement and gradient limits stay in place. The app rebuilds and validates the real solid before it can replace the first pass.
 
-## What the scores mean
+| Reference | Original | First pass | Final |
+| --- | ---: | ---: | ---: |
+| Main picture | 85.2% | 89.3% | 90.2% |
+| Right | 91.5% | 93.7% | 93.9% |
+| Front | 89.2% | 92.2% | 92.6% |
+| Rear | 88.7% | 91.9% | 92.5% |
+| Average | 88.7% | 91.8% | 92.3% |
 
-Outline overlap measures the common area divided by the combined area of the two silhouettes. Cameras are estimated once per run. A high score cannot establish hidden geometry, colors, strength or print quality.
+The percentages measure intersection over union of the outline at each fixed camera. All four views were used for fitting and tuning. The supplementary views are generated concept references. These scores cannot establish accuracy on unseen pictures, hidden surfaces, details or strength. A separate main-only run measured 90.9%. Both runs used a recorded design and simulated provider review, preserved the STL byte for byte across reopening, repeated local fitting offline and produced AD5X toolpaths in Flash Studio.
 
-In the packaged app, an existing detailed beagle plan improved from **85.2% to 90.9%** with the original picture alone. A separate fit with three additional generated references averaged **91.8%**. All four pictures were used to adjust the model. The additional images are concept views of the same subject, so this test does not establish accuracy on unseen photos.
+A separate development test sent the built-in Biscuit sculpture, its six rendered views, measurements and a request to widen the ears to SubQ once. The final package replayed the recorded response against the identical request hash. The edit survived comparison, acceptance, undo and redo. A malformed suggestion left the original unchanged. The request used a test transport with the developer's stored credential. No credential is distributed in the kit.
 
-| Picture used in the four-view test | Start | After |
-| --- | ---: | ---: |
-| Main picture | 85.2% | 89.3% |
-| Right | 91.5% | 93.7% |
-| Front | 89.2% | 92.2% |
-| Rear | 88.7% | 91.9% |
+## Print checks
 
-Starting from a different, freshly generated SubQ plan changed the result. The recorded rounded-box draft replayed in the packaged app improved from **73.9% to 77.9%**. The packaged tests used recorded or supplied plans and simulated network responses to isolate local changes. Live SubQ calls separately exercised the draft and six-view review code.
+These exports came from the final packaged UI. Each fused STL had one watertight body, consistent winding, positive volume and a flat contact region. Margin is the distance from the projected center of mass to the edge of the convex footprint assuming uniform density. It does not measure adhesion, layer strength or dynamic balance.
 
-The full review of another new draft started at **66.5%** and finished at **70.9%** on the source image. For reproducibility, the first two real SubQ replies were reused only after matching their exact request digests. A third request reviewed the updated six-view sheet.
+| Example | Triangles | Contact | Margin | AD5X colors | Flash Studio estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Badge with lettering | 5,128 | 2,100 mm² | 14.0 mm | 2 | 35 min |
+| Paw stamp | 1,988 | 1,944 mm² | 18.0 mm | 2 | 38 min |
+| Name block with three edited faces | 5,380 | 1,944 mm² | 17.9 mm | 2 | 1 h 54 min |
+| Biscuit starter sculpture | 58,024 | 1,367 mm² | 16.3 mm | 4 | 32 h 27 min |
 
-A separate study used a reading lamp, armchair and swivel chair. On 12 real photographs withheld during fitting, the average rose from **61.9% to 76.9%**. Eleven improved. A rear chair view got worse. See [method and results](RealPhotos.md).
+- **Flash Studio** sliced the four actual AD5X 0.4 mm 3MFs. Filament colors and active tools matched the project files. The support setting was on and layer height was 0.20 mm.
+- **Bambu Studio** sliced a separate single-color project for each matching fused STL using the X2D 0.4 mm PLA presets. The native nozzle mappings were checked. X2D multicolor transfer was outside this test.
+- **Import and edit** covered a downloaded multi-object 3MF and a nested 881,862-triangle marketplace ZIP, plus a constructed OBJ archive. Sources retained their hashes. All three edited projects sliced for the AD5X.
 
-## Release checks
+## Software and package checks
 
-- Type checking, 291 automated tests and the dependency audit passed. [Adversarial checks](AdversarialQA.md) included cancellation, malformed replies, a disconnected part and damaged saved projects.
-- The Windows x64 packages passed archive checks. Electron on macOS exercised the application code from the Windows build in isolated profiles, including 36 QA Buddy cases, 15 desktop checks, update retention, profile migration from 0.7.1 and all five video lessons. The video resume check timed out once during parallel QA. It passed four consecutive reruns on the same package, including all 31 steps.
-- The prepared one-picture and four-picture projects and the rounded-box replay each reopened without an API key and exported a byte-identical STL after restart. Flash Studio on macOS sliced all three color projects with the AD5X 0.4 mm profile, plus 93 sample projects. No job went to a printer.
-
-## Installing
-
-For 0.6.0 or later, save your work and choose **Settings → Check for updates → Download update → Restart and install**. An administrator approves an all-users upgrade. For first installation or repair, extract the full ZIP. The [update guide](Updates.md) explains shared assets and account-specific data.
-
-The app verifies a signed update manifest. The Windows installers have no Authenticode signature, so Windows may show an unknown publisher. The build and tests ran on macOS. Native Windows setup, elevation, speed on the NucBox and physical printing remain unverified.
+- TypeScript passed. All 338 tests in 42 files, 36 QABuddy checks and 15 desktop smoke scenarios passed. The packaged detail run covered six starters, precise picking, a 20 mm span, a 60 mm cross-section, six radial copies, colored text, drawing and tracing on multiple faces, editing a copy and keeping the original.
+- Additional checks covered damaged projects and settings, interrupted writes, cancelled scans, duplicate photos, the 24-picture limit, a 12-photo reconstruction, stale provider replies, missing keys, small windows, printer profiles, support fins and tutorial playback. The macOS test host generated a local picture, remixed it without network calls and restored it after restart. The guide opened offline at widths of 360, 950 and 1366 pixels.
+- Separate test profiles migrated from 0.8.0 and 0.9.0 to the new core app. The saved rocket and spool notes carried over and the second user started empty. The full and update packages passed extraction, executable architecture, asset, Electron fuse and retained-resource checks. Each of the 19 ZIP entries passed CRC and SHA-256 checks against its source.
+- The Windows installers were built on macOS. Desktop automation ran the packaged app archive with macOS Electron. The remaining checks are Windows 11 installation, administrator elevation, the Windows credential vault and picture engine, in-place updating, actual hardware performance and physical prints.
 
 ## SHA-256
 
-| File | Bytes | SHA-256 |
-| --- | ---: | --- |
-| Kaleb3DWork-Setup-0.8.0-x64.exe | 1,880,768,960 | `c3cacdb2ecd87dfd5b64af72d3bd1d522ed0be115d32cc2d43743c805933e076` |
-| Kaleb3DWork-Windows-0.8.0.zip | 1,953,749,141 | `ba51f7e09c4b7e49f174b1a25a569d4db7aa1a312d3f08ae3a9e37b1e68fa9ae` |
-| Kaleb3DWork-Update-0.8.0-x64.exe | 156,447,667 | `0e43b41265b34e9e563bab45c79e35105fa73205c6e02a126c552ea1c5cdd7cc` |
-| Workbench-Samples-0.8.0.zip | 33,061,930 | `bec2c6095829eaeea422a711ab6220b81c332fbc0df9359e8381807667258d89` |
+| File | Digest |
+| --- | --- |
+| `Kaleb3DWork-DesignLab-Windows-1.0.0.zip` | `9f13ebfca19f445bfece6341154845fa4987b9028e811af462c6308c9a2e347c` |
+| `Kaleb3DWork-Setup-1.0.0-x64.exe` | `9bb1d3477da76da3e4707a18ac26c390cf6d827a68ad91a96022c5f8f0d17767` |
+| `Kaleb3DWork-Update-1.0.0-x64.exe` | `32f5a442516928ff39014fb4397c3dd74023b04e052a097f059b670d53831a4d` |
+
+The smaller update is for the updater only. Workbench verifies the signed update manifest and checks the downloaded file against its SHA-256. The Windows executables have no Authenticode signature.
+
+## Recheck the changes
+
+Use `npm run check`, `npm test` and `npm run build`, then `npm run qa:details` and `npm run qa:coach`. Coach QA defaults to a simulated response. Use `KALEB_ASAR` to select a packaged app archive and `DETAIL_MODELS` to keep the eight exported files in a new empty trial directory. `scripts/workbench-kit.py` assembles the optional family kit from a reviewed trial directory with its native slice receipts, packaged UI screenshots and existing verified lesson assets.

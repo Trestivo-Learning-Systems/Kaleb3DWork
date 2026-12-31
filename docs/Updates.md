@@ -13,7 +13,7 @@ Choose the current Windows account or all users in Setup. The all-users choice r
 3. When verification finishes, choose **Restart and install**, then **Close and update**. Setup keeps the original scope. Have a grown-up approve a shared-PC update and review any Windows warnings.
 4. Reopen the app and confirm the version under Settings. Check a saved project, play a video and test the picture engine. If setup is canceled, open the current app and try again. For repairs use the full installer.
 
-An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 0.8.0 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
+An update feed signature protects the app's download path. Windows publisher identification uses Authenticode. The 1.0.0 installers have no Authenticode signature. Keep Windows protections enabled. See [Windows publisher signing](WindowsSigning.md).
 
 ## Versions and cleanup
 
