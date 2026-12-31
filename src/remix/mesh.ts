@@ -1,10 +1,13 @@
+import { faceAxes } from './placement'
+import { checkStamp, stampSolid } from '../geometry/stamp'
 import { changedFit, tunePart } from '../samples/library'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import ManifoldModule from 'manifold-3d'
 import { validateModel, type Color, type Model, type Part } from '../geometry'
+import { letterSolid } from '../geometry/lettering'
 import type { Design } from '../contracts'
-import type { ImportedObject, ImportedPart, MeshEdit } from './types'
+import type { ImportedObject, ImportedPart, MeshEdit, PrecisionFeature } from './types'
 
 type Wasm = Awaited<ReturnType<typeof ManifoldModule>>
 type Solid = InstanceType<Wasm['Manifold']>
@@ -91,6 +94,71 @@ function checkEdit(object: ImportedObject, edit: MeshEdit) {
       throw new Error('Through-hole diameter must be from 0.1 to 210 mm, with a finite position.')
     if (Math.abs(x) > 105 || Math.abs(y) > 105)
       throw new Error('Through-hole center must stay within 105 mm of the centered model.')
+  }
+  if (edit.features !== undefined) {
+    if (!Array.isArray(edit.features) || edit.features.length > 32)
+      throw new Error('Use up to 32 saved precision features.')
+    const palette = new Set(normalizedColors)
+    const ids = new Set<string>()
+    for (const [i, f] of edit.features.entries()) {
+      if (
+        !f ||
+        typeof f.id !== 'string' ||
+        !f.id ||
+        f.id.length > 80 ||
+        typeof f.name !== 'string' ||
+        f.name.length > 48
+      )
+        throw new Error(`Feature ${i + 1} has an invalid name or ID.`)
+      if (ids.has(f.id)) throw Error('Two features have the same ID. Duplicate one of them again.')
+      ids.add(f.id)
+      if (f.operation === 'add' && f.color !== undefined) {
+        palette.add(normalizeColor(f.color, f.name))
+        if (palette.size > 4)
+          throw Error('That detail would need a fifth color. Choose one already on your model.')
+      }
+      if (
+        !['add', 'cut'].includes(f.operation) ||
+        !['cylinder', 'rounded-box', 'lettering', 'stamp'].includes(f.shape)
+      )
+        throw new Error(`Feature ${i + 1} has an unsupported operation or shape.`)
+      if (
+        ![f.x, f.y, f.z, f.width, f.depth, f.height, f.radius].every(finite) ||
+        Math.abs(f.x) > 210 ||
+        Math.abs(f.y) > 210 ||
+        f.z < -210 ||
+        f.z > 210 ||
+        f.width < 0.2 ||
+        f.width > 210 ||
+        f.depth < 0.2 ||
+        f.depth > 210 ||
+        f.height < 0.2 ||
+        f.height > 210 ||
+        f.radius < 0 ||
+        f.radius > Math.min(f.width, f.depth) / 2 ||
+        (f.angle !== undefined && (!finite(f.angle) || f.angle < -360 || f.angle > 360))
+      )
+        throw new Error(`Feature ${i + 1} dimensions must be finite and fit within the 210 mm workspace.`)
+      if (f.normal !== undefined) faceAxes(f.normal)
+      if (f.shape === 'stamp') checkStamp(f.mask)
+      if (
+        f.shape === 'lettering' &&
+        (typeof f.text !== 'string' ||
+          f.text.length > 18 ||
+          !/^(?=.*\S)[A-Za-z0-9 .+!?-]{1,18}$/.test(f.text))
+      )
+        throw new Error(
+          `Feature ${i + 1} lettering must be 1–18 allowed characters and include a letter or number.`,
+        )
+      if (
+        !Number.isInteger(f.target) ||
+        f.target < 0 ||
+        f.target >= object.parts.length + (edit.base > 0 ? 1 : 0)
+      )
+        throw new Error(`Feature ${i + 1} points to a missing mesh part.`)
+      if (f.operation === 'add' && f.z < -EPS)
+        throw new Error(`${f.name} would start below the build plate. Raise its bottom Z to 0 mm or higher.`)
+    }
   }
   return normalizedColors
 }
@@ -242,6 +310,68 @@ function fromManifold(solid: Solid, color: Color, name: string): Part {
   return { name, geometry, color }
 }
 
+// The translucent placement tool and the final boolean use the same geometry.
+function detailSolid(wasm: Wasm, input: PrecisionFeature): Solid {
+  const { normal, x, y, z } = input
+  const tilted = normal && (normal[0] !== 0 || normal[1] !== 0 || normal[2] !== 1)
+  const feature = tilted ? { ...input, x: 0, y: 0, z: 0 } : input
+  let tool: Solid
+  const angle = feature.angle ?? 0
+  if (feature.shape === 'stamp') {
+    tool = stampSolid(wasm, feature)
+  } else if (feature.shape === 'lettering') {
+    tool = letterSolid(wasm, { ...feature, angle })
+  } else if (feature.shape === 'cylinder') {
+    const cylinder = wasm.Manifold.cylinder(feature.height, feature.width / 2, feature.width / 2, 64, true)
+    try {
+      tool = cylinder.translate(feature.x, feature.y, feature.z + feature.height / 2)
+    } finally {
+      cylinder.delete()
+    }
+  } else {
+    const geom = new RoundedBoxGeometry(
+      feature.width,
+      feature.depth,
+      feature.height,
+      4,
+      Math.max(0.001, Math.min(feature.radius, feature.width / 2 - 0.001, feature.depth / 2 - 0.001)),
+    )
+    geom.rotateZ((angle * Math.PI) / 180)
+    geom.translate(feature.x, feature.y, feature.z + feature.height / 2)
+    try {
+      tool = toManifold(wasm, geom, feature.name || 'Feature')
+    } finally {
+      geom.dispose()
+    }
+  }
+
+  if (!tilted) return tool
+  try {
+    const frame = faceAxes(normal).setPosition(x, y, z)
+    return tool.transform(frame.elements)
+  } finally {
+    tool.delete()
+  }
+}
+
+export async function previewDetail(feature: PrecisionFeature) {
+  if (
+    ![feature.width, feature.depth, feature.height].every(
+      (v) => Number.isFinite(v) && v >= 0.2 && v <= 210,
+    ) ||
+    ![feature.x, feature.y, feature.z, feature.angle ?? 0, feature.radius].every(
+      (v) => Number.isFinite(v) && Math.abs(v) <= 360,
+    )
+  )
+    throw Error('Check the size and position.')
+  const tool = detailSolid(await manifold(), feature)
+  try {
+    return fromManifold(tool, '#777777', feature.name).geometry
+  } finally {
+    tool.delete()
+  }
+}
+
 async function applyBooleanEdits(
   parts: Part[],
   edit: MeshEdit,
@@ -362,17 +492,122 @@ async function applyBooleanEdits(
         throw new Error('The through-hole does not intersect any solid at that position.')
     }
 
+    // Keep color regions separately from the working union. Cuts operate on
+    // the whole target. Only the exposed addition receives a new filament.
+    const paint: { target: number; solid: Solid; color: Color; name: string }[] = []
+    for (const feature of edit.features || []) {
+      const tool = detailSolid(wasm, feature)
+      owned.add(tool)
+      if (feature.operation === 'add' && tool.boundingBox().min[2] < -EPS)
+        throw Error(feature.name + ' would stick out below the build plate. Move it up or make it smaller.')
+      if (feature.operation === 'cut') {
+        let removed = 0
+        for (let i = 0; i < solids.length; i++) {
+          const before = solids[i].volume()
+          const cut = solids[i].subtract(tool)
+          owned.add(cut)
+          if (cut.isEmpty() || cut.volume() <= EPS)
+            throw new Error(`${feature.name} would remove an entire mesh part. Reduce its size or move it.`)
+          removed += before - cut.volume()
+          solids[i] = cut
+        }
+        if (removed <= Math.max(EPS, solids.reduce((n, solid) => n + solid.volume(), 0) * 1e-8))
+          throw new Error(`${feature.name} misses the model. Move it over the part you want to cut.`)
+      } else {
+        const target = feature.target
+        const before = solids[target].volume()
+        const countShells = (solid: Solid) => {
+          const components = solid.decompose()
+          for (const component of components) owned.add(component)
+          return {
+            positive: components.filter((component) => component.volume() > EPS).length,
+            negative: components.filter((component) => component.volume() < -EPS).length,
+          }
+        }
+        const beforeTargetShells = countShells(solids[target])
+        const assemblyBefore = wasm.Manifold.union(solids)
+        owned.add(assemblyBefore)
+        const beforeAssemblyShells = countShells(assemblyBefore)
+        const added = solids[target].add(tool)
+        owned.add(added)
+        if (added.volume() <= before + EPS)
+          throw new Error(
+            `${feature.name} is hidden inside the selected mesh part. Move it so some of it sticks out.`,
+          )
+        const afterTargetShells = countShells(added)
+        if (afterTargetShells.positive > beforeTargetShells.positive)
+          throw new Error(`${feature.name} would float free. Move its base into the selected mesh part.`)
+        if (afterTargetShells.negative < beforeTargetShells.negative)
+          throw new Error(
+            `${feature.name} would fill or damage a cavity shell. Move it onto an outside surface.`,
+          )
+        for (let i = 0; i < solids.length; i++) {
+          if (i === target) continue
+          const beforeOverlap = solids[target].intersect(solids[i])
+          owned.add(beforeOverlap)
+          const afterOverlap = added.intersect(solids[i])
+          owned.add(afterOverlap)
+          const tolerance = Math.max(EPS, solids[i].volume() * 1e-8)
+          if (afterOverlap.volume() > beforeOverlap.volume() + tolerance)
+            throw new Error(
+              `${feature.name} would overlap another color part. Move it onto an exposed area of the selected part.`,
+            )
+        }
+        const assemblyParts = solids.slice()
+        assemblyParts[target] = added
+        const assemblyAfter = wasm.Manifold.union(assemblyParts)
+        owned.add(assemblyAfter)
+        const afterAssemblyShells = countShells(assemblyAfter)
+        if (afterAssemblyShells.positive > beforeAssemblyShells.positive)
+          throw new Error(
+            `${feature.name} would add a loose shell to the whole model. Move it into the chosen part.`,
+          )
+        if (afterAssemblyShells.negative < beforeAssemblyShells.negative)
+          throw new Error(
+            `${feature.name} would damage a cavity shell in the model. Move it onto an exposed surface.`,
+          )
+        const color = feature.color && normalizeColor(feature.color, feature.name)
+        if (color && color !== (colors[target] ?? colors[0])) {
+          const visible = tool.subtract(assemblyBefore)
+          owned.add(visible)
+          if (visible.isEmpty() || visible.volume() <= EPS)
+            throw Error('Move the detail onto the outside of the model.')
+          paint.push({ target, name: feature.name, solid: visible, color })
+        }
+        solids[target] = added
+      }
+    }
+
+    const cores = solids.slice()
+    const layers: Part[] = []
+    for (const layer of paint) {
+      const { target } = layer
+      const ink = cores[target].intersect(layer.solid)
+      owned.add(ink)
+      if (ink.isEmpty() || ink.volume() <= EPS)
+        throw Error('A later cut removes the entire ' + layer.name + ' detail. Move or remove that detail.')
+      const remaining = cores[target].subtract(ink)
+      owned.add(remaining)
+      if (remaining.isEmpty() || remaining.volume() <= EPS)
+        throw Error('A new color covers the original part. Try less overlap.')
+      cores[target] = remaining
+      layers.push({ ...fromManifold(ink, layer.color, layer.name), featureTarget: target })
+    }
     const result = parts.map((part, i) => {
-      const resultPart = fromManifold(solids[i], part.color, part.name)
+      const resultPart = fromManifold(cores[i], part.color, part.name)
       if (!resultPart.geometry.getAttribute('position').count)
         throw new Error(`${part.name} was lost during the solid edit.`)
       return resultPart
     })
-    if (basePart) result.push(fromManifold(solids[solids.length - 1], basePart.color, basePart.name))
+    if (basePart) result.push(fromManifold(cores[cores.length - 1], basePart.color, basePart.name))
+    result.push(...layers)
     const combined = wasm.Manifold.union(solids)
     owned.add(combined)
     const components = combined.decompose()
-    const singleSolid = components.length === 1 && !combined.isEmpty() && combined.volume() > EPS
+    const singleSolid =
+      components.filter((component) => component.volume() > EPS).length === 1 &&
+      !combined.isEmpty() &&
+      combined.volume() > EPS
     for (const component of components) owned.add(component)
     const stlSolid = singleSolid ? fromManifold(combined, '#777777', 'fused STL solid').geometry : undefined
     return { parts: result, stlSolid }
@@ -394,7 +629,8 @@ export async function editMesh(object: ImportedObject, edit: MeshEdit): Promise<
   const preflight = transformedParts(object, edit, colors)
   let parts = preflight
   let stlSolid: THREE.BufferGeometry | undefined
-  const needsBoolean = edit.bottomCut > 0 || edit.base > 0 || Boolean(edit.hole)
+  const needsBoolean =
+    edit.bottomCut > 0 || edit.base > 0 || Boolean(edit.hole) || Boolean(edit.features?.length)
   if (needsBoolean) {
     const result = await applyBooleanEdits(preflight, edit, colors)
     parts = result.parts

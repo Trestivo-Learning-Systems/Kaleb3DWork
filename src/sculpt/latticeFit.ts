@@ -536,6 +536,7 @@ function capControls(
   edges: Array<[number, number]>,
   grid: PhotoLattice,
   limit: number,
+  focus: boolean,
   hidden?: XYZ,
 ) {
   for (let i = 0; i < controls.length; i += 3) {
@@ -558,7 +559,7 @@ function capControls(
   }
   // Soften a local crease without shrinking an unrelated correction across
   // the object. Each adjustment is a convex blend of two bounded controls.
-  const localLimit = grid.spacing * (hidden ? 0.12 : 0.19)
+  const localLimit = grid.spacing * (hidden ? 0.12 : focus ? 0.245 : 0.19)
   for (let pass = 0; pass < 3; pass++) {
     for (const [a, b] of edges) {
       const dx = controls[a] - controls[b],
@@ -600,6 +601,7 @@ export async function fitPhotoLattice(
   model: Model,
   registration: Registration,
   stop: () => void,
+  mode: 'balanced' | 'weakest' = 'balanced',
 ): Promise<PhotoLattice | undefined> {
   stop()
   const geometry = model.stlSolid,
@@ -648,13 +650,18 @@ export async function fitPhotoLattice(
     high.some((v, axis) => v <= low[axis])
   )
     return
-  const spacing = clamp(longest / 11.5, 6.5, 23),
+  // A fresh, slightly finer lattice lets the difficult view move small contours
+  // without moving an entire neighboring part. Both solves start at the source.
+  const focus = mode === 'weakest' && targets.length >= 3
+  const spacing = clamp(longest / (focus ? 12.5 : 11.5), 6.5, 23),
     origin = low.map((mm) => (Math.floor(mm / spacing) - 3) * spacing) as XYZ
   const shape = high.map((mm, i) => Math.ceil((mm - origin[i]) / spacing) + 4) as XYZ
   const fadeMM = clamp(longest / 10, 6, 14)
   const grid: PhotoLattice = { spacing, origin, shape, fadeMM, control: [] }
   const latticeEdges = neighbors(grid),
     single = targets.length === 1
+  // Three or more views constrain depth. A second pass may let corners move
+  // more independently, with the same hard displacement and gradient caps.
   const limit = Math.min(single ? 2.7 : 4.5, longest * (single ? 0.036 : 0.055))
   let controls = new Float64Array(shape[0] * shape[1] * shape[2] * 3)
   async function projections(v: Float64Array) {
@@ -678,7 +685,7 @@ export async function fitPhotoLattice(
     const rows = projected.flatMap((p, i) => {
       // A shared fit should spend more of its correction on the most
       // mismatched views, without erasing agreement already established.
-      const priority = 1 + 5 * clamp((mean - current[i]) / 0.075, 0, 1)
+      const priority = 1 + (focus ? 12 : 5) * clamp((mean - current[i]) / 0.075, 0, 1)
       return matchRows(points, triangles, p, targetEdges[i], grid, single, priority)
     })
     if (rows.length < 20) break
@@ -686,7 +693,7 @@ export async function fitPhotoLattice(
     let accepted = false
     for (const weight of [1.06, 0.59, 0.28]) {
       const next = controls.map((value, i) => value + weight * update[i])
-      capControls(next, latticeEdges, grid, limit, single ? projected[0].away : undefined)
+      capControls(next, latticeEdges, grid, limit, focus, single ? projected[0].away : undefined)
       const candidate = await projections(await deform(points, basis, grid, next, stop))
       const fit = scores(candidate)
       if (

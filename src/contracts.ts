@@ -23,6 +23,7 @@ export type SculptForm = SculptBase &
 export type Sculpt = { forms: SculptForm[]; palette: [string, string, string, string] }
 export type Design = {
   sculpt?: Sculpt
+  smoothCurves?: boolean
   // Locally fitted displacement field, only for its matching editable geometry.
   photoFit?: import('./geometry/photoLattice').PhotoFit
   // Local correction in quarter turns around the vertical axis.
@@ -133,7 +134,9 @@ export interface Studio {
   watchLesson: (id: string) => Promise<void>
   onClosing: (ready: () => Promise<void>) => void
   art: (request: import('./picture/types').PictureRequest) => Promise<import('./picture/types').Art>
-  refine: (request: SculptRequest) => Promise<{ design: Design; observation: string; change: string }>
+  refine: (
+    request: SculptRequest | StudioEditRequest,
+  ) => Promise<{ design: Design; observation: string; change: string }>
   sculpt: (request: SculptRequest) => Promise<SculptReply>
   settings: () => Promise<Preferences>
   update: (change: PreferenceChange) => Promise<Preferences>
@@ -181,3 +184,11 @@ export type SculptRequest = {
   view: 'front' | 'angle'
 }
 export type SculptReply = { design: Design; message: string }
+
+export type StudioEditRequest = Omit<SculptRequest, 'front' | 'side'> & {
+  intent: 'edit'
+  sheet: string
+  current: Design
+  front?: never
+  side?: never
+}

@@ -313,7 +313,7 @@ export async function autoReview(
       })
     }
     progress('Matching the curves to your pictures on this computer…')
-    const fitted = await refineSurface(first, best, registration, stop)
+    const fitted = await refineSurface(first, best, registration, stop, progress)
     if (fitted !== best) {
       best = fitted
       notes.push({

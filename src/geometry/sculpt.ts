@@ -33,6 +33,7 @@ export async function buildSculpt(
     throw new Error('Every sculpture palette color must be six-digit hexadecimal.')
 
   const size = Number.isFinite(design.size) ? Math.max(20, Math.min(180, design.size)) : 70
+  const fineCurves = design.smoothCurves === true
   const forms = sculpt.forms.flatMap((form) => {
     validateForm(form)
     const copies: Array<{
@@ -69,8 +70,8 @@ export async function buildSculpt(
       try {
         solid =
           entry.sourceForm.shape === 'tube'
-            ? makeTubeSolid(wasm, entry.sourceForm.path, owned)
-            : toManifold(wasm, makeFormGeometry(entry.sourceForm))
+            ? makeTubeSolid(wasm, entry.sourceForm.path, owned, fineCurves)
+            : toManifold(wasm, makeFormGeometry(entry.sourceForm, fineCurves))
       } catch (error) {
         throw new Error(`Form “${entry.label}” is not a closed solid. ${errorText(error)}`)
       }
@@ -329,19 +330,33 @@ export function validateForm(form: SculptForm): void {
   }
 }
 
-function makeFormGeometry(form: SculptForm): THREE.BufferGeometry {
+// Keep the original tessellation for saved work until the maker opts in.
+// The finer mesh uses more segments on broad curves, bounded for laptop CPUs.
+function curveSides(span: number, minimum = 32, maximum = 80) {
+  return Math.max(
+    minimum,
+    Math.min(maximum, 4 * Math.ceil(Math.PI / Math.acos(1 - 0.08 / Math.max(1, span)) / 4)),
+  )
+}
+function makeFormGeometry(form: SculptForm, fine: boolean): THREE.BufferGeometry {
   if (form.shape === 'tube') throw new Error('Tube forms require their variable-radius curve builder.')
-  if (form.shape === 'loft') return loftGeometry(form.sections)
+  if (form.shape === 'loft') return loftGeometry(form.sections, fine)
   const [x, y, z] = form.size
+  const sides = fine ? curveSides(Math.max(x, y, form.shape === 'ball' ? z : 0), 40) : 32
   let geometry: THREE.BufferGeometry
-  if (form.shape === 'ball') geometry = new THREE.SphereGeometry(1, 32, 24).scale(x / 2, y / 2, z / 2)
+  if (form.shape === 'ball')
+    geometry = new THREE.SphereGeometry(1, sides, fine ? Math.max(28, sides / 2) : 24).scale(
+      x / 2,
+      y / 2,
+      z / 2,
+    )
   else if (form.shape === 'box') {
     geometry =
       form.round && form.round > 0
-        ? new RoundedBoxGeometry(x, y, z, 5, form.round)
+        ? new RoundedBoxGeometry(x, y, z, fine ? 8 : 5, form.round)
         : new THREE.BoxGeometry(x, y, z)
   } else {
-    geometry = new THREE.CylinderGeometry(1, 1, z, 32)
+    geometry = new THREE.CylinderGeometry(1, 1, z, sides)
     geometry.scale(x / 2, 1, y / 2)
     geometry.rotateX(Math.PI / 2)
   }
@@ -354,9 +369,14 @@ function makeFormGeometry(form: SculptForm): THREE.BufferGeometry {
   return geometry
 }
 
-function makeTubeSolid(wasm: Wasm, path: Array<[number, number, number, number]>, owned: Set<Solid>): Solid {
+function makeTubeSolid(
+  wasm: Wasm,
+  path: Array<[number, number, number, number]>,
+  owned: Set<Solid>,
+  fine: boolean,
+): Solid {
   const joints = path.map(([x, y, z, radius]) => {
-    const raw = wasm.Manifold.sphere(radius, 24)
+    const raw = wasm.Manifold.sphere(radius, fine ? curveSides(radius * 2, 32, 48) : 24)
     owned.add(raw)
     const sphere = raw.translate(x, y, z)
     owned.add(sphere)
@@ -371,7 +391,10 @@ function makeTubeSolid(wasm: Wasm, path: Array<[number, number, number, number]>
   return union(wasm, segments, owned)
 }
 
-function loftGeometry(sections: Array<[number, number, number, number, number]>): THREE.BufferGeometry {
+function loftGeometry(
+  sections: Array<[number, number, number, number, number]>,
+  fine: boolean,
+): THREE.BufferGeometry {
   const samples = 24
   const rows: Array<[number, number, number, number, number]> = []
   for (let i = 0; i < sections.length - 1; i++) {
@@ -389,7 +412,7 @@ function loftGeometry(sections: Array<[number, number, number, number, number]>)
     }
   }
   rows.push(sections[sections.length - 1])
-  const radial = 32
+  const radial = fine ? curveSides(2 * Math.max(...sections.flatMap((r) => r.slice(3))), 40, 64) : 32
   const vertices: number[] = []
   const indices: number[] = []
   for (const [z, cx, cy, rx, ry] of rows) {

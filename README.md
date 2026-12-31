@@ -8,6 +8,12 @@ A login-free Windows 11 x64 studio for turning a picture into a small 3D design.
 
 **Already running 0.6.0, 0.7.0 or 0.7.1?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
 
+## Try Design lab in the local 1.0.0 build
+
+Make a sculpture part by part or open a downloaded model and work on a copy. Place colored letters, drawings, bores and slots on a face. Use the ruler to look inside, or ask Design coach to review six angles. [Try a name badge and a three-sided project](docs/DesignLab.md) · [Read the 1.0.0 test report](docs/Verification-1.0.0.md)
+
+The public download above is still 0.8.0. These tools are in the local 1.0.0 candidate.
+
 ## Try support fins in 0.9.0
 
 Choose **Check my model → Try support fins → Try a test piece**. For imported objects start at **Check six views**. Compare a plain copy and a copy with removable walls, broad feet and tiny teeth. The original stays editable. [See the experiment and AD5X and X2D slice results](docs/SupportFins.md).

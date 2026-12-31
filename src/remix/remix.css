@@ -402,3 +402,71 @@
 .rxPreview .dragHint {
   display: none;
 }
+.rxFeature,
+.rxFeatureEditor {
+  display: grid;
+  gap: 7px;
+  border: 1px solid #c9e3df;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 10px 0;
+  background: #f5fbfa;
+}
+.rxFeature small {
+  line-height: 1.35;
+}
+.rxPresets {
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+}
+.rxAxes.rxFeatureDims {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 10px;
+}
+.rxFeatureDims .rxNumber {
+  align-items: stretch;
+  margin: 4px 0;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.rxFeatureDims .rxNumber input {
+  width: 100%;
+  min-width: 0;
+}
+
+.inkPicker label,
+.inkPicker > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.inkPicker button {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1px solid #263d5033;
+}
+.inkPicker button[aria-pressed='true'] {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.inkPicker input[type='color'] {
+  padding: 0;
+  width: 40px;
+  height: 30px;
+  border: 0;
+  cursor: pointer;
+}
+
+.rxSize {
+  pointer-events: none;
+}
+.rxToolStatus.add {
+  color: #174bb4;
+}
+.rxToolStatus.cut {
+  color: #a03912;
+}

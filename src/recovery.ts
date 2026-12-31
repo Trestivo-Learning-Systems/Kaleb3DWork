@@ -34,6 +34,7 @@ export function usableProject(input: unknown): input is Project {
     if (
       !d ||
       !kinds.includes(d.kind) ||
+      (d.smoothCurves !== undefined && typeof d.smoothCurves !== 'boolean') ||
       typeof d.name !== 'string' ||
       !range(d.size, 20, 180) ||
       !color(d.accent) ||

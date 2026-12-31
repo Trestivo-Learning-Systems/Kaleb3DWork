@@ -23,6 +23,28 @@ export type MeshEdit = {
   bottomCut: number
   base: number
   hole?: { diameter: number; x: number; y: number }
+  /** Parametric, face-aligned features in finished-model millimetres. */
+  features?: PrecisionFeature[]
+}
+export type PrecisionFeature = {
+  id: string
+  name: string
+  operation: 'add' | 'cut'
+  shape: 'cylinder' | 'rounded-box' | 'lettering' | 'stamp'
+  x: number
+  y: number
+  z: number
+  width: number
+  depth: number
+  height: number
+  radius: number
+  target: number
+  text?: string
+  mask?: string
+  /** Unit direction out of the selected surface. Omitted on vertical legacy tools. */
+  normal?: [number, number, number]
+  angle?: number
+  color?: string
 }
 
 export type ModelFile = { name: string; data: Uint8Array }

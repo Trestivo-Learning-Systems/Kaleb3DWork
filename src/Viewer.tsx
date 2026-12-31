@@ -1,10 +1,12 @@
+import { DetailLens } from './inspect/DetailLens'
+import type { Point } from './inspect/sections'
 import { usePrinter } from './print/Printers'
 import { type Printer, checkSize } from './print/profiles'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
-import { Minus, Plus, RotateCcw, Rotate3d, Grid2x2 } from 'lucide-react'
+import { Minus, Plus, RotateCcw, Rotate3d, Grid2x2, Ruler } from 'lucide-react'
 import type { Model } from './geometry'
 
 export const cameras = {
@@ -94,7 +96,7 @@ function sceneFor(model: Model) {
     })
     sun.shadow.dispose()
   }
-  return { scene, camera, aim, size, center, dispose }
+  return { scene, camera, aim, size, center, group, dispose }
 }
 export function views(model: Model) {
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
@@ -165,8 +167,35 @@ function printerGrid(p: Printer, fits: boolean) {
     }),
   )
 }
-export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: View }) {
+type ViewProps = {
+  model: Model
+  initial?: View
+  pickPoint?: (point: Point, partIndex: number, normal: Point) => void
+  placement?: { geometry: T.BufferGeometry; cutting: boolean }
+  inspect?: boolean
+  cameraLabelPrefix?: string
+  pins?: Point[]
+  finish?: 'Color' | 'Clay' | 'Edges'
+}
+export function Viewer({
+  model,
+  initial = 'Angle',
+  pickPoint,
+  placement,
+  inspect,
+  pins,
+  cameraLabelPrefix,
+  finish = 'Color',
+}: ViewProps) {
   const { printer } = usePrinter()
+  const [opened, setOpened] = useState(false)
+  const showPlacement = useRef<(part: ViewProps['placement']) => void>(undefined)
+  const picker = useRef(pickPoint)
+  const markers = useRef(pins)
+  const overlay = useRef<SVGSVGElement>(null)
+  const update = useRef<(style: ViewProps['finish']) => void>(undefined)
+  picker.current = pickPoint
+  markers.current = pins
   const host = useRef<HTMLDivElement>(null)
   const service = useRef<{ zoom: (n: number) => void; reset: (view: View) => void; grid: () => void } | null>(
     null,
@@ -186,7 +215,7 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = T.PCFShadowMap
     el.appendChild(renderer.domElement)
-    const { scene, camera, aim, size, center, dispose } = sceneFor(model)
+    const { scene, camera, aim, size, center, group, dispose } = sceneFor(model)
     const plate = new T.Mesh(
       new T.PlaneGeometry(size * 4, size * 4),
       new T.ShadowMaterial({ opacity: 0.16, color: 0x204051 }),
@@ -207,15 +236,114 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
         camera.lookAt(0, 0, 0)
       }
     }
-    if (initial === 'Angle') start()
-    else aim(initial, el.clientWidth / el.clientHeight, 1.47)
+    const orient = (view: View) => {
+      if (view === 'Angle') start()
+      else aim(view, el.clientWidth / el.clientHeight, 1.47)
+      if (view === 'Top') {
+        camera.up.set(0, 0, 1)
+        camera.position.y = -size * 0.00001
+        camera.lookAt(0, 0, 0)
+      }
+    }
+    orient(initial)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.enablePan = false
+    controls.enablePan = true
+    controls.zoomToCursor = true
     controls.minZoom = 0.29
-    controls.maxZoom = 5
+    controls.maxZoom = 32
     controls.rotateSpeed = 0.72
     controls.zoomSpeed = 0.86
-    const render = () => renderer.render(scene, camera)
+    const render = () => {
+      renderer.render(scene, camera)
+      if (!overlay.current) return
+      const px = (markers.current ?? []).map((p) => {
+        const v = new T.Vector3(...p).sub(center).project(camera)
+        return [((1 + v.x) * el.clientWidth) / 2, ((1 - v.y) * el.clientHeight) / 2]
+      })
+      const line = overlay.current.querySelector('line')!
+      const nodes = overlay.current.querySelectorAll('g')
+      nodes.forEach((node, i) => {
+        node.style.display = px[i] ? '' : 'none'
+        if (px[i]) node.setAttribute('transform', 'translate(' + px[i].join(' ') + ')')
+      })
+      line.style.display = px.length === 2 ? '' : 'none'
+      if (px.length === 2)
+        for (const [i, [x, y]] of px.entries()) {
+          line.setAttribute('x' + (i + 1), String(x))
+          line.setAttribute('y' + (i + 1), String(y))
+        }
+    }
+    update.current = (style) => {
+      group.children.forEach((o, i) => {
+        const mat = (o as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>).material
+        mat.color.set(style === 'Clay' ? 0xdbcbb4 : style === 'Edges' ? 0x185d67 : model.parts[i].color)
+        mat.wireframe = style === 'Edges'
+      })
+      render()
+    }
+    // Outside the pick group so a second click always hits the original surface.
+    let ghost: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> | undefined
+    showPlacement.current = (part) => {
+      if (ghost) {
+        scene.remove(ghost)
+        ghost.geometry.dispose()
+        ghost.material.dispose()
+        ghost = undefined
+      }
+      if (part) {
+        const material = new T.MeshBasicMaterial({
+          color: part.cutting ? 0xff6037 : 0x155cf8,
+          transparent: true,
+          opacity: 0.68,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+        })
+        ghost = new T.Mesh(part.geometry, material)
+        ghost.position.copy(group.position)
+        scene.add(ghost)
+      }
+      render()
+    }
+    const canvas = renderer.domElement,
+      ray = new T.Raycaster()
+    let down: { id: number; x: number; y: number } | undefined
+    canvas.addEventListener('pointerdown', (e) => {
+      down =
+        picker.current && e.button === 0 && e.isPrimary && !e.shiftKey && !e.ctrlKey && !e.metaKey
+          ? { id: e.pointerId, x: e.clientX, y: e.clientY }
+          : undefined
+    })
+    canvas.addEventListener('pointermove', (e) => {
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down = undefined
+    })
+    canvas.addEventListener('pointercancel', () => {
+      down = undefined
+    })
+    canvas.addEventListener('pointerup', (e) => {
+      const hit = down
+      down = undefined
+      if (
+        !picker.current ||
+        !hit ||
+        e.pointerId !== hit.id ||
+        Math.hypot(e.clientX - hit.x, e.clientY - hit.y) > 4
+      )
+        return
+      const b = canvas.getBoundingClientRect()
+      ray.setFromCamera(
+        new T.Vector2((2 * (e.clientX - b.x)) / b.width - 1, 1 - (2 * (e.clientY - b.y)) / b.height),
+        camera,
+      )
+      const found = ray.intersectObjects(group.children, false)[0]
+      if (found?.face)
+        picker.current(
+          found.point.clone().add(center).toArray(),
+          group.children.indexOf(found.object),
+          found.face.normal.clone().transformDirection(found.object.matrixWorld).toArray(),
+        )
+    })
     controls.addEventListener('change', render)
     const resize = () => {
       if (!el.clientWidth || !el.clientHeight) return
@@ -233,8 +361,8 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
     }
     service.current = {
       reset: (view) => {
-        if (view === 'Angle') start()
-        else aim(view, el.clientWidth / el.clientHeight, 1.47)
+        controls.target.set(0, 0, 0)
+        orient(view)
         controls.update()
         render()
       },
@@ -243,7 +371,7 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
         render()
       },
       zoom: (n) => {
-        camera.zoom = T.MathUtils.clamp(camera.zoom * n, 0.29, 5)
+        camera.zoom = T.MathUtils.clamp(camera.zoom * n, 0.29, 32)
         camera.updateProjectionMatrix()
         render()
       },
@@ -253,6 +381,8 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
     resize()
     return () => {
       service.current = null
+      showPlacement.current = undefined
+      update.current = undefined
       observer.disconnect()
       controls.dispose()
       dispose()
@@ -261,12 +391,41 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
       renderer.domElement.remove()
     }
   }, [model, initial, printer])
+  useEffect(() => {
+    showPlacement.current?.(placement)
+  }, [placement, model, initial, printer])
+  useEffect(() => {
+    update.current?.(finish)
+  }, [pins, finish, model, initial, printer])
   return (
     <>
-      <div className="viewCanvas" ref={host} aria-label="3D model. Drag to turn and scroll to zoom.">
+      <div
+        className="viewCanvas"
+        style={pickPoint ? { cursor: 'crosshair' } : undefined}
+        ref={host}
+        aria-label="3D model. Drag to turn and scroll to zoom."
+      >
         {failure && <p>Turn on graphics acceleration to inspect your model.</p>}
       </div>
+      {pins && (
+        <svg ref={overlay} className="lensPins" aria-hidden="true">
+          <line stroke="#ff7041" strokeWidth="3" strokeDasharray="6 3" />
+          {['A', 'B'].map((letter) => (
+            <g key={letter}>
+              <circle r="6" stroke="#fff" strokeWidth="2" fill="#ff7041" />
+              <text x="8" y="-9">
+                {letter}
+              </text>
+            </g>
+          ))}
+        </svg>
+      )}
       <div className="viewBar">
+        {inspect && (
+          <button title="Measure and look inside" className="lensOpen" onClick={() => setOpened(true)}>
+            <Ruler />
+          </button>
+        )}
         <button title="Zoom in" onClick={() => service.current?.zoom(1.2)}>
           <Plus />
         </button>
@@ -282,7 +441,11 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
       </div>
       <div className="angleBar">
         {(Object.keys(cameras) as View[]).map((v) => (
-          <button key={v} onClick={() => service.current?.reset(v)}>
+          <button
+            key={v}
+            aria-label={cameraLabelPrefix ? cameraLabelPrefix + v : undefined}
+            onClick={() => service.current?.reset(v)}
+          >
             {v}
           </button>
         ))}
@@ -290,6 +453,7 @@ export function Viewer({ model, initial = 'Angle' }: { model: Model; initial?: V
       <span className="dragHint">
         <Rotate3d size={17} /> Drag to turn
       </span>
+      {opened && <DetailLens model={model} close={() => setOpened(false)} />}
     </>
   )
 }

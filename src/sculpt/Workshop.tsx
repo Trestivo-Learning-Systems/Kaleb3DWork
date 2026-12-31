@@ -24,13 +24,16 @@ import {
 } from 'lucide-react'
 import { jpeg, type Project } from '../storage'
 import { type Model } from '../geometry'
+import { previewModel } from '../studio/build'
 import { views, Viewer } from '../Viewer'
 import type { Design, Preferences, SculptRequest, SculptReply } from '../contracts'
 import { enabled, message } from '../Dialogs'
 import { drawPlan } from './draft'
 import { oneSubject } from '../geometry/outlineBody'
 import { imageGuidance, readOutline, type Outline } from './outline'
-import { copyDetail, removeDetail, tweak, type Tweak } from './edit'
+import { addPrimitive, copyDetail, removeDetail, repeatRadial, replaceForm, tweak, type Tweak } from './edit'
+import { tools, onSurface, adjustNodes, type Tool } from './insert'
+import { FormPrecision } from './precision'
 import './workshop.css'
 
 export function PhotoDraft({
@@ -434,29 +437,92 @@ function FormArt({
     return <p>This preview needs a different shape. Try Undo.</p>
   }
 }
-export function PartEditor({ design, apply }: { design: Design; apply: (d: Design) => void }) {
+export function PartEditor({
+  design,
+  apply,
+  converted,
+}: {
+  design: Design
+  converted?: boolean
+  apply: (d: Design, preview?: Model) => void
+}) {
+  const [tool, place] = useState<Tool>()
+  const [unsubmitted, dirty] = useState(false)
   const [index, select] = useState(0),
     [next, set] = useState(design),
     [err, problem] = useState('')
   const [highlight, light] = useState(true),
     [view, turn] = useState<'angle' | 'front' | 'side'>('angle')
   const [joint, focus] = useState<number>()
+  const [repeatCount, setRepeatCount] = useState(6)
   const [history, remember] = useState<{ design: Design; index: number; joint?: number }[]>([])
+  const [solidPreview, setSolidPreview] = useState<Model>()
+  const [previewBusy, setPreviewBusy] = useState(false)
+  const [previewWaiting, setPreviewWaiting] = useState(false)
+  const [previewError, setPreviewError] = useState('')
+  const [previewMode, setPreviewMode] = useState<'plan' | 'solid'>('solid')
+  const [previewDesignKey, setPreviewDesignKey] = useState('')
+  const previewToken = useRef(0)
   const form = next.sculpt!.forms[index]
   const count = form.shape === 'tube' ? form.path.length : form.shape === 'loft' ? form.sections.length : 0
-  const edit = (v: Tweak | 'copy' | 'remove') => {
+  const overallTarget = Number.isFinite(next.size) ? Math.max(20, Math.min(180, next.size)) : 70
+  const designKey = JSON.stringify([
+    next.sculpt,
+    next.heading,
+    next.size,
+    next.color,
+    next.accent,
+    next.smoothCurves,
+  ])
+  useEffect(() => {
+    let active = true
+    const token = ++previewToken.current
+    const controller = new AbortController()
+    place(undefined)
+    setSolidPreview(undefined)
+    setPreviewDesignKey('')
+    setPreviewError('')
+    setPreviewBusy(true)
+    setPreviewWaiting(true)
+    const timer = setTimeout(async () => {
+      setPreviewWaiting(false)
+      try {
+        const built = await previewModel(next, controller.signal)
+        if (active && previewToken.current === token) {
+          setSolidPreview(built)
+          setPreviewDesignKey(designKey)
+        }
+      } catch (e) {
+        if (active && previewToken.current === token) setPreviewError(message(e))
+      } finally {
+        if (active && previewToken.current === token) setPreviewBusy(false)
+      }
+    }, 400)
+    return () => {
+      active = false
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [next])
+  const edit = (v: Tweak | 'copy' | 'remove' | 'new-ball' | 'new-box' | 'new-cylinder' | 'repeat') => {
     try {
       const after =
         v === 'copy'
           ? copyDetail(next, index)
           : v === 'remove'
             ? removeDetail(next, index)
-            : tweak(next, index, { ...v, joint })
+            : v === 'new-ball' || v === 'new-box' || v === 'new-cylinder'
+              ? addPrimitive(next, v.slice(4) as 'ball' | 'box' | 'cylinder')
+              : v === 'repeat'
+                ? repeatRadial(next, index, repeatCount)
+                : tweak(next, index, { ...v, joint })
       remember((h) => [...h.slice(-32), { design: next, index, joint }])
       if (typeof v === 'string') {
         focus(undefined)
         select(
-          v === 'copy' ? after.sculpt!.forms.length - 1 : Math.min(index, after.sculpt!.forms.length - 1),
+          v === 'copy' || v.startsWith('new-')
+            ? after.sculpt!.forms.length - 1
+            : Math.min(index, after.sculpt!.forms.length - 1),
         )
         light(true)
       }
@@ -468,43 +534,161 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
   }
   const step = +Math.max(0.5, design.size * 0.015).toFixed(2)
   return (
-    <div className="sculptPanel">
+    <div className="sculptPanel partWorkbench">
       <h2>
         <Layers />
         Shape by shape
       </h2>
-      <p>
-        Change one piece and watch the picture. Mirrored parts move together. Keep each piece touching its
-        neighbor.
-      </p>
-      <div className="refColumns">
+      <div className="refColumns partEditorColumns">
         <section>
-          <div className="partPreview">
-            <FormArt
-              d={next}
-              selected={highlight || joint !== undefined ? index : undefined}
-              view={view}
-              joint={joint}
-            />
+          <div className="editorPreviewSwitch" role="group" aria-label="Preview type">
+            <button
+              className={previewMode === 'plan' ? 'sel' : ''}
+              onClick={() => {
+                place(undefined)
+                setPreviewMode('plan')
+              }}
+            >
+              Plan
+            </button>
+            <button
+              className={previewMode === 'solid' ? 'sel' : ''}
+              disabled={!solidPreview}
+              onClick={() => setPreviewMode('solid')}
+            >
+              Real 3D
+            </button>
           </div>
-          <div className="choices">
-            {(['front', 'side', 'angle'] as const).map((v) => (
-              <button className={v === view ? 'sel' : ''} onClick={() => turn(v)} key={v}>
-                {v[0].toUpperCase() + v.slice(1)}
+          <div className="editorPreviewFrame">
+            {previewMode === 'plan' ? (
+              <div className="partPreview">
+                <FormArt
+                  d={next}
+                  selected={highlight || joint !== undefined ? index : undefined}
+                  view={view}
+                  joint={joint}
+                />
+              </div>
+            ) : solidPreview ? (
+              <div className="editorSolidViewer">
+                <Viewer
+                  key={previewToken.current}
+                  model={solidPreview}
+                  initial="Angle"
+                  inspect
+                  cameraLabelPrefix="View from "
+                  pickPoint={
+                    tool
+                      ? (point) => {
+                          try {
+                            const after = onSurface(solidPreview, point, tool)
+                            remember((h) => [...h.slice(-32), { design: next, index, joint }])
+                            set(after)
+                            select(after.sculpt!.forms.length - 1)
+                            focus(undefined)
+                            problem('')
+                            place(undefined)
+                          } catch (e) {
+                            problem(message(e))
+                          }
+                        }
+                      : undefined
+                  }
+                />
+                {tool && (
+                  <span className="editorPickHint">Click the model to add a {tools[tool].toLowerCase()}</span>
+                )}
+              </div>
+            ) : (
+              <div className="editorPreviewPlaceholder">
+                {previewError
+                  ? 'The 3D preview needs a fix. See the message below.'
+                  : previewWaiting
+                    ? 'Waiting for edits to pause…'
+                    : previewBusy
+                      ? 'Building your current changes…'
+                      : 'Refresh to build the real 3D shape.'}
+              </div>
+            )}
+          </div>
+          {previewMode === 'plan' && (
+            <>
+              <div className="choices">
+                {(['front', 'side', 'angle'] as const).map((v) => (
+                  <button className={v === view ? 'sel' : ''} onClick={() => turn(v)} key={v}>
+                    {v[0].toUpperCase() + v.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  disabled={joint !== undefined}
+                  checked={highlight || joint !== undefined}
+                  onChange={(e) => light(e.target.checked)}
+                />
+                Spotlight selected part
+              </label>
+            </>
+          )}
+          {previewMode === 'solid' && (
+            <div className="editorMeasures">
+              {solidPreview ? (
+                <>
+                  <strong>{solidPreview.dimensions.map((n) => +n.toFixed(1)).join(' × ')} mm</strong>
+                  <span>{next.sculpt!.forms.length} / 32 shapes</span>
+                </>
+              ) : (
+                <span>{previewBusy ? 'Checking the joins…' : 'Try the Plan view to fix a piece.'}</span>
+              )}
+            </div>
+          )}
+          <div className="editorFeedback" aria-live="polite">
+            {err || previewError ? (
+              <p className="error" role="alert">
+                {err || previewError}
+              </p>
+            ) : unsubmitted ? (
+              <p>Use Preview these exact values to try your changes.</p>
+            ) : tool ? (
+              <button className="secondary" onClick={() => place(undefined)}>
+                Cancel placement
               </button>
-            ))}
+            ) : null}
           </div>
-          <label className="check">
-            <input
-              type="checkbox"
-              disabled={joint !== undefined}
-              checked={highlight || joint !== undefined}
-              onChange={(e) => light(e.target.checked)}
-            />
-            Spotlight selected part
-          </label>
+          <div className="actions">
+            <button
+              className="secondary"
+              disabled={!history.length}
+              onClick={() => {
+                const prev = history.at(-1)!
+                set(prev.design)
+                select(prev.index)
+                focus(prev.joint)
+                remember(history.slice(0, -1))
+                problem('')
+              }}
+            >
+              Undo change
+            </button>
+            <button
+              className="primary"
+              disabled={
+                unsubmitted || !!tool || !solidPreview || previewDesignKey !== designKey || previewBusy
+              }
+              onClick={() => apply(next, solidPreview)}
+            >
+              Keep changes <ArrowRight />
+            </button>
+          </div>
         </section>
-        <section>
+        <section className="pieceControls">
+          {converted && (
+            <p className="note">
+              This editable version smooths edges and rounds off cone tips. Its longest side is {next.size}{' '}
+              mm. Check the colors and shape before keeping it. Undo restores your original.
+            </p>
+          )}
           <label>
             Choose a piece
             <select
@@ -514,6 +698,8 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
                 select(+e.target.value)
                 focus(undefined)
                 light(true)
+                place(undefined)
+                setPreviewMode('plan')
                 problem('')
               }}
             >
@@ -534,6 +720,8 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
                 value={joint ?? ''}
                 onChange={(e) => {
                   focus(e.target.value === '' ? undefined : +e.target.value)
+                  place(undefined)
+                  setPreviewMode('plan')
                   problem('')
                 }}
               >
@@ -547,6 +735,60 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
               </select>
             </label>
           )}
+          {joint !== undefined && (
+            <div className="coachQuick">
+              {[true, false].map((insert) => (
+                <button
+                  key={String(insert)}
+                  onClick={() => {
+                    try {
+                      const result = adjustNodes(next, index, joint, insert)
+                      remember((h) => [...h.slice(-32), { design: next, index, joint }])
+                      set(result.design)
+                      focus(result.joint)
+                      problem('')
+                    } catch (e) {
+                      problem(message(e))
+                    }
+                  }}
+                >
+                  {insert ? 'Insert point' : 'Remove point'}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="newPartActions" aria-label="Add a new shape">
+            <span>
+              {next.photoFit
+                ? 'Add a shape at the center'
+                : 'Add a piece · choose a shape and click the model'}
+            </span>
+            {(Object.keys(tools) as Tool[]).map((shape) =>
+              next.photoFit ? (
+                shape === 'tube' || shape === 'loft' ? null : (
+                  <button
+                    key={shape}
+                    onClick={() => edit(('new-' + shape) as 'new-ball' | 'new-box' | 'new-cylinder')}
+                  >
+                    {tools[shape]}
+                  </button>
+                )
+              ) : (
+                <button
+                  key={shape}
+                  aria-pressed={tool === shape}
+                  disabled={unsubmitted || !solidPreview || next.sculpt!.forms.length >= 32}
+                  onClick={() => {
+                    problem('')
+                    place(tool === shape ? undefined : shape)
+                    setPreviewMode('solid')
+                  }}
+                >
+                  {tools[shape]}
+                </button>
+              ),
+            )}
+          </div>
           {!form.cut ? (
             <div className="partColors">
               {[next.color, next.accent, ...next.sculpt!.palette.slice(2)].map((c, i) => (
@@ -601,10 +843,31 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
             <div className="nudge">
               <button onClick={() => edit('copy')}>Make a copy</button>
               <button onClick={() => edit('remove')}>Remove piece</button>
+              <button onClick={() => edit({ cut: !form.cut })}>
+                {form.cut ? 'Make solid' : 'Use as hole'}
+              </button>
               <button onClick={() => edit({ mirror: !form.mirrorX })}>
                 {form.mirrorX ? 'Unpair' : 'Add mirror'}
               </button>
               {'center' in form && <button onClick={() => edit({ turn: 15 })}>Turn 15°</button>}
+              <label className="repeatPick">
+                Radial copies
+                <select
+                  aria-label="Radial copies"
+                  value={repeatCount}
+                  onChange={(e) => setRepeatCount(+e.target.value)}
+                >
+                  {[3, 4, 5, 6, 8, 10, 12].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                disabled={next.sculpt!.forms.length + repeatCount - 1 > 32}
+                onClick={() => edit('repeat')}
+              >
+                Repeat around center
+              </button>
             </div>
             {'size' in form && (
               <>
@@ -631,9 +894,6 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
                       </button>
                     </div>
                   ))}
-                  <button onClick={() => edit({ cut: !form.cut })}>
-                    {form.cut ? 'Make solid' : 'Use as hole'}
-                  </button>
                 </div>
               </>
             )}
@@ -642,36 +902,45 @@ export function PartEditor({ design, apply }: { design: Design; apply: (d: Desig
               back.
             </p>
           </details>
+          <p className="hintText precisionScaleNote">
+            Use draft measurements in mm. I scale the whole model to {overallTarget} mm on its longest side.
+            Use the ruler to check final sizes.
+          </p>
+          <FormPrecision
+            key={JSON.stringify([form, index, joint])}
+            dirty={dirty}
+            form={form}
+            joint={joint}
+            commit={(changed) => {
+              try {
+                const after = replaceForm(next, index, changed)
+                remember((h) => [...h.slice(-32), { design: next, index, joint }])
+                dirty(false)
+                set(after)
+                problem('')
+              } catch (e) {
+                problem(message(e))
+              }
+            }}
+          />
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={!!next.smoothCurves}
+              onChange={(e) => {
+                remember((h) => [...h.slice(-32), { design: next, index, joint }])
+                set({ ...next, smoothCurves: e.target.checked })
+                problem('')
+              }}
+            />{' '}
+            Smoother curves · more triangles
+          </label>
           {form.mirrorX && (
             <p className="hintText">
               {next.heading && next.heading % 2 ? 'Front and back' : 'Left and right'} change how far apart
               this pair sits.
             </p>
           )}
-          {err && (
-            <p className="error" role="alert">
-              {err}
-            </p>
-          )}
-          <div className="actions">
-            <button
-              className="secondary"
-              disabled={!history.length}
-              onClick={() => {
-                const prev = history.at(-1)!
-                set(prev.design)
-                select(prev.index)
-                focus(prev.joint)
-                remember(history.slice(0, -1))
-                problem('')
-              }}
-            >
-              Undo change
-            </button>
-            <button className="primary" onClick={() => apply(next)}>
-              Keep changes <ArrowRight />
-            </button>
-          </div>
         </section>
       </div>
     </div>
@@ -735,6 +1004,7 @@ export function CompareSculpt({
               key={view}
               model={model}
               initial={view === 'side' ? 'Right' : view === 'front' ? 'Front' : 'Angle'}
+              inspect
             />
           ) : (
             <FormArt d={project.design} view={view} />

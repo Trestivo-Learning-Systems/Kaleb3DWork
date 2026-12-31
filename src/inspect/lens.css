@@ -1,0 +1,231 @@
+.detailLens {
+  border: 0;
+  border-radius: 24px;
+  background: white;
+  padding: 0;
+  width: min(1440px, 96vw);
+  height: min(930px, 94vh);
+  max-width: none;
+  max-height: none;
+  color: var(--ink);
+  box-shadow: 0 24px 66px #0719313b;
+  overflow: hidden;
+}
+.detailLens::backdrop {
+  background: #152c4866;
+  backdrop-filter: blur(3px);
+}
+.detailLens > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 20px 0 25px;
+  border-bottom: 1px solid var(--line);
+}
+.detailLens > header > svg {
+  color: var(--teal);
+}
+.detailLens > header span {
+  font-weight: 800;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 48%;
+}
+.detailLens > header button {
+  margin-left: auto;
+  background: #f0f5f7;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.lensContent {
+  height: calc(100% - 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(284px, 26vw, 335px);
+}
+.lensScene {
+  position: relative;
+  background: radial-gradient(ellipse at 42% 44%, #fcfefe, #e5eff4);
+  overflow: hidden;
+}
+.lensScene .dragHint {
+  top: auto;
+  bottom: 20px;
+  left: 50%;
+}
+.lensScene .viewBar {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lensScene .angleBar {
+  top: 18px;
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+.lensContent aside {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  padding: 19px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+.lensControl,
+.lensReadout {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+}
+.lensControl label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lensControl input[type='number'] {
+  width: 86px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px;
+}
+.lensControl input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+.lensControl p,
+.lensReadout small {
+  color: #53697b;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.lensTabs {
+  display: flex;
+  gap: 3px;
+  background: #edf3f6;
+  border-radius: 12px;
+  padding: 4px;
+}
+.lensTabs button {
+  flex: 1;
+  height: 35px;
+  font-size: 14px;
+  color: #53697b;
+}
+.lensTabs button[aria-pressed='true'] {
+  color: var(--teal);
+  background: #fff;
+  box-shadow: 0 1px 5px #2c4b5833;
+}
+.lensReadout {
+  background: #e9f8f4;
+  padding: 16px;
+  border-radius: 16px;
+  gap: 6px;
+}
+.lensReadout > b {
+  font-size: 26px;
+  color: #06655c;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.lensReadout strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #06655c;
+}
+.lensDims {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.lensDims span {
+  color: #528079;
+}
+.lensDims b {
+  display: block;
+  font-size: 16px;
+  color: #17334f;
+}
+.lensReadout button {
+  justify-self: start;
+  font-size: 14px;
+  color: var(--teal);
+  padding: 6px 0;
+}
+.lensPins,
+.cutCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lensPins {
+  pointer-events: none;
+  z-index: 0;
+}
+.lensPins text {
+  fill: #163550;
+  stroke: white;
+  stroke-width: 3;
+  paint-order: stroke;
+  font-weight: 900;
+}
+.cutCanvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+.cutTip,
+.cutScale {
+  pointer-events: none;
+  position: absolute;
+  white-space: nowrap;
+  background: #fffffff0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.cutScale {
+  left: 18px;
+  top: 18px;
+}
+.cutTip {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.viewBar .lensOpen {
+  color: #00766a;
+  background: #d9f5ed;
+}
+.viewBar .lensOpen:hover {
+  background: #b9eade;
+}
+.viewBar:has(.lensOpen) {
+  top: 51%;
+  transform: translateY(-50%);
+}
+@media (max-height: 735px) {
+  .viewBar:has(.lensOpen) {
+    gap: 1px;
+    padding: 3px;
+  }
+  .viewBar:has(.lensOpen) button {
+    padding: 5px;
+  }
+  .lensContent aside {
+    gap: 12px;
+    padding: 14px;
+  }
+  .lensControl,
+  .lensReadout {
+    gap: 6px;
+  }
+}

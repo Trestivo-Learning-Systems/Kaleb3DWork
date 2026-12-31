@@ -12,6 +12,8 @@ export interface Part {
   geometry: THREE.BufferGeometry
   color: Color
   subtract?: boolean
+  // Added filament in a remix is still attached to its original target.
+  featureTarget?: number
 }
 export interface Model {
   name: string

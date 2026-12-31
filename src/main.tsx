@@ -16,6 +16,8 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useRef, type ReactNode, type CSSProperties } from 'react'
 import {
   ArrowRight,
+  Boxes,
+  Wrench,
   Box,
   CirclePlay,
   Camera,
@@ -51,7 +53,7 @@ import {
 import mark from './mark.svg'
 import demo from './demo.json'
 import { concept, starter, templateKeys, templates } from './concept'
-import { buildModel, exportStl, type Model } from './geometry'
+import { exportStl, type Model } from './geometry'
 import {
   minimumSize,
   type Answer,
@@ -80,9 +82,18 @@ import Guide from './print/Guide'
 import './style.css'
 import { RemixStudio, type RemixSession } from './remix/RemixStudio'
 import { findSample } from './samples/library'
-import { sendCopy } from './remix/client'
+import { processJob, sendCopy } from './remix/client'
+import { saveCopy } from './remix/library'
+import { mm } from './remix/edits'
+import { unpack } from './remix/transport'
+import { modelSnapshot, asEditable } from './studio/copy'
+import { previewModel } from './studio/build'
+import { DesignCoach } from './studio/DesignCoach'
+import { DesignLab } from './studio/DesignLab'
 
 type Popup =
+  | 'lab'
+  | 'coach'
   | 'videos'
   | 'dino'
   | 'settings'
@@ -166,6 +177,7 @@ function App() {
       await pendingDraft.current
     })
   }, [])
+  const [coachResume, resumeCoach] = useState(false)
   const [photoResume, resumePhoto] = useState<{
     side?: string
     view: 'angle' | 'front'
@@ -435,6 +447,35 @@ function App() {
     setGallery(!chat.length)
     requestAnimationFrame(() => input.current?.focus())
   }
+  const modifyCopy = async () => {
+    if (!built || busy) return
+    const token = ++generation.current
+    setBusy('Making an editable copy…')
+    try {
+      const object = modelSnapshot(built)
+      const { original, edit, model } = await processJob({ kind: 'edit', object })
+      if (token !== generation.current) return
+      if (remixSession && (remixSession.history.length || remixSession.redo.length)) {
+        await saveCopy(remixSession, mm(remixSession.model.dimensions))
+        if (token !== generation.current) return
+        notice('I saved your previous model in My copies.')
+      }
+      setRemixSession({
+        original,
+        edit,
+        object,
+        model: unpack(model),
+        source: 'Studio · ' + built.name,
+        history: [],
+        redo: [],
+      })
+      openModels()
+    } catch (e) {
+      if (token === generation.current) setError(message(e))
+    } finally {
+      if (token === generation.current) setBusy('')
+    }
+  }
   const build = async () => {
     if (busy) return
     const token = ++generation.current
@@ -459,13 +500,16 @@ function App() {
           ? await tracePhotos(d, project.reference!, project.side, project.rounded)
           : d.kind === 'tile'
             ? await buildPictureTile(d, project.reference)
-            : await buildModel(d)
-      if (d.sculpt) exportStl(model)
+            : await previewModel(d)
       if (token === generation.current) render(model)
     } catch (e) {
       if (token === generation.current && d.sculpt) {
-        flag(message(e).slice(0, 550))
-        modal('reference')
+        if (project.reference) {
+          flag(message(e).slice(0, 550))
+          modal('reference')
+        } else {
+          setError('Try Undo or Edit parts. ' + message(e).slice(0, 260))
+        }
       } else if (token === generation.current)
         setError(
           project.trace
@@ -552,6 +596,41 @@ function App() {
   }
   let content: ReactNode
   switch (popup) {
+    case 'coach':
+      if (d.sculpt)
+        content = (
+          <DesignCoach
+            design={d}
+            built={built}
+            prefs={prefs}
+            start={prompt}
+            keep={(model) => {
+              edit({ ...project, design: model.design })
+              render(model)
+              setPrompt('')
+              close()
+              notice('New version kept. Undo brings the original back.')
+            }}
+            manual={() => open('parts')}
+            settings={(brief) => {
+              setPrompt(brief)
+              resumeCoach(true)
+              open('settings')
+            }}
+          />
+        )
+      break
+    case 'lab':
+      content = (
+        <DesignLab
+          choose={(model, editParts) => {
+            reset({ design: model.design })
+            render(model)
+            if (editParts) open('parts')
+          }}
+        />
+      )
+      break
     case 'videos':
       content = <Player />
       break
@@ -646,7 +725,10 @@ function App() {
           done={(p) => {
             setPrefs(p)
             if (photoResume) open('reference')
-            else close()
+            else if (coachResume) {
+              resumeCoach(false)
+              open('coach')
+            } else close()
             notice('Settings saved')
           }}
           browse={browse}
@@ -874,12 +956,14 @@ function App() {
       )
       break
     case 'parts':
-      if (d.sculpt)
+      if (d.sculpt || (d.kind === 'custom' && !!d.parts?.length))
         content = (
           <PartEditor
-            design={d}
-            apply={(design) => {
+            converted={!d.sculpt}
+            design={d.sculpt ? d : asEditable(d)}
+            apply={(design, solid?: Model) => {
               if (design !== d) edit({ ...project, design })
+              if (solid && (built || !project.reference)) render(solid)
               close()
             }}
           />
@@ -926,7 +1010,7 @@ function App() {
             </div>
             <div>
               <h3>{built ? 'Your 3D model' : 'Your draft'}</h3>
-              {built ? <Viewer model={built} /> : <Artwork design={d} />}
+              {built ? <Viewer model={built} inspect /> : <Artwork design={d} />}
             </div>
           </div>
           <p>
@@ -1035,6 +1119,10 @@ function App() {
               >
                 <Box />
                 Studio
+              </button>
+              <button className="labNav" onClick={() => open('lab')}>
+                <Boxes />
+                Design lab
               </button>
               <button onClick={() => openModels()}>
                 <FolderOpen />
@@ -1201,6 +1289,8 @@ function App() {
                     (!photo || project.brief)
                   ) {
                     startStyle(photoBrief(prompt, project.brief, d.name), prompt)
+                  } else if (d.sculpt && !project.reference && !photo && mode === 'design') {
+                    open('coach')
                   } else if ((photo || d.sculpt || project.trace) && mode === 'design') {
                     if (!prompt && !d.sculpt) setPrompt((project.brief || '').slice(0, 850))
                     open('reference')
@@ -1408,7 +1498,7 @@ function App() {
                   )}
                 </div>
                 {built ? (
-                  <Viewer model={built} />
+                  <Viewer model={built} inspect />
                 ) : (
                   <div className="picture">
                     {photo || d.kind === 'tile' || project.trace ? (
@@ -1431,10 +1521,21 @@ function App() {
                 )}
                 <div className="stageBottom">
                   {built ? (
-                    <button className="secondary" onClick={() => render(undefined)}>
-                      <ImageIcon />
-                      Picture
-                    </button>
+                    <div className="stageActions">
+                      <button className="secondary" onClick={() => render(undefined)}>
+                        <ImageIcon />
+                        Picture
+                      </button>
+                      <button
+                        className="secondary"
+                        disabled={!!busy}
+                        onClick={modifyCopy}
+                        title="Add a name, make holes and change the mesh on a separate copy"
+                      >
+                        <Wrench />
+                        Modify a copy
+                      </button>
+                    </div>
                   ) : photo ? (
                     <button className="secondary" onClick={() => open('paint')}>
                       <Brush />
@@ -1547,6 +1648,17 @@ function App() {
                         onBlur={(e) => finishSize(Number(e.currentTarget.value))}
                       />
                     </div>
+                    {d.kind === 'custom' && !!d.parts?.length && !d.sculpt && !project.trace && (
+                      <>
+                        <div className="divider" />
+                        <div className="detailGroup sculptTools">
+                          <button className="secondary" onClick={() => open('parts')}>
+                            <Layers />
+                            Edit as shapes
+                          </button>
+                        </div>
+                      </>
+                    )}
                     {d.sculpt && (
                       <>
                         <div className="divider" />
@@ -1555,10 +1667,17 @@ function App() {
                             <Layers />
                             Edit parts
                           </button>
-                          <button className="secondary" disabled={!!busy} onClick={() => open('reference')}>
-                            <Sparkles />
-                            {enabled(prefs, 'subq') ? 'Revise with SubQ' : 'Refine from photos'}
-                          </button>
+                          {project.reference ? (
+                            <button className="secondary" disabled={!!busy} onClick={() => open('reference')}>
+                              <Sparkles />
+                              {enabled(prefs, 'subq') ? 'Revise with SubQ' : 'Refine from photos'}
+                            </button>
+                          ) : (
+                            <button className="secondary" disabled={!!busy} onClick={() => open('coach')}>
+                              <WandSparkles />
+                              Design coach
+                            </button>
+                          )}
                         </div>
                       </>
                     )}
@@ -1642,10 +1761,15 @@ function App() {
                     ? () => open('reference')
                     : () => {
                         resumePhoto(undefined)
-                        close()
+                        if (coachResume) {
+                          resumeCoach(false)
+                          open('coach')
+                        } else close()
                       }
           }
           wide={
+            popup === 'lab' ||
+            popup === 'coach' ||
             popup === 'videos' ||
             popup === 'dino' ||
             popup === 'saved' ||

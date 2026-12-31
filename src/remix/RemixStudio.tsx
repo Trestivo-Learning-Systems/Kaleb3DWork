@@ -1,9 +1,13 @@
+import { placeDetail, resizeDetail } from './placement'
+import { StampPad } from './StampPad'
+import { exampleStamp } from '../geometry/stamp'
 import { nozzleAdvice } from '../print/nozzle'
 import { Samples, Tuning } from '../samples/Samples'
 import { findSample, sampleFile, sampleObject, type Sample } from '../samples/library'
 import { PrinterFit, usePrinter } from '../print/Printers'
 import { isStock } from '../print/profiles'
 import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
 import {
   ArrowLeft,
   Box,
@@ -28,9 +32,9 @@ import { Viewer, views } from '../Viewer'
 import { initialEdit, mm, proposedEdit, type SavedRemix } from './edits'
 import { deleteCopy, loadCopy, saveCopy, listCopies, type Listing } from './library'
 import { processJob, sendCopy } from './client'
-import { unpack } from './transport'
+import { unpack, unpackMesh } from './transport'
 import type { InputResult } from './readFile'
-import type { ImportedObject, MeshEdit, ModelFile, RemixPlan } from './types'
+import type { ImportedObject, MeshEdit, ModelFile, PrecisionFeature, RemixPlan } from './types'
 import './remix.css'
 
 export type RemixSession = SavedRemix & { model: Model; history: MeshEdit[]; redo: MeshEdit[] }
@@ -105,7 +109,38 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
     [review, setReview] = useState(false)
   const [brief, write] = useState(''),
     [plan, suggest] = useState<RemixPlan>()
+  const [featureDraft, setFeatureDraft] = useState<PrecisionFeature>()
+  const [guideTool, setGuideTool] = useState<{
+    feature: PrecisionFeature
+    geometry: THREE.BufferGeometry
+    cutting: boolean
+  }>()
+  const [toolError, setToolError] = useState('')
+  useEffect(() => {
+    setGuideTool(undefined)
+    setToolError('')
+    if (!featureDraft) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const data = await processJob({ kind: 'tool', feature: featureDraft }, controller.signal)
+        if (!controller.signal.aborted)
+          setGuideTool({
+            feature: featureDraft,
+            geometry: unpackMesh(data),
+            cutting: featureDraft.operation === 'cut',
+          })
+      } catch {
+        if (!controller.signal.aborted) setToolError('Check the detail and its size')
+      }
+    }, 110)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [featureDraft])
   const abort = useRef<AbortController | null>(null)
+  const featureEditorRef = useRef<HTMLDivElement | null>(null)
   const active = useRef(true)
   useEffect(() => {
     active.current = true
@@ -124,6 +159,16 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
         .then(setCopies)
         .catch(() => fail('I could not open your saved copies. You can still open a file.'))
   }, [picker])
+  useEffect(() => {
+    if (!featureDraft) return
+    clear()
+    const frame = requestAnimationFrame(() => {
+      const editor = featureEditorRef.current
+      editor?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      editor?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [featureDraft?.id])
   function clear() {
     fail('')
     say('')
@@ -145,6 +190,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
   function returnToEdit(next: RemixSession) {
     update(next)
     setDraft(next.edit)
+    setFeatureDraft(undefined)
     choose(false)
     setSheet('')
     setReview(false)
@@ -175,7 +221,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
       showGallery(false)
     })
   }
-  const dirty = JSON.stringify(draft) !== JSON.stringify(s?.edit)
+  const dirty = !!featureDraft || JSON.stringify(draft) !== JSON.stringify(s?.edit)
   function change(delta: Partial<MeshEdit>) {
     clear()
     suggest(undefined)
@@ -219,7 +265,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
         sheet: jpg,
         nozzle: printer.nozzle,
         dimensions: s.model.dimensions,
-        colors: [...new Set(s.edit.colors)],
+        colors: [...new Set(s.model.parts.map((p) => p.color))],
         current: { size, stretch, mirror, bottomCut, base, hole },
       })
       if (!signal.aborted) suggest(result)
@@ -465,9 +511,151 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
         )}
       </section>
     )
+  if (!draft) return null
+  const currentDraft: MeshEdit = draft
   const { model, edit, object, original } = s
   const sample = findSample(object.sampleId)
   const hole = draft.hole
+  const mainTarget = model.parts.reduce((best, part, index) => {
+    if (part.featureTarget !== undefined) return best
+    if (!part.geometry.boundingBox) part.geometry.computeBoundingBox()
+    const bounds = part.geometry.boundingBox
+    const bestGeometry = model.parts[best].geometry
+    if (!bestGeometry.boundingBox) bestGeometry.computeBoundingBox()
+    const bestSize = bestGeometry.boundingBox?.getSize(new THREE.Vector3())
+    const size = bounds?.getSize(new THREE.Vector3())
+    const volume = size ? size.x * size.y * size.z : 0
+    return volume > (bestSize ? bestSize.x * bestSize.y * bestSize.z : -1) ? index : best
+  }, 0)
+  // Quarter turns only permute the extents. Do not rescan millions of vertices
+  // on the UI thread when a child types a letter or adjusts a number.
+  const sourceDimensions = new THREE.Vector3(...original)
+  if (currentDraft.turns[0] % 2)
+    [sourceDimensions.y, sourceDimensions.z] = [sourceDimensions.z, sourceDimensions.y]
+  if (currentDraft.turns[1] % 2)
+    [sourceDimensions.x, sourceDimensions.z] = [sourceDimensions.z, sourceDimensions.x]
+  if (currentDraft.turns[2] % 2)
+    [sourceDimensions.x, sourceDimensions.y] = [sourceDimensions.y, sourceDimensions.x]
+  const sourceScale = currentDraft.size / Math.max(...original)
+  const palette = [...new Set(model.parts.map((part) => part.color))]
+  function sourceTopZ() {
+    return Math.max(
+      0,
+      sourceDimensions.z * sourceScale * currentDraft.stretch[2] -
+        currentDraft.bottomCut +
+        currentDraft.base -
+        (currentDraft.base > 0 ? Math.min(0.4, currentDraft.base * 0.45) : 0),
+    )
+  }
+  function addFeature() {
+    const id = `feature-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    const top = mainTarget >= object.parts.length ? currentDraft.base : sourceTopZ()
+    setFeatureDraft({
+      id,
+      name: `Detail ${(currentDraft.features?.length || 0) + 1}`,
+      operation: 'add',
+      shape: 'cylinder',
+      x: 0,
+      y: 0,
+      z: Math.max(0, top - 1.5),
+      width: 4,
+      depth: 4,
+      height: 2,
+      radius: 0.5,
+      target: mainTarget,
+      angle: 0,
+    })
+  }
+  function startPreset(preset: 'boss' | 'bore' | 'slot' | 'letters' | 'stamp') {
+    const id = `feature-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    const top = mainTarget >= object.parts.length ? currentDraft.base : sourceTopZ()
+    const letterWidth = Math.min(32, sourceDimensions.x * sourceScale * currentDraft.stretch[0] * 0.8)
+    const letterDepth = Math.min(8, sourceDimensions.y * sourceScale * currentDraft.stretch[1] * 0.8)
+    const common = { id, x: 0, y: 0, z: Math.max(0, top - 0.8), target: mainTarget, angle: 0 }
+    const boreHeight = Math.min(210, model.dimensions[2] + 1)
+    const stampSize = Math.min(
+      24,
+      letterWidth,
+      sourceDimensions.y * sourceScale * currentDraft.stretch[1] * 0.8,
+    )
+    const feature: PrecisionFeature =
+      preset === 'stamp'
+        ? {
+            ...common,
+            name: 'Stamp',
+            shape: 'stamp',
+            operation: 'add',
+            mask: exampleStamp('Paw'),
+            width: stampSize,
+            depth: stampSize,
+            height: 2,
+            radius: 0,
+          }
+        : preset === 'boss'
+          ? {
+              ...common,
+              name: 'Raised boss',
+              operation: 'add',
+              shape: 'cylinder',
+              width: 4,
+              depth: 4,
+              height: 2,
+              radius: 0.5,
+            }
+          : preset === 'bore'
+            ? {
+                ...common,
+                name: 'Through bore',
+                operation: 'cut',
+                shape: 'cylinder',
+                z: model.dimensions[2] < 210 ? -0.5 : 0,
+                width: 4,
+                depth: 4,
+                height: boreHeight,
+                radius: 0.5,
+              }
+            : preset === 'slot'
+              ? {
+                  ...common,
+                  name: 'Slot',
+                  operation: 'cut',
+                  shape: 'rounded-box',
+                  width: 12,
+                  depth: 3,
+                  height: 3,
+                  radius: 1,
+                }
+              : {
+                  ...common,
+                  name: 'Letters',
+                  operation: 'add',
+                  shape: 'lettering',
+                  text: 'K3D',
+                  width: letterWidth,
+                  depth: letterDepth,
+                  height: 1.5,
+                  radius: 0.5,
+                }
+    setFeatureDraft(feature)
+  }
+  function putFeature(feature: PrecisionFeature) {
+    if (feature.shape !== 'rounded-box') feature = { ...feature, radius: 0 }
+    const features = [...(currentDraft.features || [])]
+    const index = features.findIndex((f) => f.id === feature.id)
+    if (index < 0) features.push(feature)
+    else features[index] = feature
+    apply({ ...currentDraft, features })
+  }
+  function duplicateFeature(feature: PrecisionFeature) {
+    // A duplicate starts as a movable preview. The first location may be off the edge.
+    const copy = {
+      ...feature,
+      id: `feature-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: `${feature.name} copy`.slice(0, 48),
+      x: feature.normal ? feature.x : +(feature.x + feature.width + 1).toFixed(2),
+    }
+    setFeatureDraft(copy)
+  }
   const exportCopy = (format: 'stl' | '3mf') =>
     void run('Preparing a ' + format.toUpperCase() + ' copy…', async (signal) => {
       if (await sendCopy(model, format, printer, false, signal, sample?.material))
@@ -508,6 +696,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
           disabled={!!busy || (!dirty && !s.history.length)}
           onClick={() => {
             if (dirty) {
+              setFeatureDraft(undefined)
               setDraft(edit)
               clear()
             } else apply(s.history.at(-1)!, 'undo')
@@ -540,8 +729,43 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
       </div>
       <div className="rxBody">
         <div className={'rxPreview' + (review ? ' rxReview' : '')}>
-          {review ? <img alt="Six views of your edited mesh" src={sheet} /> : <Viewer model={model} />}
-          <div className="rxSize">{mm(model.dimensions)}</div>
+          {review ? (
+            <img alt="Six views of your edited mesh" src={sheet} />
+          ) : (
+            <Viewer
+              model={model}
+              inspect
+              placement={featureDraft && guideTool?.feature === featureDraft ? guideTool : undefined}
+              pickPoint={
+                featureDraft
+                  ? (point, partIndex, normal) =>
+                      setFeatureDraft((feature) =>
+                        feature
+                          ? placeDetail(
+                              feature,
+                              point,
+                              normal,
+                              model.parts[partIndex]?.featureTarget ?? partIndex,
+                            )
+                          : feature,
+                      )
+                  : undefined
+              }
+            />
+          )}
+          <div className="rxSize">
+            {featureDraft && !review ? (
+              <span className={'rxToolStatus ' + featureDraft.operation}>
+                {toolError ||
+                  (guideTool?.feature !== featureDraft
+                    ? 'Placing detail…'
+                    : (featureDraft.operation === 'cut' ? 'Orange cuts in' : 'Blue sticks out') +
+                      ' · Click a face to place')}
+              </span>
+            ) : (
+              mm(model.dimensions)
+            )}
+          </div>
         </div>
         <div className="rxSide">
           {review ? (
@@ -557,8 +781,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
               </p>
               <p>
                 <b>
-                  {new Set(edit.colors).size} {new Set(edit.colors).size === 1 ? 'color' : 'colors'} ·{' '}
-                  {printer.name}
+                  {palette.length} {palette.length === 1 ? 'color' : 'colors'} · {printer.name}
                 </b>
                 <br />
                 {isStock(printer)
@@ -626,6 +849,17 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                       min={1}
                       set={(size) => change({ size })}
                     />
+                    <button
+                      className="secondary"
+                      type="button"
+                      disabled={!!busy}
+                      onClick={() => {
+                        viewTab('Details')
+                        addFeature()
+                      }}
+                    >
+                      Add precision detail
+                    </button>
                     <input
                       aria-label="Size slider"
                       type="range"
@@ -672,10 +906,16 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                         </span>
                       </label>
                     ))}
-                    {draft.colors.length > 1 && (
+                    {(draft.colors.length > 1 ||
+                      draft.features?.some((f) => f.operation === 'add' && f.color)) && (
                       <button
                         className="rxBack"
-                        onClick={() => change({ colors: draft.colors.map(() => draft.colors[0]) })}
+                        onClick={() =>
+                          change({
+                            colors: draft.colors.map(() => draft.colors[0]),
+                            features: draft.features?.map((f) => ({ ...f, color: undefined })),
+                          })
+                        }
                       >
                         Use the first color for all
                       </button>
@@ -758,6 +998,313 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                         </div>
                       </>
                     )}
+                    <h4>Precision details</h4>
+                    <p>
+                      Draw a stamp, add letters or cut a hole. Click a face to place your detail. Each kept
+                      change gets a real mesh preview and can be undone.
+                    </p>
+                    <button className="secondary" type="button" onClick={addFeature}>
+                      Add precision feature
+                    </button>
+                    <div className="rxRow rxPresets">
+                      <button className="rxBack" type="button" onClick={() => startPreset('boss')}>
+                        Boss
+                      </button>
+                      <button className="rxBack" type="button" onClick={() => startPreset('bore')}>
+                        Bore
+                      </button>
+                      <button className="rxBack" type="button" onClick={() => startPreset('slot')}>
+                        Slot
+                      </button>
+                      <button className="rxBack" type="button" onClick={() => startPreset('letters')}>
+                        Letters
+                      </button>
+                      <button className="rxBack" type="button" onClick={() => startPreset('stamp')}>
+                        Stamp
+                      </button>
+                    </div>
+                    {(draft.features || []).map((feature) => (
+                      <div className="rxFeature" key={feature.id}>
+                        <strong>{feature.name}</strong>
+                        <small>
+                          {feature.operation === 'add' ? 'Raised' : 'Cut'}{' '}
+                          {feature.shape === 'cylinder'
+                            ? 'cylinder'
+                            : feature.shape === 'stamp'
+                              ? 'stamp'
+                              : feature.shape === 'lettering'
+                                ? `letters “${feature.text || ''}”`
+                                : 'rounded box'}{' '}
+                          · {feature.width} × {feature.depth} × {feature.height} mm at ({feature.x},{' '}
+                          {feature.y}, {feature.z})
+                        </small>
+                        <div className="rxRow">
+                          <button
+                            className="rxBack"
+                            type="button"
+                            onClick={() => setFeatureDraft({ ...feature })}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="rxBack"
+                            type="button"
+                            disabled={!!busy}
+                            onClick={() => duplicateFeature(feature)}
+                          >
+                            Duplicate
+                          </button>
+                          <button
+                            className="rxBack"
+                            type="button"
+                            onClick={() =>
+                              change({ features: (draft.features || []).filter((f) => f.id !== feature.id) })
+                            }
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    {featureDraft && (
+                      <div className="rxFeatureEditor" ref={featureEditorRef}>
+                        <label>
+                          Feature name
+                          <input
+                            className="rxInput"
+                            maxLength={48}
+                            value={featureDraft.name}
+                            onChange={(e) => setFeatureDraft({ ...featureDraft, name: e.target.value })}
+                          />
+                        </label>
+                        <label>
+                          Action
+                          <select
+                            className="rxInput"
+                            aria-label="Action"
+                            value={featureDraft.operation}
+                            onChange={(e) =>
+                              setFeatureDraft(
+                                resizeDetail(featureDraft, { operation: e.target.value as 'add' | 'cut' }),
+                              )
+                            }
+                          >
+                            <option value="add">Add raised shape</option>
+                            <option value="cut">Cut into model</option>
+                          </select>
+                        </label>
+                        <label>
+                          Shape
+                          <select
+                            className="rxInput"
+                            aria-label="Detail shape"
+                            value={featureDraft.shape}
+                            onChange={(e) => {
+                              const shape = e.target.value as PrecisionFeature['shape']
+                              setFeatureDraft({
+                                ...resizeDetail(featureDraft, {
+                                  height:
+                                    shape === 'stamp' ? 2 : shape === 'lettering' ? 1.5 : featureDraft.height,
+                                }),
+                                shape,
+                                ...(shape === 'stamp'
+                                  ? {
+                                      mask: featureDraft.mask || exampleStamp('Paw'),
+                                      width: 16,
+                                      depth: 16,
+                                      height: 2,
+                                      radius: 0,
+                                    }
+                                  : shape === 'lettering'
+                                    ? {
+                                        text: featureDraft.text || 'K3D',
+                                        width: Math.min(
+                                          32,
+                                          sourceDimensions.x * sourceScale * currentDraft.stretch[0] * 0.8,
+                                        ),
+                                        depth: Math.min(
+                                          8,
+                                          sourceDimensions.y * sourceScale * currentDraft.stretch[1] * 0.8,
+                                        ),
+                                        height: 1.5,
+                                      }
+                                    : {}),
+                              })
+                            }}
+                          >
+                            <option value="cylinder">Cylinder / bore</option>
+                            <option value="rounded-box">Rounded box / slot</option>
+                            <option value="lettering">Raised / engraved lettering</option>
+                            <option value="stamp">Draw a stamp</option>
+                          </select>
+                        </label>
+                        {featureDraft.shape === 'stamp' && (
+                          <StampPad
+                            key={featureDraft.id}
+                            mask={featureDraft.mask}
+                            set={(mask) =>
+                              setFeatureDraft((current) =>
+                                current?.id === featureDraft.id ? { ...current, mask } : current,
+                              )
+                            }
+                          />
+                        )}
+                        {featureDraft.shape === 'lettering' && (
+                          <label>
+                            Letters or numbers
+                            <input
+                              className="rxInput"
+                              maxLength={18}
+                              value={featureDraft.text || ''}
+                              placeholder="K3D"
+                              onChange={(e) => setFeatureDraft({ ...featureDraft, text: e.target.value })}
+                            />
+                            <small>1–18 characters using A–Z, numbers, spaces, . + - ! ?</small>
+                          </label>
+                        )}
+                        {featureDraft.operation === 'add' && (
+                          <label>
+                            Join to mesh part
+                            <select
+                              className="rxInput"
+                              value={featureDraft.target}
+                              onChange={(e) => setFeatureDraft({ ...featureDraft, target: +e.target.value })}
+                            >
+                              {object.parts.map((part, i) => (
+                                <option key={i} value={i}>
+                                  {part.name}
+                                </option>
+                              ))}
+                              {draft.base > 0 && <option value={object.parts.length}>Display base</option>}
+                            </select>
+                          </label>
+                        )}
+                        {featureDraft.operation === 'add' && (
+                          <div className="inkPicker">
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={!!featureDraft.color}
+                                onChange={(e) =>
+                                  setFeatureDraft({
+                                    ...featureDraft,
+                                    color: e.target.checked
+                                      ? palette.find(
+                                          (c) => c !== (draft.colors[featureDraft.target] || draft.colors[0]),
+                                        ) || '#ffd461'
+                                      : undefined,
+                                  })
+                                }
+                              />
+                              Use a separate color
+                            </label>
+                            {featureDraft.color && (
+                              <div>
+                                {palette.map((color) => (
+                                  <button
+                                    key={color}
+                                    title={'Use ' + color}
+                                    aria-pressed={featureDraft.color === color}
+                                    style={{ background: color }}
+                                    onClick={() => setFeatureDraft({ ...featureDraft, color })}
+                                  />
+                                ))}
+                                <input
+                                  aria-label="Detail color"
+                                  type="color"
+                                  value={featureDraft.color}
+                                  onChange={(e) =>
+                                    setFeatureDraft({ ...featureDraft, color: e.target.value })
+                                  }
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        <div className="rxAxes rxFeatureDims">
+                          <NumberBox
+                            label="Center X (mm)"
+                            value={featureDraft.x}
+                            min={-210}
+                            max={210}
+                            set={(x) => setFeatureDraft({ ...featureDraft, x })}
+                          />
+                          <NumberBox
+                            label="Center Y (mm)"
+                            value={featureDraft.y}
+                            min={-210}
+                            max={210}
+                            set={(y) => setFeatureDraft({ ...featureDraft, y })}
+                          />
+                          <NumberBox
+                            label={
+                              featureDraft.normal && featureDraft.normal[2] < 0.99999
+                                ? 'Start Z (mm)'
+                                : 'Bottom Z (mm)'
+                            }
+                            value={featureDraft.z}
+                            min={-210}
+                            max={210}
+                            set={(z) => setFeatureDraft({ ...featureDraft, z })}
+                          />
+                          <NumberBox
+                            label="Width (mm)"
+                            value={featureDraft.width}
+                            min={0.2}
+                            set={(width) => setFeatureDraft({ ...featureDraft, width })}
+                          />
+                          {featureDraft.shape !== 'cylinder' && (
+                            <NumberBox
+                              label="Depth / letter height (mm)"
+                              value={featureDraft.depth}
+                              min={0.2}
+                              set={(depth) => setFeatureDraft({ ...featureDraft, depth })}
+                            />
+                          )}
+                          <NumberBox
+                            label="Height (mm)"
+                            value={featureDraft.height}
+                            min={0.2}
+                            set={(height) => setFeatureDraft(resizeDetail(featureDraft, { height }))}
+                          />
+                          {featureDraft.shape === 'rounded-box' && (
+                            <NumberBox
+                              label="Corner radius"
+                              value={featureDraft.radius}
+                              min={0}
+                              max={Math.min(featureDraft.width, featureDraft.depth) / 2}
+                              set={(radius) => setFeatureDraft({ ...featureDraft, radius })}
+                            />
+                          )}
+                          {featureDraft.shape !== 'cylinder' && (
+                            <NumberBox
+                              label="Turn on face (°)"
+                              value={featureDraft.angle ?? 0}
+                              min={-360}
+                              max={360}
+                              set={(angle) => setFeatureDraft({ ...featureDraft, angle })}
+                            />
+                          )}
+                        </div>
+                        <p>
+                          Click a flat spot on the top or side. The detail lines up with that face. Drag to
+                          look around. On curves, keep your mark small so every piece touches.
+                        </p>
+                        <div className="rxRow">
+                          <button
+                            className="secondary"
+                            type="button"
+                            disabled={!!busy}
+                            onClick={() => putFeature(featureDraft)}
+                          >
+                            Preview and keep
+                          </button>
+                          <button className="rxBack" type="button" onClick={() => setFeatureDraft(undefined)}>
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
@@ -809,9 +1356,13 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                 )}
               </fieldset>
               <div className="rxApply">
-                <button className="primary" disabled={!!busy || !dirty} onClick={() => apply(draft)}>
+                <button
+                  className="primary"
+                  disabled={!!busy || !dirty}
+                  onClick={() => (featureDraft ? putFeature(featureDraft) : apply(draft))}
+                >
                   <Check />
-                  Apply changes
+                  {featureDraft ? 'Apply detail' : 'Apply changes'}
                 </button>
                 {dirty && (
                   <button
@@ -819,6 +1370,7 @@ export function RemixStudio({ session: s, update, prefs, settings, guide, showCo
                     disabled={!!busy}
                     onClick={() => {
                       clear()
+                      setFeatureDraft(undefined)
                       setDraft(edit)
                     }}
                   >

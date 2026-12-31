@@ -22,7 +22,10 @@ export function initialEdit(object: ImportedObject, dimensions: number[]): MeshE
 export function proposedEdit(edit: MeshEdit, change: RemixPlan['change']): MeshEdit {
   const { color, turn, hole, ...rest } = change
   const next = { ...edit, ...rest }
-  if (color) next.colors = edit.colors.map(() => color.toLowerCase())
+  if (color) {
+    next.colors = edit.colors.map(() => color.toLowerCase())
+    if (edit.features) next.features = edit.features.map((f) => ({ ...f, color: undefined }))
+  }
   if (turn) {
     const i = 'xyz'.indexOf(turn)
     next.turns = [...edit.turns]

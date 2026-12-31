@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { decodeSculpt } from '../desktop/ai/sculpt'
 import { buildModel, type Model } from '../src/geometry'
 import { photoWarp, type PhotoLattice } from '../src/geometry/photoLattice'
+import { betterWeakestView, needsAnotherFit } from '../src/sculpt/refineSurface'
 import { fitPhotoLattice } from '../src/sculpt/latticeFit'
 import { compareMesh, perspective, type Camera, type Registration } from '../src/sculpt/registration'
 import type { XYZ } from '../src/contracts'
@@ -146,5 +147,29 @@ describe('bounded photo lattice fit', () => {
     } finally {
       clearTimeout(timer)
     }
+  })
+})
+
+describe('second multi-angle fit', () => {
+  it('preserves unmatched, sparse or already even sets and requires a better mean and floor', () => {
+    expect(needsAnotherFit([0.87, 0.93])).toBe(false)
+    expect(needsAnotherFit([0.9, 0.91, 0.92])).toBe(false)
+    expect(needsAnotherFit([0.92, 0.92, 0.6])).toBe(false)
+    const initial = [0.84, 0.92, 0.92, 0.9]
+    expect(needsAnotherFit(initial)).toBe(true)
+    expect(betterWeakestView(initial, [0.855, 0.92, 0.922, 0.901])).toBe(true)
+    expect(betterWeakestView(initial, [0.844, 0.919, 0.919, 0.899])).toBe(false)
+    expect(betterWeakestView(initial, [0.86, 0.915, 0.93, 0.92])).toBe(false)
+    expect(betterWeakestView(initial, [0.84, 0.94, 0.94, 0.92])).toBe(false)
+    expect(betterWeakestView(initial, [0.86, 0.93, 0.92])).toBe(false)
+  })
+  it('keeps the same physical caps and improves an unrelated three-view fixture', async () => {
+    const registration = simulatedTarget(cameras)
+    const fit = await fitPhotoLattice(model, registration, stop, 'weakest')
+    expect(fit).toBeDefined()
+    expect(peakGradient(fit!)).toBeLessThanOrEqual(0.260001)
+    expect(Math.max(...fit!.control.map((v) => Math.hypot(...v)))).toBeLessThanOrEqual(4.51)
+    const check = compareMesh(verifyWarp(fit!), registration)
+    expect(check.mean).toBeGreaterThan(compareMesh(model, registration).mean)
   })
 })

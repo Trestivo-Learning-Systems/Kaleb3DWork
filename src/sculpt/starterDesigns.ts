@@ -1,0 +1,215 @@
+import type { Design, SculptForm } from '../contracts'
+
+const form = (
+  shape: SculptForm['shape'],
+  label: string,
+  color: 0 | 1 | 2 | 3,
+  props:
+    | Omit<Extract<SculptForm, { center: unknown }>, 'shape' | 'label' | 'color'>
+    | Omit<Extract<SculptForm, { path: unknown }>, 'shape' | 'label' | 'color'>
+    | Omit<Extract<SculptForm, { sections: unknown }>, 'shape' | 'label' | 'color'>,
+): SculptForm => ({ shape, label, color, ...props }) as SculptForm
+
+/** Editable, locally built starting sculptures. Coordinates are millimetres before fit-to-size. */
+export const starterDesigns: Design[] = [
+  {
+    kind: 'custom',
+    smoothCurves: true,
+    name: 'Biscuit the Beagle',
+    size: 96,
+    color: '#c98345',
+    accent: '#f3d6aa',
+    detail: 72,
+    sculpt: {
+      palette: ['#c98345', '#f3d6aa', '#6f382c', '#25354a'],
+      forms: [
+        form('ball', 'Puppy body', 0, { center: [0, 3, 28], size: [41, 37, 54] }),
+        form('ball', 'Chest bib', 1, { center: [0, -8, 26], size: [27, 21, 42] }),
+        form('ball', 'Saddle patch', 2, { center: [0, 10, 32], size: [38, 26, 35] }),
+        form('ball', 'Round head', 0, { center: [0, -3, 66], size: [52, 43, 46] }),
+        form('ball', 'White blaze', 1, { center: [0, -19, 73], size: [9, 10, 27], rotation: [-19, 0, 0] }),
+        form('ball', 'Muzzle', 1, { center: [0, -21, 59], size: [33, 24, 22] }),
+        form('ball', 'Cheek', 1, { mirrorX: true, center: [6.4, -27, 59], size: [18, 15, 14] }),
+        form('loft', 'Floppy ear', 2, {
+          mirrorX: true,
+          sections: [
+            [40, 26, -3, 2.2, 4],
+            [41.5, 26, -3, 5.8, 9],
+            [45, 27, -3, 8.2, 12],
+            [53, 28, -3, 9, 14],
+            [63, 27, -2, 8, 14],
+            [73, 23, -1, 7, 13],
+            [79, 19, -1, 5, 9],
+            [82, 16, -1, 3, 5],
+          ],
+        }),
+        form('ball', 'Warm eyes', 3, { mirrorX: true, center: [11, -21, 70], size: [8, 6.5, 9] }),
+        form('ball', 'Eye glint', 1, { mirrorX: true, center: [9.9, -24.1, 71.5], size: [2.6, 1.9, 2.6] }),
+        form('ball', 'Eyebrow spot', 2, {
+          mirrorX: true,
+          center: [12, -17.7, 77.7],
+          size: [10, 4.6, 4.6],
+          rotation: [0, 9, 0],
+        }),
+        form('ball', 'Little nose', 3, { center: [0, -32.3, 63], size: [12.5, 9, 8.5] }),
+        form('tube', 'Smile', 3, {
+          path: [
+            [0, -33.3, 61, 1.15],
+            [0, -33.6, 57, 1.1],
+            [3, -33.8, 55.6, 1.1],
+            [6.5, -33.3, 55.6, 1.15],
+            [9, -33, 57, 1.15],
+          ],
+          mirrorX: true,
+        }),
+        form('tube', 'Happy tail', 0, {
+          path: [
+            [5, 14, 16, 7],
+            [14, 23, 19, 6.5],
+            [23, 26, 24, 6],
+            [29, 24, 32, 5],
+            [30, 21, 38, 4.2],
+          ],
+        }),
+        form('tube', 'White tail tip', 1, {
+          path: [
+            [30, 21, 38, 4.65],
+            [28, 18, 44, 4],
+            [24, 17, 48, 3.4],
+          ],
+        }),
+        form('ball', 'Front leg', 0, { mirrorX: true, center: [9.6, -12, 18], size: [14.5, 17, 34] }),
+        form('ball', 'Front paw', 1, { mirrorX: true, center: [9.6, -17, 3], size: [17.8, 24, 13] }),
+        form('ball', 'Seated haunch', 0, { mirrorX: true, center: [16, 6, 14], size: [23, 30, 33] }),
+        form('ball', 'Hind paw', 1, { mirrorX: true, center: [22, -1, 3], size: [17, 23, 12] }),
+        form('cylinder', 'Collar', 3, { center: [0, 0, 47], size: [36, 36, 6] }),
+        form('cylinder', 'Medal', 1, { center: [0, -18, 43], size: [11, 11, 4], rotation: [90, 0, 0] }),
+        form('ball', 'Medal center', 2, { center: [0, -20, 43], size: [5, 2.8, 5] }),
+      ],
+    },
+  },
+  {
+    kind: 'custom',
+    smoothCurves: true,
+    name: 'Mira Moon Explorer',
+    size: 112,
+    color: '#4389bd',
+    accent: '#f2bc56',
+    detail: 78,
+    sculpt: {
+      palette: ['#4389bd', '#f2bc56', '#d8edf0', '#172a50'],
+      forms: [
+        form('ball', 'rounded pressure suit', 0, { center: [0, 0, 42], size: [37, 30, 43] }),
+        form('ball', 'helmet shell', 0, { center: [0, -1, 70], size: [41, 37, 38] }),
+        form('ball', 'dark visor rim', 3, { center: [0, -16, 71], size: [34, 18, 27] }),
+        form('ball', 'ice blue visor', 2, { center: [0, -20, 72], size: [29, 14, 22] }),
+        form('ball', 'visor gleam', 1, { center: [-7, -25.5, 77], size: [6, 5, 3], rotation: [0, 0, -25] }),
+        form('cylinder', 'helmet hinge', 1, {
+          mirrorX: true,
+          center: [20, -1, 70],
+          size: [14, 14, 7],
+          rotation: [0, 90, 0],
+        }),
+        form('ball', 'backpack tank', 3, { center: [0, 13, 43], size: [25, 16, 30] }),
+        form('cylinder', 'tank cap', 1, { mirrorX: true, center: [9, 16, 57], size: [9, 9, 10] }),
+        form('ball', 'chest control panel', 3, { center: [0, -15, 47], size: [17, 9, 14] }),
+        form('ball', 'panel screen', 2, { center: [0, -19, 49], size: [9, 4, 6] }),
+        form('ball', 'panel status light', 1, { mirrorX: true, center: [8, -17, 44], size: [3.5, 3, 3.5] }),
+        form('ball', 'upper arm', 0, { mirrorX: true, center: [20, -1, 48], size: [16, 17, 25] }),
+        form('ball', 'glove cuff', 1, { mirrorX: true, center: [20, -4, 38], size: [15, 16, 11] }),
+        form('ball', 'moon glove', 2, { mirrorX: true, center: [20, -6, 30], size: [15, 16, 15] }),
+        form('ball', 'thigh', 0, { mirrorX: true, center: [12, 0, 18], size: [20, 22, 28] }),
+        form('ball', 'magnetic boot', 3, { mirrorX: true, center: [12, -5, 8], size: [19, 25, 14] }),
+        form('box', 'Boot sole', 1, { mirrorX: true, center: [12, -5, 2], size: [17, 23, 5], round: 2.2 }),
+        form('ball', 'shoulder mission patch', 1, { mirrorX: true, center: [21, -8, 54], size: [8, 6, 8] }),
+        form('ball', 'patch star', 3, { mirrorX: true, center: [21, -10.5, 54], size: [3, 3, 3] }),
+        form('ball', 'belt buckle', 1, { center: [0, -14, 32], size: [9, 7, 6] }),
+        form('ball', 'antenna base', 3, { center: [0, 0, 84], size: [10, 10, 8] }),
+        form('cylinder', 'short radio aerial', 1, { center: [0, 0, 89], size: [4, 4, 10] }),
+        form('ball', 'radio beacon', 2, { center: [0, 0, 96], size: [6, 6, 6] }),
+      ],
+    },
+  },
+  {
+    kind: 'custom',
+    smoothCurves: true,
+    name: 'Pip the Little Dragon',
+    size: 104,
+    color: '#58a66b',
+    accent: '#f2a64a',
+    detail: 74,
+    sculpt: {
+      palette: ['#58a66b', '#f2a64a', '#d9f2a0', '#25334a'],
+      forms: [
+        form('ball', 'plump dragon body', 0, { center: [0, 1, 37], size: [43, 35, 48] }),
+        form('ball', 'rounded belly', 2, { center: [0, -16, 34], size: [29, 14, 34] }),
+        form('ball', 'oversized friendly head', 0, { center: [0, -2, 65], size: [43, 37, 38] }),
+        form('ball', 'wide muzzle', 1, { center: [0, -19, 59], size: [31, 24, 18] }),
+        form('ball', 'nostril', 3, { mirrorX: true, center: [7, -29, 62], size: [4.5, 4.5, 4] }),
+        form('ball', 'bright eyes', 3, { mirrorX: true, center: [11, -16, 72], size: [7, 10, 8] }),
+        form('ball', 'eye sparkle', 2, { mirrorX: true, center: [10, -20.25, 73.5], size: [3.5, 3.5, 3.5] }),
+        form('loft', 'curved crown horn', 1, {
+          mirrorX: true,
+          sections: [
+            [76, 12, -1, 7, 7],
+            [87, 21, -2, 5, 5],
+            [95, 27, -4, 2.5, 2.5],
+          ],
+        }),
+        form('loft', 'small back crest', 1, {
+          sections: [
+            [51, 0, 13, 5, 5],
+            [62, 0, 19, 4, 4],
+            [70, 0, 15, 2, 2],
+          ],
+        }),
+        form('loft', 'Wings', 0, {
+          mirrorX: true,
+          sections: [
+            [35, 16, 9, 6, 4],
+            [40, 20, 10, 11, 5],
+            [46, 26, 11, 14, 5],
+            [52, 28, 11, 14, 5],
+            [61, 33, 12, 9, 4],
+            [68, 37, 12, 4, 2.5],
+            [71, 39, 12, 1.6, 1.8],
+          ],
+        }),
+        form('loft', 'Inner wings', 1, {
+          mirrorX: true,
+          sections: [
+            [41, 21, 7, 3, 1.6],
+            [46, 25, 7, 9, 2.5],
+            [52, 30, 7, 9, 2.5],
+            [59, 33, 8, 5, 1.9],
+            [64, 36, 9, 2, 1.5],
+          ],
+        }),
+        form('tube', 'Wing rib', 2, {
+          mirrorX: true,
+          path: [
+            [17, 6.8, 43, 2.2],
+            [27, 5, 51, 1.9],
+            [36, 7.5, 64, 1.4],
+          ],
+        }),
+        form('ball', 'front leg', 0, { mirrorX: true, center: [11, -9, 16], size: [16, 19, 30] }),
+        form('ball', 'front foot', 1, { mirrorX: true, center: [11, -16, 3], size: [18, 24, 13] }),
+        form('ball', 'hind leg', 0, { mirrorX: true, center: [18, 5, 15], size: [20, 29, 33] }),
+        form('ball', 'hind foot', 1, { mirrorX: true, center: [21, -2, 3], size: [18, 23, 13] }),
+        form('tube', 'sweeping dragon tail', 0, {
+          path: [
+            [0, 17, 32, 9],
+            [0, 28, 28, 8],
+            [0, 39, 32, 6.5],
+            [0, 46, 41, 5],
+            [0, 45, 51, 3.5],
+          ],
+        }),
+        form('ball', 'tail tuft', 1, { center: [0, 44, 51], size: [8, 8, 8] }),
+        form('ball', 'scale medallion', 1, { center: [0, -21, 42], size: [11, 6, 9] }),
+        form('ball', 'medallion center', 2, { center: [0, -24, 42], size: [5, 3, 5] }),
+      ],
+    },
+  },
+]

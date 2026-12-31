@@ -1,6 +1,6 @@
 import { BufferGeometry, BufferAttribute } from 'three'
 import type { Model } from '../geometry'
-import type { ImportedObject, MeshEdit, ModelFile } from './types'
+import type { ImportedObject, MeshEdit, ModelFile, PrecisionFeature } from './types'
 import type { InputResult } from './readFile'
 export type ReadJob = { kind: 'read'; file: ModelFile; trail: string[] }
 export type EditJob = { kind: 'edit'; object: ImportedObject; edit?: MeshEdit }
@@ -19,15 +19,18 @@ export type FinJob = {
   printer: import('../print/profiles').Printer
 }
 export type FinResult = Omit<import('../print/fins').FinTrial, 'model'> & { model: PackedModel }
-export type Job = ReadJob | EditJob | WriteJob | FinJob
+type ToolJob = { kind: 'tool'; feature: PrecisionFeature }
+export type Job = ToolJob | ReadJob | EditJob | WriteJob | FinJob
 export type Opened = { model: PackedModel; original: [number, number, number]; edit: MeshEdit }
-export type Result<J extends Job> = J extends ReadJob
-  ? InputResult
-  : J extends EditJob
-    ? Opened
-    : J extends FinJob
-      ? FinResult
-      : Uint8Array
+export type Result<J extends Job> = J extends ToolJob
+  ? ReturnType<typeof packMesh>
+  : J extends ReadJob
+    ? InputResult
+    : J extends EditJob
+      ? Opened
+      : J extends FinJob
+        ? FinResult
+        : Uint8Array
 export function packMesh(g: BufferGeometry) {
   return {
     positions: g.getAttribute('position').array as Float32Array,
