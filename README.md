@@ -53,9 +53,21 @@ Keep **AD5X · 0.4 mm** selected while that nozzle is fitted. Choose **Compare n
 
 ## Watch a tutorial
 
-[Watch all five videos in Google Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the steps and copy the submarine prompts](docs/Tutorials.md)
+[Watch all eight videos in Google Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Follow the steps and copy the submarine prompts](docs/Tutorials.md)
 
-Choose **Videos → Watch with music** to open the selected lesson on Drive after confirmation. The MP4s there and in the full ZIP use Libra narration and an original instrumental soundtrack. The built-in offline player keeps the original narration. The recordings show an earlier version of the interface. You can watch without installing the app, signing in or using AI credits. In Studio, open **Videos** for offline lessons with captions. Select a step to replay it, close the player to practice and reopen it to continue in the same session.
+### Workbench 1.0 lessons
+
+| Watch on Drive | Try it in Workbench |
+| --- | --- |
+| [Design lab with Biscuit](https://drive.google.com/file/d/1W4EP2cZDz6r5HHj3wluk3BC7JlbPRGzt/view?usp=drivesdk) · 1:13 | Make both ears bigger, try Undo, then use the ruler to see inside the beagle. |
+| [Put a name on a model](https://drive.google.com/file/d/1dabD6RdFlIS2WNXHmIhNive-RsztmIUO/view?usp=drivesdk) · 1:20 | Open `Design lab examples/Paw.stl` from the extracted Windows kit. Place raised letters on the front, save a copy and reopen it. |
+| [From photos to a 3D pup](https://drive.google.com/file/d/1qjZkwam2b5f3-hJgwTaseixtbBbd58M-/view?usp=drivesdk) · 1:55 | Compare four views of a puppy, check the outlines and try a second fitting on your PC. |
+
+[Read the steps for lessons 6–8](docs/Tutorials.md#try-workbench-10). Watch without a login or AI credits. The first two projects work offline. The photo lesson uses a saved draft and simulated review. A live SubQ draft uses credits. Download the MP4s from Drive to watch offline.
+
+### First five lessons
+
+All eight Drive videos use Libra narration and the same original music. The five earlier recordings show the previous app name. For those lessons, choose **Videos → Watch with music → Open in browser** in the app. In the offline player, select a step to replay it, close the player to practice and reopen it to continue.
 
 | Lesson | Try it in Studio |
 | --- | --- |
@@ -67,7 +79,7 @@ Choose **Videos → Watch with music** to open the selected lesson on Drive afte
 
 The submarine lesson replays four saved Subquadratic answers. To follow along with live AI, use the [four prompts and six chapters](docs/Tutorials.md#try-the-submarine) with a grown-up. Each live answer can be different. For offline practice, open **Design lab examples → Biscuit.3mf** from the extracted ZIP as a project in Flash Studio. Check the AD5X profile, IFS colors and **Enable support**. Slice and stop at Preview.
 
-The ZIP includes the five MP4s in `Tutorial videos`. Studio plays the same lessons in WebM with a step-by-step transcript.
+The 1.0.0 Windows ZIP includes lessons 1–5 in `Tutorial videos`. Studio plays those five lessons offline with the original narration and a step-by-step transcript.
 
 ## Install on Windows 11
 
@@ -146,7 +158,7 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 
 ### Source checkout
 
-The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all five videos. The 1.0.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and the first five videos. The three Workbench 1.0 lessons are separate [Drive downloads](#workbench-10-lessons). The 1.0.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
 
 Use Node 22.23 or a compatible newer LTS. No API key is required for local modeling.
 

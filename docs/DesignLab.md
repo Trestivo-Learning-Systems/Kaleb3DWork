@@ -1,5 +1,7 @@
 # Design lab · your first detailed model
 
+[Watch the beagle, block and photo tutorials](Tutorials.md#try-workbench-10) · [Download the videos](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH)
+
 **Start small.** Make a name tag first. A wide, flat face makes it easy to see what an edit does. You can use all the drawing, measuring and solid editing tools without a key.
 
 ## Put your name on a badge
