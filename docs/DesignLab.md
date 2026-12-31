@@ -1,6 +1,6 @@
 # Design lab · your first detailed model
 
-[Watch the beagle, block and photo tutorials](Tutorials.md#try-workbench-10) · [Download the videos](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH)
+Choose **Videos** for three offline projects. Try lesson 6 to edit Biscuit, lesson 7 to put a name on a block and lesson 8 to build from photos. [Read the steps](Tutorials.md#try-workbench-10).
 
 **Start small.** Make a name tag first. A wide, flat face makes it easy to see what an edit does. You can use all the drawing, measuring and solid editing tools without a key.
 

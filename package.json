@@ -1,7 +1,7 @@
 {
   "name": "kaleb3dwork",
   "productName": "Kaleb’s 3D Workbench",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A personal 3D design studio and Flashforge AD5X helper.",
   "author": "Kaleb3DWork",

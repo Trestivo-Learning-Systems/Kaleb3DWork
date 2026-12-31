@@ -1,3 +1,4 @@
+import { checkTutorials, legacy, editions } from './tutorial-assets.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -5,6 +6,7 @@ import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
+checkTutorials()
 const req = createRequire(import.meta.url)
 const asar = req('@electron/asar')
 const { getCurrentFuseWire } = req('@electron/fuses')
@@ -67,6 +69,7 @@ try {
     assert(!/\.env|[.]local|secret|[.]map$/.test(file), file)
     if (/\.(html|js|css|cjs)$/.test(file)) assert(!payload.toString().includes('/Users/djame/'))
   }
+  assert.deepEqual(files.filter((f) => f.endsWith('.webm')).sort(), [...legacy, ...editions].sort())
   assert(files.some((f) => f.endsWith('.wasm')))
   const fuses = await getCurrentFuseWire(exe)
   for (const k of [0, 2, 3, 7]) assert.equal(fuses[k], 48)

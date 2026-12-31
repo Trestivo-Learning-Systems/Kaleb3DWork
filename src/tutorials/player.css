@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  margin: 0 32px 16px 0;
+  margin: 0 48px 16px 0;
 }
 
 .videoMusicButton {
@@ -74,7 +74,7 @@
 
 .videoPlayerBody {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(255px, 0.42fr);
+  grid-template-columns: minmax(0, 1fr) minmax(269px, 0.44fr);
   gap: 20px;
   align-items: stretch;
   min-height: 0;
@@ -230,10 +230,10 @@
 
 .videoPlayerSide {
   min-width: 0;
-  max-height: min(66vh, 535px);
+  max-height: min(69vh, 560px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
 }
 
 .dialog .videoPlayerSide h3 {
@@ -257,7 +257,7 @@
 
 .videoLessonList {
   display: grid;
-  gap: 5px;
+  gap: 2px;
 }
 
 .videoLessonChoice {
@@ -266,7 +266,7 @@
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
-  padding: 5px 7px;
+  padding: 4px 6px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -503,7 +503,7 @@
 }
 @media (max-height: 720px) {
   .videoPlayerSide {
-    max-height: 65vh;
+    max-height: 70vh;
   }
   .videoLessonChoice {
     padding: 3px 6px;
@@ -521,5 +521,44 @@
   }
   .videoChapters {
     flex-wrap: wrap;
+  }
+}
+
+.videoChapterRow {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.videoChapterRow .videoChapters {
+  flex-wrap: wrap;
+}
+
+.videoLessonChoice:nth-child(n + 6):not(.active) .videoLessonNumber {
+  background: #fff0c9;
+  color: #775300;
+}
+
+@media (min-width: 761px) and (max-height: 750px) {
+  .videoPlayerSide {
+    max-height: 70vh;
+  }
+
+  .videoLessonChoice {
+    padding-block: 2px;
+  }
+
+  .videoFrame {
+    max-height: 45vh;
+  }
+
+  .videoChapterRow .videoChapters button {
+    min-height: 30px;
+    padding-block: 4px;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 620px) {
+  .videoFrame {
+    max-height: 41vh;
   }
 }

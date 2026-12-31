@@ -28,7 +28,7 @@ try {
     return v?.readyState >= 2 && !v.seeking && v.ariaLabel === 'SubQ to Flash Studio'
   })
   await open()
-  await page.locator('.videoLessonChoice').last().click()
+  await page.locator('.videoLessonChoice').filter({ hasText: 'SubQ to Flash Studio' }).click()
   await ready()
   result.viewport = await page.evaluate(()=>[innerWidth,innerHeight])
   const steps = page.locator('.videoStep')

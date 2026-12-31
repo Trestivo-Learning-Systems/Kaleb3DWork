@@ -1,3 +1,4 @@
+import { checkTutorials, legacy, editions } from './tutorial-assets.mjs'
 // Independently inspect the public core updater NSIS and embedded application.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -7,6 +8,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 
+checkTutorials()
 const require = createRequire(import.meta.url)
 const asar = require('@electron/asar')
 const { getCurrentFuseWire } = require('@electron/fuses')
@@ -52,6 +54,7 @@ function windowsSevenZip() {
 }
 
 try {
+  assert(fs.statSync(setup).size <= 256 * 1024 * 1024, 'Updater exceeds client limit')
   assert(fs.existsSync(setup), `Core updater is missing: ${setup}`)
   assert(
     !fs.existsSync(path.resolve('release/core/builder-debug.yml')),
@@ -59,8 +62,8 @@ try {
   )
   const sourceFiles = walkFiles('dist')
   const expected = sourceFiles
-    .filter((file) => !file.toLowerCase().endsWith('.webm'))
     .map((file) => `dist/${file}`)
+    .filter((file) => !legacy.includes(file))
     .concat('package.json')
     .sort()
   const seven = windowsSevenZip()
@@ -107,12 +110,9 @@ try {
       return !fs.existsSync(absolute) || !fs.statSync(absolute).isDirectory()
     })
     .sort()
-  assert.deepEqual(appFiles, expected, 'ASAR file set differs from dist allowlist or still includes webm')
-  assert(
-    !entries.some(
-      (file) => file.toLowerCase().includes('picture-engine') || file.toLowerCase().endsWith('.webm'),
-    ),
-  )
+  assert.deepEqual(appFiles, expected, 'ASAR file set differs from dist allowlist')
+  assert(!entries.some((file) => file.toLowerCase().includes('picture-engine')))
+  assert.deepEqual(entries.filter((f) => f.endsWith('.webm')).sort(), [...editions].sort())
 
   const contentHashes = {}
   for (const file of appFiles) {
@@ -132,7 +132,10 @@ try {
   const executable = fs.readFileSync(exePath)
   const peOffset = executable.readUInt32LE(60)
   assert.equal(executable.readUInt16LE(peOffset + 4), 0x8664, 'Installer executable is not Windows x64')
-  assert(executable.includes(Buffer.from(pkg.productName, 'utf16le')), 'Windows executable branding is missing')
+  assert(
+    executable.includes(Buffer.from(pkg.productName, 'utf16le')),
+    'Windows executable branding is missing',
+  )
   const fuses = await getCurrentFuseWire(exePath)
   for (const id of [0, 2, 3, 7]) assert.equal(fuses[id], 48, `Expected fuse ${id} off`)
   for (const id of [4, 5]) assert.equal(fuses[id], 49, `Expected fuse ${id} on`)
@@ -151,7 +154,7 @@ try {
         const source = path.resolve(file)
         return !fs.existsSync(source) || !fs.statSync(source).isDirectory()
       })
-      .filter((file) => !file.toLowerCase().endsWith('.webm'))
+      .filter((file) => !legacy.includes(file))
       .sort()
     assert.deepEqual(appFiles, fullFiles, 'Core ASAR differs from full ASAR beyond removed webm videos')
     for (const file of appFiles) {
@@ -181,14 +184,14 @@ try {
       shared: fileHash('build/shared.nsh'),
     },
     omitted: {
-      videos: sourceFiles.filter((file) => file.toLowerCase().endsWith('.webm')),
+      videos: legacy,
       pictureEngine: true,
     },
     fullAsarComparison: fullComparison,
     installer:
       'NSIS x64 upgrade package; core.nsh handles existing-install checks for current-user and all-user updates.',
     tested:
-      'NSIS archive and inner 7z; exact dist allowlist/content hashes, no webm or picture-engine, x64 PE, app metadata, third-party notices, Electron fuses. Windows execution pending.',
+      'NSIS archive and inner 7z; exact dist allowlist/content hashes, eight music editions, no retained originals or picture engine, x64 PE, app metadata, third-party notices, Electron fuses. Windows execution pending.',
   }
   fs.mkdirSync('output/verification', { recursive: true })
   fs.writeFileSync('output/verification/core.json', JSON.stringify(result, null, 2))

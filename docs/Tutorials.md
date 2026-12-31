@@ -14,7 +14,9 @@ Start with the beagle, then give him a name block. Click a title to jump to the 
 
 **How can I try again?** On a saved photo sculpture, choose **Revise with SubQ** or **Refine from photos** if no key is set. Choose **Refine on this PC**. If the app asks, check the green outlines again before choosing **Start local refinement**. If a paw is missing, use a clearer picture or leave out the unclear extra view. Compare both shapes when available. The percentages check the outlines from those views. Always turn the model to check hidden details.
 
-**Where can I watch?** Drive has all eight captioned videos with Libra’s Nina voice and the original music. Choose **Download** to keep an MP4 for offline viewing. The three new lessons have chapter markers for players that support them. The Windows 1.0.0 ZIP and the app’s **Videos** player include lessons 1–5, recorded with the earlier app name. Choose **Watch with music → Open in browser** for their Drive versions. The offline player keeps its original narration. Click a step in the player to replay it.
+**Where can I watch?** In Workbench 1.0.1, choose **Videos** and pick any of the eight lessons. All play offline with Libra’s Nina voice, background music and captions. Pick a step or chapter to jump there. Close the player to try it, then reopen **Videos** during the same session to continue. The first five recordings show the earlier app name.
+
+**Want to watch outside the app?** Choose **Open in Drive → Open in browser** when you have internet. The Windows 1.0.1 ZIP also contains all eight MP4s in `Tutorial videos`. The three new MP4s include chapter markers for players that support them.
 
 ## Try the submarine
 
@@ -105,6 +107,8 @@ Times show where to start in each video. Pick a title to watch on Drive.
 ### SubQ to Flash Studio
 
 [Watch lesson 5 on Drive](https://drive.google.com/file/d/1eEmmUu2wT6A43h27waNorfwbsCL3aLXK/view?usp=drivesdk) · 4:01
+
+[Draw](#draw) · [Edit](#edit) · [Build](#build) · [Inspect](#inspect) · [Refine](#refine) · [Flash Studio](#flash-studio)
 
 #### Draw
 

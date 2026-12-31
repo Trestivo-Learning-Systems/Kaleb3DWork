@@ -2,17 +2,21 @@
 
 A login-free Windows 11 x64 studio for turning a picture into a small 3D design. Start with the Flashforge AD5X or add another printer. Try a hand spinner, build a modular arena or design a model from a picture.
 
-**[Download Windows 11 x64 · 1.0.0 · 1.95 GB](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
+**[Download Windows 11 x64 · 1.0.1 · 2.06 GB](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk)** · [Watch on Drive](https://drive.google.com/drive/folders/18mKPRAE1pbpVJuTE-UPB7FgfV3HYxvsH) · [Read the tutorials](docs/Tutorials.md)
 
 [Build plan](docs/Plan.md) · [Windows signing guide](docs/WindowsSigning.md) · [Family release notes](docs/Verification.md) · [Adversarial QA](docs/AdversarialQA.md)
 
 **Already running 0.6.0 or later?** In the app, choose **Settings → Check for updates → Download update → Restart and install**. Have an administrator approve an all-users update. Look for **Kaleb’s 3D Workbench** after setup. The repository, updater filenames and existing Windows data folders keep the old name.
 
-## New in 1.0.0 · Design lab
+## New in 1.0.1 · Eight offline tutorials
+
+Choose **Videos** to watch any lesson without internet, a login or an AI key. Try **6** to change Biscuit’s ears, **7** to add a name to an existing model or **8** to check your photo model from four angles. [See the lesson list](#watch-a-tutorial).
+
+## Design lab
 
 Make a sculpture part by part or open a downloaded model and work on a copy. Place colored letters, drawings, bores and slots on a face. Use the ruler to look inside, or ask Design coach to review six angles. [Try a name badge and a three-sided project](docs/DesignLab.md) · [Read the 1.0.0 test report](docs/Verification-1.0.0.md)
 
-After extracting the kit, open **Design lab 1.0.0.html** for a picture guide. **Design lab examples** has four completed designs in 3MF and STL. For a quick first project, try the badge.
+After extracting the kit, open **Design lab 1.0.1.html** for a picture guide. **Design lab examples** has four completed designs in 3MF and STL. For a quick first project, try the badge.
 
 ## Try support fins
 
@@ -63,11 +67,11 @@ Keep **AD5X · 0.4 mm** selected while that nozzle is fitted. Choose **Compare n
 | [Put a name on a model](https://drive.google.com/file/d/1dabD6RdFlIS2WNXHmIhNive-RsztmIUO/view?usp=drivesdk) · 1:20 | Open `Design lab examples/Paw.stl` from the extracted Windows kit. Place raised letters on the front, save a copy and reopen it. |
 | [From photos to a 3D pup](https://drive.google.com/file/d/1qjZkwam2b5f3-hJgwTaseixtbBbd58M-/view?usp=drivesdk) · 1:55 | Compare four views of a puppy, check the outlines and try a second fitting on your PC. |
 
-[Read the steps for lessons 6–8](docs/Tutorials.md#try-workbench-10). Watch without a login or AI credits. The first two projects work offline. The photo lesson uses a saved draft and simulated review. A live SubQ draft uses credits. Download the MP4s from Drive to watch offline.
+[Read the steps for lessons 6–8](docs/Tutorials.md#try-workbench-10). Watch without a login or AI credits. The first two projects work offline. The photo lesson uses a saved draft and simulated review. A live SubQ draft uses credits. Use the chapter buttons to jump to a part you want to try.
 
 ### First five lessons
 
-All eight Drive videos use Libra narration and the same original music. The five earlier recordings show the previous app name. For those lessons, choose **Videos → Watch with music → Open in browser** in the app. In the offline player, select a step to replay it, close the player to practice and reopen it to continue.
+The first five recordings show the previous app name. The player includes Libra narration, the original music and step-by-step captions for every lesson. Pick a step to replay it, close the player to practice and reopen it to continue in the same session.
 
 | Lesson | Try it in Studio |
 | --- | --- |
@@ -79,13 +83,13 @@ All eight Drive videos use Libra narration and the same original music. The five
 
 The submarine lesson replays four saved Subquadratic answers. To follow along with live AI, use the [four prompts and six chapters](docs/Tutorials.md#try-the-submarine) with a grown-up. Each live answer can be different. For offline practice, open **Design lab examples → Biscuit.3mf** from the extracted ZIP as a project in Flash Studio. Check the AD5X profile, IFS colors and **Enable support**. Slice and stop at Preview.
 
-The 1.0.0 Windows ZIP includes lessons 1–5 in `Tutorial videos`. Studio plays those five lessons offline with the original narration and a step-by-step transcript.
+For a browser copy, choose **Videos → Open in Drive → Open in browser**. The Windows 1.0.1 ZIP also has all eight MP4s in `Tutorial videos`. Installed lessons play directly in Workbench without that folder.
 
 ## Install on Windows 11
 
 1. [Download the full ZIP](https://drive.google.com/file/d/1qKPyP8OCcABquDK6T9kXJ5IjY4-UBA-C/view?usp=drivesdk) and choose **Extract All**. The GitHub **Update** executable only works through the installed app. For a new PC or a move from 0.5.1, use the ZIP.
 2. Check the [SHA-256 values](docs/Verification.md#sha-256). This installer is unsigned. Windows may show an unknown publisher. Keep Windows protections enabled. The PC needs WebGL 2.
-3. Run `Kaleb3DWork-Setup-1.0.0-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
+3. Run `Kaleb3DWork-Setup-1.0.1-x64.exe`. For a shared PC, choose **All users**, approve with the administrator account and keep the default folder. For a single account, choose the current user while signed in as that user.
 4. Open **Kaleb’s 3D Workbench** from the child's Windows account. Each account has separate builds, settings and encrypted keys. Local mode needs no app login or API key.
 5. Install [Flash Studio Desktop for Windows](https://www.flashforge.com/pages/flash-studio-desktop) separately and finish its AD5X setup with an adult. Open the gear in Workbench and use **Find Flash Studio** if necessary. Choose the installed program, never a setup file. If the program has a different name, use **Export** and open the 3MF as a project in Flash Studio.
 6. For shared AI sessions, a grown-up opens the gear, chooses **Subquadratic**, enters a limited project key and selects **Save settings**. The new-key default forgets the key when you exit. Leave it checked on a shared PC. Test sessions ended on the development Mac. The installer contains no test key. [SubQ’s terms](https://subq.ai/terms) require adult account holders and authorized users and describe app end users separately. Keep credentials and online use under adult control. Use offline tools for independent practice.
@@ -158,13 +162,13 @@ Compare **First shape** and **Closer fit**. Teal shows common areas, pink shows 
 
 ### Source checkout
 
-The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and the first five videos. The three Workbench 1.0 lessons are separate [Drive downloads](#workbench-10-lessons). The 1.0.0 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
+The public Trestivo repository contains the app, build scripts, unit tests, lesson text and practice pictures. The full ZIP is hosted on Google Drive. It includes the Windows installer, quick start, practice projects and all eight videos. The 1.0.1 installer is unsigned. Links to local release files and QA evidence in the historical notes refer to the original development workspace.
 
 Use Node 22.23 or a compatible newer LTS. No API key is required for local modeling.
 
-The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v1.0.0/Workbench-Samples-1.0.0.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-1.0.0.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
+The [matching sample assets](https://github.com/Trestivo-Learning-Systems/Kaleb3DWork/releases/download/v1.0.1/Workbench-Samples-1.0.1.zip) are a release download. After installing dependencies, run `node scripts/sample-assets.mjs restore /path/to/Workbench-Samples-1.0.1.zip` from the project directory. It checks the meshes and previews against the catalog. Windows packaging checks the final file list. Both Windows packages already include these assets.
 
-The video files are intentionally excluded from Git. The player still shows the written steps when a recording is absent. To enable playback, restore `tag.webm`, `buddy.webm`, `spin.webm`, `print.webm` and `subq.webm` to `public/assets/` before building. The media QA scripts use the release workspace. See [publishing updated lessons](docs/Updates.md#keeping-tutorials-current).
+Git contains the lesson text and verified Drive links. To enable video in a development checkout, copy the eight MP4s from the kit into `release/Tutorial videos/` and run `python3 scripts/prepare-tutorials.py` with Python 3.11+, FFmpeg and ffprobe. Rebuild the app. Missing recordings leave the written steps available. Windows packaging also checks the five original family-v1 WebMs in `public/assets/` for compatibility with older installations. See [publishing updated lessons](docs/Updates.md#keeping-tutorials-current).
 
 ### Build and test
 
@@ -204,4 +208,4 @@ folder="$(node --import tsx scripts/fixtures.ts)"
 
 The installed desktop app uses the bundled recipe and validation code. It has no dependency on the developer's model library or Python environment.
 
-For the development Mac's calibrated photo suite run `bash scripts/photo-suite.sh`. This needs the frozen synthetic benchmarks, test image in output/native and Flash Studio. `scripts/proof.py` combines this release's existing live trial records with the fresh replays, produces a portable offline picture lab and fails if artifact hashes disagree. `scripts/guide-check.mjs` exercises the guide using Playwright. For 1.0.0, `scripts/workbench-kit.py` verifies the example projects and creates the Design lab ZIP from the reviewed trial and screenshots. Neither the proof assembly nor the desktop replays call a paid provider.
+For the development Mac's calibrated photo suite run `bash scripts/photo-suite.sh`. This needs the frozen synthetic benchmarks, test image in output/native and Flash Studio. `scripts/proof.py` combines this release's existing live trial records with the fresh replays, produces a portable offline picture lab and fails if artifact hashes disagree. `scripts/guide-check.mjs` exercises the guide using Playwright. For 1.0.1, `scripts/workbench-kit.py` verifies the example projects and creates the Design lab ZIP from the reviewed trial and screenshots. Neither the proof assembly nor the desktop replays call a paid provider.

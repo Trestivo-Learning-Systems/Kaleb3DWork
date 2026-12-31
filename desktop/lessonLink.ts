@@ -7,6 +7,9 @@ const approved = {
   spin: videos.spin.url,
   print: videos.print.url,
   subq: videos.subq.url,
+  lab: videos.lab.url,
+  remix: videos.remix.url,
+  fit: videos.fit.url,
 }
 
 export async function watchLesson(win: BrowserWindow, id: string) {
@@ -16,9 +19,9 @@ export async function watchLesson(win: BrowserWindow, id: string) {
     throw Error('Invalid video lesson link.')
   const { response } = await dialog.showMessageBox(win, {
     type: 'question',
-    title: 'Watch with music',
+    title: 'Open in Drive',
     message: 'Open this lesson on Google Drive?',
-    detail: 'The version with music opens in your browser and needs an internet connection.',
+    detail: 'This opens your browser and needs internet. You can watch the same lesson offline here.',
     buttons: ['Cancel', 'Open in browser'],
     defaultId: 0,
     cancelId: 0,

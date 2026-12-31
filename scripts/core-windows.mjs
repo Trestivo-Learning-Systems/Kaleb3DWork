@@ -1,3 +1,4 @@
+import { checkTutorials, legacy } from './tutorial-assets.mjs'
 import { execFileSync } from 'node:child_process'
 // Build the compact public Windows updater from the existing dist tree.
 // Staging outside the repository isolates this build from package.json's full
@@ -8,6 +9,7 @@ import os from 'node:os'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 
+checkTutorials()
 execFileSync(process.execPath, ['scripts/sample-assets.mjs', 'dist'], { stdio: 'inherit' })
 const require = createRequire(import.meta.url)
 const project = process.cwd()
@@ -51,7 +53,7 @@ try {
       buildResources: 'build',
       output,
     },
-    files: ['dist/**/*', '!dist/**/*.webm', 'package.json'],
+    files: ['dist/**/*', ...legacy.map((file) => '!' + file), 'package.json'],
     extraResources: [{ from: 'build/THIRD-PARTY-NOTICES.txt', to: 'THIRD-PARTY-NOTICES.txt' }],
     asar: true,
     npmRebuild: false,
@@ -87,7 +89,9 @@ try {
 
   fs.mkdirSync(output, { recursive: true })
   console.log(`Building ${metadata.productName} updater ${metadata.version} from staged dist.`)
-  console.log(`Allowlist excludes all .webm videos. NSIS include is build/core.nsh (${coreNshHash}).`)
+  console.log(
+    `Excluding the five retained originals. Including eight current editions. NSIS include is build/core.nsh (${coreNshHash}).`,
+  )
   await build({
     targets: Platform.WINDOWS.createTarget(['nsis'], Arch.x64),
     projectDir: stage,

@@ -12,7 +12,7 @@ const online = JSON.parse(await fs.readFile('docs/tutorial-videos.json')).videos
 const media = JSON.parse(await fs.readFile('output/verification/tutorial-media.json'))
 const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kaleb-video-'))
 const target = process.env.KALEB_ASAR
-const folder = target ? 'output/tutorials' : '.local/round6'
+const folder = process.env.TUTORIAL_OUTPUT || (target ? 'output/tutorials' : '.local/round6')
 await fs.mkdir(folder, { recursive: true })
 const record = {
   status: 'running',
@@ -98,9 +98,10 @@ try {
   assert.equal(await p.evaluate(() => window.loads.length), 1)
   const choices = p.locator('.videoLessonChoice')
   const steps = p.locator('.videoStep')
-  assert.equal(await choices.count(), 5)
+  assert.equal(lessons.length, 8)
+  assert.equal(await choices.count(), lessons.length)
   pass('no startup video load, only one lesson fetched on demand')
-  const musicButton = btn('Watch with music')
+  const driveButton = btn('Open in Drive')
   const linkActivity = () =>
     app.evaluate(() => ({
       confirmations: globalThis.lessonConfirmations,
@@ -112,7 +113,7 @@ try {
   }
   assert.deepEqual(await linkActivity(), { confirmations: [], opened: [] })
   pass('unsupported tutorial IDs do not prompt or open a browser')
-  await musicButton.click()
+  await driveButton.click()
   await p.waitForFunction(() => !document.querySelector('.videoMusicButton')?.disabled)
   const canceled = await linkActivity()
   assert.equal(canceled.confirmations.length, 1)
@@ -125,7 +126,7 @@ try {
   for (const [i, lesson] of lessons.entries()) {
     if (i) await choices.nth(i).click()
     await ready()
-    await musicButton.click()
+    await driveButton.click()
     await p.waitForFunction(() => !document.querySelector('.videoMusicButton')?.disabled)
     assert.deepEqual(
       (await linkActivity()).opened,
@@ -159,6 +160,15 @@ try {
       return player?.ariaLabel === title && player.currentTime > 0.4
     }, lesson.title)
     await video.evaluate((v) => v.pause())
+    for (const [index, step] of lesson.steps.entries()) {
+      const button = steps.nth(index)
+      await button.press('Enter')
+      await ready()
+      assert(Math.abs((await video.evaluate((v) => v.currentTime)) - step.at) < 0.2)
+      assert.equal(await button.getAttribute('aria-current'), 'step')
+      assert.equal(await p.locator('.videoPlayerCaption p').innerText(), step.text)
+    }
+    pass(lesson.title + ' keyboard navigation and captions for all ' + lesson.steps.length + ' steps')
     await steps.nth(4).click()
     await ready()
     assert(Math.abs((await video.evaluate((v) => v.currentTime)) - lesson.steps[4].at) < 0.2)
@@ -205,7 +215,7 @@ try {
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(500, 600))
       await size(680, 640)
       assert(await p.evaluate(() => innerWidth <= 680))
-      const fitsNarrow = await musicButton.evaluate((button) => {
+      const fitsNarrow = await driveButton.evaluate((button) => {
         const box = button.getBoundingClientRect()
         const header = button.closest('header').getBoundingClientRect()
         return (
@@ -219,15 +229,15 @@ try {
       await shot('layout-680')
       await size(1366, 768)
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(950, 640))
-      pass('Watch with music stays visible at 680 px')
+      pass('Open in Drive stays visible at 680 px')
     }
-    if (lesson.id === 'subq') {
+    if (lesson.chapters) {
       const chapters = p.locator('.videoChapters button')
-      assert.equal(await chapters.count(), 6)
-      assert.equal(await steps.count(), 31)
+      assert.equal(await chapters.count(), lesson.chapters.length)
       for (const [n, chapter] of lesson.chapters.entries()) {
         const button = chapters.nth(n)
-        assert.equal(await button.innerText(), chapter.title)
+        assert.equal(await button.innerText(), chapter.short || chapter.title)
+        assert.equal(await button.getAttribute('aria-label'), chapter.title)
         await button.click()
         await ready()
         assert(Math.abs((await video.evaluate((v) => v.currentTime)) - chapter.at) < 0.2)
@@ -248,7 +258,7 @@ try {
         return list.scrollTop > 0 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1
       })
       assert(lastVisible)
-      await shot('subq-small')
+      await shot(lesson.id + '-small')
       const layout = await p.evaluate(() => {
         const selectors = [
           '.videoPlayerBody',
@@ -273,14 +283,14 @@ try {
       })
       assert(!layout.some(([, x, b, t, y]) => x > 2 || b > 1 || t < 0 || y > 2), JSON.stringify(layout))
       await size(1366, 768)
-      await steps.nth(29).click()
+      await steps.nth(lesson.steps.length - 2).click()
       await ready()
       await p.mouse.move(12, 12)
       await video.evaluate((v) => v.play())
       await p.waitForTimeout(3200)
-      await shot('subq-preview')
+      await shot(lesson.id + '-preview')
       await video.evaluate((v) => v.pause())
-      pass('six chapters, captions, last of 31 steps and compact submarine layout')
+      pass(lesson.id + ' chapters, captions, final step and compact layout')
     }
     await btn('Restart lesson').click()
     await ready()
@@ -309,7 +319,8 @@ try {
   )
   pass('each confirmed lesson opens only its approved Drive URL in the mocked browser')
   await p.evaluate(() => {
-    for (const i of [1, 3, 4, 0, 2, 4, 3, 1, 0]) document.querySelectorAll('.videoLessonChoice')[i].click()
+    for (const i of [7, 6, 5, 3, 4, 0, 2, 4, 3, 1, 0])
+      document.querySelectorAll('.videoLessonChoice')[i].click()
   })
   await ready()
   assert.equal(await p.evaluate(() => window.openVideos.size), 1)

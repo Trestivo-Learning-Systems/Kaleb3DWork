@@ -20,6 +20,18 @@
     "subq": {
       "url": "https://drive.google.com/file/d/1eEmmUu2wT6A43h27waNorfwbsCL3aLXK/view?usp=drivesdk",
       "sha256": "cd3913bfc641f2e141fdb81f36b73da2ec40d41a1a5ee2375cbbc05d5bc58fa2"
+    },
+    "lab": {
+      "url": "https://drive.google.com/file/d/1W4EP2cZDz6r5HHj3wluk3BC7JlbPRGzt/view?usp=drivesdk",
+      "sha256": "4a95964f377b6e52f13cb9f668e5c9a6f899deb94ab960412b25d7deda34f923"
+    },
+    "remix": {
+      "url": "https://drive.google.com/file/d/1dabD6RdFlIS2WNXHmIhNive-RsztmIUO/view?usp=drivesdk",
+      "sha256": "b126d3cecb97eb771f6262161e7b1ab2fe56f295e39ff13e2fa587b7e1659308"
+    },
+    "fit": {
+      "url": "https://drive.google.com/file/d/1qjZkwam2b5f3-hJgwTaseixtbBbd58M-/view?usp=drivesdk",
+      "sha256": "5832b4989dccae68a25195c5f41df996fc0b765e7b56c252d8baf092ac7a3e81"
     }
   }
 }

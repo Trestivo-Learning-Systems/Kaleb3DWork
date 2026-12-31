@@ -21,7 +21,7 @@ def sha(path):
         return file_digest(handle, "sha256").hexdigest()
 
 
-def guide(images, destination):
+def guide(images, destination, version):
     """A standalone offline copy of the guide with the real UI from this package."""
     parts = ["""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -34,7 +34,7 @@ article{border-radius:22px;background:white;padding:clamp(18px,4vw,40px);margin:
 strong{color:#055e5c}li{margin:10px 0}img{display:block;width:100%;border-radius:12px}
 figure{margin:22px auto 6px;break-inside:avoid}figcaption{font-size:15px;margin-top:.6em}
 @media print{body{font-size:12pt;background:white}article{padding:8px}h2{break-after:avoid}}
-</style><header>Kaleb’s 3D Workbench &nbsp; / &nbsp; 1.0.0 &nbsp; / &nbsp; Windows 11</header>"""]
+</style><header>Kaleb’s 3D Workbench &nbsp; / &nbsp; {version} &nbsp; / &nbsp; Windows 11</header>""".replace("{version}", escape(version))]
     photos = {
         "Put your name": ("badge-top", "Check the letters and leave space for the string hole."),
         "Try three": ("name-block", "Try one raised mark, one name and one engraving."),
@@ -88,10 +88,10 @@ def package(trial, images):
     checksum = release/(filename + ".sha256")
     assert sha(installer) == setup["sha256"] == checksum.read_text().split()[0]
     html = release / ("Design lab " + version + ".html")
-    guide(images, html)
+    guide(images, html, version)
     start = verify / "workbench-start.txt"
     start.write_text(f"""KALEB’S 3D WORKBENCH {version}    |    WINDOWS 11 x64
-Local test build    |    Local picture engine powered by Stability AI
+Local picture engine powered by Stability AI
 
 1. Choose Extract All. Ask an adult to verify the SHA-256 before setup.
    The installer is unsigned. Keep Windows protections enabled.
@@ -102,7 +102,8 @@ Local test build    |    Local picture engine powered by Stability AI
 3. Open {html.name} for your first project. Try a badge before a long print.
    Start from Design lab to edit individual shapes. The example exports in
    this kit are meshes you can open as copies. The 3MFs use AD5X 0.4 mm.
-4. See Tutorial videos or use Videos in the app. Local tools need no login.
+4. Choose Videos in the app for all eight offline lessons. You can also
+   open the MP4 copies in Tutorial videos. No login or AI key is needed.
    A grown-up can add a provider key in Settings for optional online help.
 5. Install Flash Studio separately. Check supports, first layer, timing and
    IFS spool assignments with an adult before sending a job. The examples
@@ -123,7 +124,7 @@ Local test build    |    Local picture engine powered by Stability AI
     assert playback["asar"] == app and playback["status"] == "passed"
     assert not playback["errors"] and not playback["networkAttempts"]
     lessons = read("src/tutorials/lessons.json")
-    assert len(lessons) == len(playback["lessons"]) == len(media) == 5
+    assert len(lessons) == len(playback["lessons"]) == len(media) == 8
     for i, lesson in enumerate(lessons):
         video, played = media[lesson["id"]], playback["lessons"][i]
         assert all(video["checks"].values()) and played["audio"] > 0 and played["frames"] > 5

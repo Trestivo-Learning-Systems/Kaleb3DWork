@@ -10,7 +10,7 @@ type Lesson = {
   file: string
   seconds: number
   steps: LessonStep[]
-  chapters?: { at: number; title: string }[]
+  chapters?: { at: number; title: string; short?: string }[]
 }
 
 const lessons = lessonsData as Lesson[]
@@ -46,8 +46,8 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
   const [source, setSource] = useState('')
   const [loading, setLoading] = useState(true)
   const [problem, setProblem] = useState('')
-  const [openingMusic, setOpeningMusic] = useState(false)
-  const [musicProblem, setMusicProblem] = useState('')
+  const [openingDrive, setOpeningDrive] = useState(false)
+  const [driveProblem, setDriveProblem] = useState('')
   const [time, setTime] = useState(() => sessionTimes.get(lessonId) || 0)
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -87,8 +87,12 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
   const active = steps.findLastIndex((step) => time >= step.at)
   const transcript = useRef<HTMLOListElement>(null)
   useEffect(() => {
-    transcript.current?.children[active]?.scrollIntoView({ block: 'nearest' })
-  }, [active])
+    // A restored step can mount before its dialog is visible.
+    const frame = requestAnimationFrame(() => {
+      transcript.current?.children[active]?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [active, source])
   function remember(video: HTMLVideoElement) {
     if (video.ended) sessionTimes.delete(lessonId)
     else sessionTimes.set(lessonId, video.currentTime)
@@ -107,15 +111,15 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
     if (video && Number.isFinite(video.duration)) video.currentTime = Math.min(safeTime, video.duration)
   }
 
-  async function openMusic() {
-    setOpeningMusic(true)
-    setMusicProblem('')
+  async function openDrive() {
+    setOpeningDrive(true)
+    setDriveProblem('')
     try {
       await window.studio.watchLesson(lessonId)
     } catch {
-      setMusicProblem('Couldn’t open the music version. You can still watch the lesson here.')
+      setDriveProblem('Couldn’t open Drive. You can still watch the lesson here.')
     } finally {
-      setOpeningMusic(false)
+      setOpeningDrive(false)
     }
   }
 
@@ -127,43 +131,48 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
         </div>
         <div className="videoPlayerHeading">
           <h2>Learn with videos</h2>
-          <p>Watch a lesson, pause, and try each step in your project.</p>
+          <p>All eight lessons work offline. Pause to try a step.</p>
         </div>
-        <button className="videoMusicButton" disabled={openingMusic} onClick={() => void openMusic()}>
-          Watch with music <ExternalLink size={14} aria-hidden="true" />
+        <button className="videoMusicButton" disabled={openingDrive} onClick={() => void openDrive()}>
+          Open in Drive <ExternalLink size={14} aria-hidden="true" />
         </button>
       </header>
-      {musicProblem && (
+      {driveProblem && (
         <p className="videoPlayerProblem" role="alert">
-          {musicProblem}
+          {driveProblem}
         </p>
       )}
 
       <div className="videoPlayerBody">
         <main className="videoPlayerMain">
-          <div className="videoPlayerTitleRow">
+          <div
+            className={
+              lesson.chapters?.[0]?.short ? 'videoPlayerTitleRow videoChapterRow' : 'videoPlayerTitleRow'
+            }
+          >
             <div>
               <span className="videoPlayerEyebrow">
-                <Film size={14} /> LESSON
+                <Film size={14} /> LESSON {lessons.indexOf(lesson) + 1} OF {lessons.length}
               </span>
               <h3>{lesson.title}</h3>
             </div>
             {lesson.chapters ? (
               <div role="group" aria-label="Jump to a chapter" className="videoChapters">
-                {lesson.chapters.map(({ title, at }, i) => (
+                {lesson.chapters.map(({ title, short, at }, i) => (
                   <button
                     key={at}
                     title={formatTime(at) + ' · ' + title}
+                    aria-label={title}
                     aria-current={chapter === i ? 'step' : undefined}
                     disabled={!source}
                     onClick={() => jumpTo(at)}
                   >
-                    {title}
+                    {short || title}
                   </button>
                 ))}
               </div>
             ) : (
-              <span className="videoPlayerDuration">{formatTime(lesson.seconds)}</span>
+              <span className="videoPlayerDuration">{formatTime(Math.round(lesson.seconds))}</span>
             )}
           </div>
           <div className="videoFrame">
@@ -248,7 +257,7 @@ function LessonView({ lesson, selectLesson }: { lesson: Lesson; selectLesson: (i
                   <span className="videoLessonNumber">{index + 1}</span>
                   <span className="videoLessonChoiceText">
                     <b>{item.title}</b>
-                    <small>{formatTime(item.seconds)}</small>
+                    <small>{formatTime(Math.round(item.seconds))}</small>
                   </span>
                 </button>
               ))}

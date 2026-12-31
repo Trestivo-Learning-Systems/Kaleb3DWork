@@ -33,19 +33,10 @@ def check_guide(*, write=False, release=False):
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     require(marker and guide.count(MARKER) == 1, 'Missing or duplicate transcript marker')
     require([item['id'] for item in lessons] == list(videos), 'Update the Drive lesson index')
-    # The installed player and historical ZIP keep their original media contract.
-    online = read('docs/tutorials-drive.json')
-    lessons.extend(online)
-    online_ids = {item['id'] for item in online}
-    for item in online:
-        require(item['id'] not in videos, 'Duplicate lesson ID')
-        videos[item['id']] = item
     folder = catalog['folder']
     require(folder in header and folder in readme, 'Check the tutorial folder links')
     require(re.fullmatch(r'https://drive\.google\.com/drive/folders/[\w-]+', folder), 'Invalid folder URL')
     media = read('output/verification/tutorial-media.json') if release else None
-    if release:
-        media.update(read('output/verification/tutorial-drive.json'))
     seen = set()
     lines = [header + marker, '', '## Written lessons', '',
              'Times show where to start in each video. Pick a title to watch on Drive.', '']
@@ -72,14 +63,14 @@ def check_guide(*, write=False, release=False):
                 digest = hashlib.file_digest(f, 'sha256').hexdigest()
             require(proof['checks'] and all(proof['checks'].values()) and proof['mp4'] == digest,
                     f'{key}: verify the media review before publishing')
-            if key in online_ids:
-                require(proof['duration'] == lesson['seconds'] and proof['steps'] == lesson['steps']
-                        and proof['chapters'] == lesson['chapters'], f'{key}: captions or chapters changed')
+            chapters = [dict(at=c['at'], title=c['title']) for c in lesson.get('chapters', [])]
+            require(proof['duration'] == lesson['seconds'] and proof['steps'] == lesson['steps']
+                    and proof['chapters'] == chapters, f'{key}: captions or chapters changed')
             require(digest == video['sha256'], f'{key}: update the Drive copy and its checksum in the lesson index')
-        duration = timestamp(lesson['seconds'] + (0.5 if key in online_ids else 0))
+        duration = timestamp(lesson['seconds'] + 0.5)
         lines.extend([f'### {title}', '', f'[Watch lesson {i} on Drive]({url}) · {duration}', ''])
         chapters = {c['at']: c['title'] for c in lesson.get('chapters', [])}
-        if key in online_ids:
+        if chapters:
             require(len(chapters) == len(lesson['chapters']) and list(chapters) == sorted(chapters),
                     f'{key}: invalid chapter order')
             links = []
